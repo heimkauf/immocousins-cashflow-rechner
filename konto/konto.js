@@ -480,6 +480,7 @@ const SEITEN = {
     document.title = titel(p) + ' | Mein Konto';
     main.innerHTML = `
     ${neu ? '<p class="ok frei" role="status"><b>Freigeschaltet.</b> Ab jetzt siehst du hier, wie sich der Wert deiner Immobilie entwickelt.</p>' : ''}
+    ${me.ok && !me.benachrichtigen ? `<div class="karte bescheid" id="bs"><div><b>Sollen wir dir Bescheid sagen, wenn sich dein Wert ändert?</b><div class="klein">${esc(EINWILLIGUNG.benachrichtigung.text)}</div></div><button class="btn p" id="bs-ja" type="button">Ja, Bescheid sagen</button></div>` : ''}
     <p class="klein"><a href="/konto/">← Alle Immobilien</a></p>
     <figure class="lbild"><img src="${luftbild(p)}" alt="Luftbild: deine Immobilie von oben, in der Bildmitte markiert" width="960" height="600"><span class="pin" aria-hidden="true"></span><figcaption class="lwert"><span>Geschätzter Marktwert</span><b id="wz">${eur(letzt.wert)}</b></figcaption></figure>
     <h1>${esc(titel(p))}</h1>
@@ -505,6 +506,10 @@ const SEITEN = {
     <p><a href="/ankauf/?von=konto">Ankaufsangebot anfragen</a> · <a href="/cashflowrechner/">Cashflow durchrechnen</a></p>
     <p class="hinweis">${esc(INTERESSENKONFLIKT)} ${esc(HAFTUNG)}</p>
     <div class="btns"><button class="btn rot" id="del">Immobilie löschen</button></div>`;
+    if ($('bs-ja')) $('bs-ja').onclick = async () => {
+      const x = await api('/api/me', { benachrichtigen: true }, 'PATCH');
+      if (x.ok) $('bs').innerHTML = '<p class="ok" role="status">Alles klar, wir melden uns, sobald es neue Marktdaten gibt.</p>';
+    };
     vorhabenBinden(p);
     zahlenBinden(p, z);
     detailsBinden(p); zeigeDetails(p); bilderAbsichern();

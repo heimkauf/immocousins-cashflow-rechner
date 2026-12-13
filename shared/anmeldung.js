@@ -48,11 +48,9 @@ export function anmeldeFormular(ziel, { vormerkung = null, titel = 'Immobilie sp
    <label for="am" class="lb">E-Mail-Adresse</label>
    <input class="feld" id="am" type="email" autocomplete="email" inputmode="email" required>
    <div class="hp" aria-hidden="true"><label>Webseite <input id="aw" tabindex="-1" autocomplete="off"></label></div>
-   <label class="chk"><input type="checkbox" id="cn" required> <span>Ich akzeptiere die <a href="/nutzungsbedingungen/" target="_blank">Nutzungsbedingungen</a> und habe den <a href="/datenschutz/#konto" target="_blank">Datenschutzhinweis</a> gelesen. <small>(Pflicht)</small></span></label>
-   <label class="chk"><input type="checkbox" id="cb"> <span>${esc(EINWILLIGUNG.benachrichtigung.text)} <small>(freiwillig)</small></span></label>
-   <label class="chk"><input type="checkbox" id="cw"> <span>${esc(EINWILLIGUNG.werbung.text)} <small>(freiwillig)</small></span></label>
    <p class="fehler" id="af-f" role="alert" hidden></p>
-   <div class="btns"><button class="btn p" type="submit">Anmeldelink schicken</button></div>
+   <div class="btns"><button class="btn p" type="submit">Code schicken</button></div>
+   <p class="hinweis">Mit dem Klick auf „Code schicken“ akzeptierst du die <a href="/nutzungsbedingungen/" target="_blank">Nutzungsbedingungen</a> und hast den <a href="/datenschutz/#konto" target="_blank">Datenschutzhinweis</a> gelesen.</p>
   </form>
   <form id="cf" hidden novalidate>
    <h2>Schau in dein Postfach</h2>
@@ -87,19 +85,16 @@ export function anmeldeFormular(ziel, { vormerkung = null, titel = 'Immobilie sp
     e.preventDefault();
     const email = $('am').value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fehler('af-f', 'Bitte eine gültige E-Mail-Adresse eingeben.');
-    if (!$('cn').checked) return fehler('af-f', 'Bitte die Nutzungsbedingungen akzeptieren.');
     fehler('af-f', '');
     const b = $('af').querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Wird gesendet …';
     const r = await api('/api/auth/start', {
       email, website: $('aw').value,
       einwilligungen: {
         nutzung: EINWILLIGUNG.nutzung.version,
-        benachrichtigung: $('cb').checked ? EINWILLIGUNG.benachrichtigung.version : null,
-        werbung: $('cw').checked ? EINWILLIGUNG.werbung.version : null,
       },
       vormerkung,
     });
-    b.disabled = false; b.textContent = 'Anmeldelink schicken';
+    b.disabled = false; b.textContent = 'Code schicken';
     if (!r.ok) return fehler('af-f', r.fehler || 'Das hat nicht geklappt. Bitte gleich noch einmal versuchen.');
     vorgang = r.vorgang;
     merkeVorgang(vorgang, email);

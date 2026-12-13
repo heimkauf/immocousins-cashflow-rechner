@@ -105,3 +105,8 @@ main table{max-width:100%;word-break:break-word}
 .dz-kom{margin:0 0 6px;font-weight:600;color:var(--ink)}
 .dz-wirk.hoch{background:#e8f5ee}.dz-wirk.luft{background:#fdf6e3}.dz-wirk.tief{background:#fdeeee}
 .dz-wirk .btns{margin:10px 0 0}
+.bescheid{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bescheid>div{flex:1 1 260px}
+.kasten{background:var(--soft);border-radius:14px;padding:14px 16px;margin:16px 0}
+.kasten h3{margin:0 0 6px;font-size:16px}
+.kasten p{margin:0}

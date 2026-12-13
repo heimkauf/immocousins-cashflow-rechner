@@ -85,7 +85,6 @@ with sync_playwright() as p:
     pg.wait_for_selector('#am')
     email = f'browser-{int(time.time())}@beispiel.de'
     pg.fill('#am', email)
-    pg.check('#cn')
     pg.screenshot(path=f'{AUS}/6-anmelden.png')
     pg.click('#af button[type=submit]')
     pg.wait_for_selector('#cc', state='visible', timeout=10000)

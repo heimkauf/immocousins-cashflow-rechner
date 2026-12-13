@@ -13,7 +13,9 @@ const STAND = '2026.1';
 const BASIS = `/daten/koeln/${STAND}/`;
 const KACHELN = '/karten/koeln/v1/';
 const RAMP = ['#fff1a8', '#fdd384', '#f8ac6c', '#ee8059', '#d85559', '#b03a63', '#6f2a62'];
-const BJC = [['vor 1950', 1935], ['1950–79', 1965], ['1980–99', 1990], ['2000–09', 2005], ['ab 2010', 2015]];
+// Altbau bis 1919 eigene Stufe: die Kölner Faktoren bewerten Gründerzeit deutlich höher als 1920–49.
+const BJC = [['bis 1919', 1905], ['1920–49', 1935], ['1950–79', 1965], ['1980–99', 1990], ['2000–09', 2005], ['ab 2010', 2015]];
+const BJS = [[1919, 1905], [1949, 1935], [1979, 1965], [1999, 1990], [2009, 2005], [9999, 2015]];
 const DEF = { t: 1, o: { 1: { wf: 70, bj: 1975, zu: 'n', verm: false, gl: 2, wa: 10, hoch: false, as: 'mit' }, 2: { wf: 130, bj: 1975, zu: 'n', verm: false, fl: 350, keller: true, zfh: false, as: 'mit' } } };
 
 const fmt = n => Math.round(n).toLocaleString('de-DE');
@@ -122,13 +124,15 @@ function zonenMalen() {
 /* ---------- Auswahl ---------- */
 function waehle(z, opt = {}) {
   sel = z;
-  if (map) map.setFilter('zsel', ['==', ['get', 'i'], z ? z.i : -1]);
+  if (map && map.getLayer('zsel')) map.setFilter('zsel', ['==', ['get', 'i'], z ? z.i : -1]);
   if (z && opt.fly && map) map.fitBounds(bboxVon(z.g), { padding: rand(), maxZoom: 15.2, duration: 900 });
   zeige();
   if (z) { speichern(); merkeVor(); }
 }
 function rand() {
-  return innerWidth >= 900 ? { top: 110, bottom: 40, left: 450, right: 40 } : { top: 150, bottom: (parseFloat(getComputedStyle($('sheet')).getPropertyValue('--peek')) || 148) + 30, left: 30, right: 30 };
+  if (innerWidth >= 900) return { top: 110, bottom: 40, left: 450, right: 40 };
+  const halb = $('sheet').classList.contains('halb');
+  return { top: 150, bottom: halb ? Math.round(innerHeight * 0.55) + 20 : (parseFloat(getComputedStyle($('sheet')).getPropertyValue('--peek')) || 148) + 30, left: 30, right: 30 };
 }
 function nadel(ll) {
   if (!map) return;
@@ -195,8 +199,8 @@ function zeige() {
   const weit = ort && ort.d && ort.d[t - 1] ? ort.d[t - 1] : 0;
   $('body').innerHTML = `
   <h2>Deine ${t === 1 ? 'Wohnung' : 'Immobilie'}</h2>
-  <div class="f"><div class="lb">Wohnfläche <b>${o.wf} m²</b></div><div class="row"><div class="chips">${(t === 1 ? [40, 60, 80, 100, 120] : [100, 130, 160, 200]).map(n => chip('wf', n, n + ' m²', o.wf === n)).join('')}</div><div class="num"><input id="iwf" inputmode="numeric" value="${o.wf}" aria-label="Wohnfläche in m²"><span>m²</span></div></div></div>
-  <div class="f"><div class="lb">Baujahr <b>${o.bj}</b></div><div class="row"><div class="chips">${BJC.map(([l, y]) => chip('bj', y, l, stufe(o.bj, [[1949, 1935], [1979, 1965], [1999, 1990], [2009, 2005], [9999, 2015]]) === y)).join('')}</div><div class="num"><input id="ibj" inputmode="numeric" value="${o.bj}" aria-label="Baujahr"></div></div></div>
+  <div class="f"><div class="lb">Wohnfläche <b>${o.wf} m²</b></div><div class="row"><div class="chips">${(t === 1 ? [50, 70, 90, 120] : [100, 130, 160, 200]).map(n => chip('wf', n, n + ' m²', o.wf === n)).join('')}</div><div class="num"><input id="iwf" inputmode="numeric" value="${o.wf}" aria-label="Wohnfläche in m²"><span>m²</span></div></div></div>
+  <div class="f"><div class="lb">Baujahr <b>${o.bj}</b></div><div class="row"><div class="chips">${BJC.map(([l, y]) => chip('bj', y, l, stufe(o.bj, BJS) === y)).join('')}</div><div class="num"><input id="ibj" inputmode="numeric" value="${o.bj}" aria-label="Baujahr"></div></div></div>
   <div class="f"><div class="lb">Zustand</div><div class="chips">${Object.entries(K.zustand).map(([k, v]) => chip('zu', k, v.l[0].toUpperCase() + v.l.slice(1), o.zu === k)).join('')}</div></div>
   <div class="f"><div class="lb">Aktuell</div><div class="chips">${chip('verm', '0', 'Frei', !o.verm)}${chip('verm', '1', 'Vermietet', o.verm)}</div></div>
   <details id="det"${S.det ? ' open' : ''}><summary>Genauer rechnen</summary>
@@ -238,6 +242,25 @@ function zeigeLage() {
   const weit = ort && ort.d && ort.d[t - 1] ? ort.d[t - 1] : 0, wort = t === 1 ? 'Wohnung' : 'Haus';
   $('sum').innerHTML = `<div><h1>${esc(titel)}</h1><p>${ort && ort.label ? (weit ? 'nahe ' : '') + esc(z.n) + ' · ' : ''}Lagepreis ${wort}</p></div><div class="pr"><b>${m2t(r.eurM2)} €/m²</b><small>Stand 01.01.2026</small></div><div class="more">Deinen Wert berechnen</div>`;
   $('body').innerHTML = `
+  <div class="gate" id="gate">
+   <span class="gate-badge">Kostenlos</span>
+   <h3>Was ist deine ${t === 1 ? 'Wohnung' : 'Immobilie'} wert?</h3>
+   <div class="zu-wert">
+    <div class="k">Dein Marktwert</div>
+    <div class="maske" aria-label="Wert nach Anmeldung sichtbar"><span aria-hidden="true">${'8'.repeat(Math.max(3, String(Math.round(o.wf * r.eurM2 / 1000)).length))}.000 €</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i></div>
+    <div class="rg">Mit Spanne, für ${o.wf} m², Baujahr ${o.bj}, ${o.verm ? 'vermietet' : 'frei'}</div>
+   </div>
+   <button class="btn p" id="freischalten">Wert kostenlos freischalten</button>
+   <small class="gate-vertrauen">Nur E-Mail-Adresse, kein Passwort. Daten bleiben in der EU, jederzeit löschbar.</small>
+   <p class="gate-sub">Deine Eckdaten machen den Wert genauer:</p>
+   <div class="f"><div class="lb">Wohnfläche <b>${o.wf} m²</b></div><div class="row"><div class="chips">${(t === 1 ? [50, 70, 90, 120] : [100, 130, 160, 200]).map(n => chip('wf', n, n + ' m²', o.wf === n)).join('')}</div><div class="num"><input id="iwf" inputmode="numeric" value="${o.wf}" aria-label="Wohnfläche in m²"><span>m²</span></div></div></div>
+   <div class="f"><div class="lb">Baujahr <b>${o.bj}</b></div><div class="row"><div class="chips">${BJC.map(([l, y]) => chip('bj', y, l, stufe(o.bj, BJS) === y)).join('')}</div><div class="num"><input id="ibj" inputmode="numeric" value="${o.bj}" aria-label="Baujahr"></div></div></div>
+   <div class="f"><div class="lb">Zustand</div><div class="chips">${Object.entries(K.zustand).map(([k, v]) => chip('zu', k, v.l[0].toUpperCase() + v.l.slice(1), o.zu === k)).join('')}</div></div>
+   <div class="f"><div class="lb">Ausstattung</div><div class="chips">${[['ein', 'Einfach'], ['mit', 'Mittel'], ['geh', 'Gehoben']].map(([k, l]) => chip('as', k, l, o.as === k)).join('')}</div></div>
+   <div class="f"><div class="lb">Aktuell</div><div class="chips">${chip('verm', '0', 'Frei', !o.verm)}${chip('verm', '1', 'Vermietet', o.verm)}</div></div>
+   <figure class="mini-bericht"><img src="/preisatlas/bericht-vorschau.webp" alt="Vorschau: Wertbericht als PDF mit Lagekarte und Luftbild" width="720" height="420" loading="lazy"></figure>
+   <ul><li><b>Dein Marktwert mit Spanne</b>, berechnet für deine Angaben</li><li><b>Wertbericht als PDF</b> mit Lagekarte, Luftbild und Vergleichslagen</li><li><b>Wertentwicklung im Blick:</b> wir sagen dir Bescheid, wenn es neue Marktdaten gibt</li></ul>
+  </div>
   <div class="res" aria-live="polite">
    <div class="k">Lagepreis pro m², ${wort}</div>
    <div class="v">${m2t(r.eurM2)} €/m²</div>
@@ -248,24 +271,7 @@ function zeigeLage() {
    ${weit ? `<div class="genau ${r.konfidenz}"><b>${r.konfidenz === 'grob' ? 'Grobe Schätzung' : 'Schätzung mit Nachbarlagen'}</b><p>Direkt an dieser Adresse gibt es zu wenige ${t === 1 ? 'Wohnungs' : 'Haus'}verkäufe. Gerechnet mit den nächsten Vergleichslagen (${esc(z.n)}, ca. ${(weit / 10).toFixed(1).replace('.', ',')} km entfernt) und angepasst an das Bodenpreisniveau vor Ort.</p></div>` : ''}
    ${ort && ort.mitte ? '<p class="note">Ohne Hausnummer rechnen wir mit der Mitte der Straße. Mit Hausnummer wird es genauer.</p>' : ''}
    <div class="btns"><button class="btn" id="share">Teilen</button><button class="btn" id="copy">Kopieren</button></div>
-  </div>
-  <div class="gate" id="gate">
-   <span class="gate-badge">Kostenlos</span>
-   <h3>Was ist deine ${t === 1 ? 'Wohnung' : 'Immobilie'} wert?</h3>
-   <p class="gate-sub">Trag deine Eckdaten ein und schalte deinen Marktwert frei.</p>
-   <div class="f"><div class="lb">Wohnfläche <b>${o.wf} m²</b></div><div class="row"><div class="chips">${(t === 1 ? [40, 60, 80, 100, 120] : [100, 130, 160, 200]).map(n => chip('wf', n, n + ' m²', o.wf === n)).join('')}</div><div class="num"><input id="iwf" inputmode="numeric" value="${o.wf}" aria-label="Wohnfläche in m²"><span>m²</span></div></div></div>
-   <div class="f"><div class="lb">Baujahr <b>${o.bj}</b></div><div class="row"><div class="chips">${BJC.map(([l, y]) => chip('bj', y, l, stufe(o.bj, [[1949, 1935], [1979, 1965], [1999, 1990], [2009, 2005], [9999, 2015]]) === y)).join('')}</div><div class="num"><input id="ibj" inputmode="numeric" value="${o.bj}" aria-label="Baujahr"></div></div></div>
-   <div class="f"><div class="lb">Zustand</div><div class="chips">${Object.entries(K.zustand).map(([k, v]) => chip('zu', k, v.l[0].toUpperCase() + v.l.slice(1), o.zu === k)).join('')}</div></div>
-   <div class="f"><div class="lb">Aktuell</div><div class="chips">${chip('verm', '0', 'Frei', !o.verm)}${chip('verm', '1', 'Vermietet', o.verm)}</div></div>
-   <div class="zu-wert">
-    <div class="k">Dein Marktwert</div>
-    <div class="maske" aria-label="Wert nach Anmeldung sichtbar"><span aria-hidden="true">${'8'.repeat(Math.max(3, String(Math.round(o.wf * r.eurM2 / 1000)).length))}.000 €</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i></div>
-    <div class="rg">Mit Spanne, für ${o.wf} m², Baujahr ${o.bj}, ${o.verm ? 'vermietet' : 'frei'}</div>
-   </div>
-   <button class="btn p" id="freischalten">Wert kostenlos freischalten</button>
-   <small class="gate-vertrauen">Nur E-Mail-Adresse, kein Passwort. Daten bleiben in der EU, jederzeit löschbar.</small>
-   <figure class="mini-bericht"><img src="/preisatlas/bericht-vorschau.webp" alt="Vorschau: Wertbericht als PDF mit Lagekarte und Luftbild" width="720" height="420" loading="lazy"></figure>
-   <ul><li><b>Dein Marktwert mit Spanne</b>, berechnet für deine Angaben</li><li><b>Wertbericht als PDF</b> mit Lagekarte, Luftbild und Vergleichslagen</li><li><b>Wertentwicklung im Blick:</b> wir sagen dir Bescheid, wenn es neue Marktdaten gibt</li></ul>
+   <details class="warum"><summary>Warum liegt das unter Angebotspreisen?</summary><p>Portale zeigen meist Angebotspreise, also das, was Verkäufer verlangen. Wir rechnen mit echten, notariell beurkundeten Kaufpreisen, also mit dem, was tatsächlich gezahlt wurde. Nach Verhandlung liegt der Kaufpreis oft spürbar darunter. <a href="/preisatlas/methodik/#angebotspreise">Mehr dazu</a></p></details>
   </div>
   ${verlauf(z)}
   <div class="cta"><h3>Du willst verkaufen?</h3><p>Wir kaufen Immobilien in Köln direkt an. Ankaufsangebot in 48 Stunden, ohne Makler.</p><a class="btn" href="/ankauf/?von=atlas">Ankaufsangebot anfragen</a><p class="hinweis">${esc(INTERESSENKONFLIKT)}</p></div>
@@ -338,8 +344,16 @@ function artWechsel(t) {
 }
 $('tE').onclick = () => artWechsel(1); $('tH').onclick = () => artWechsel(2);
 const sheet = $('sheet');
-const blatt = f => { if (innerWidth >= 900) return; sheet.classList.toggle('open', f ?? !sheet.classList.contains('open')); };
+const blatt = f => {
+  if (innerWidth >= 900) return;
+  // 'halb': nach Adresswahl, Karte mit Haus bleibt oben sichtbar, Wert und Knopf darunter
+  if (f === 'halb') { sheet.classList.remove('open'); sheet.classList.add('halb'); return; }
+  const auf = f ?? (sheet.classList.contains('halb') || !sheet.classList.contains('open'));
+  sheet.classList.remove('halb'); sheet.classList.toggle('open', auf);
+};
 $('grip').onclick = () => blatt(); $('sum').onclick = () => blatt();
+// halb offen: wer im Blatt scrollt, will mehr sehen → ganz öffnen
+sheet.addEventListener('scroll', () => { if (sheet.classList.contains('halb')) blatt(true); }, { capture: true, passive: true });
 const peek = () => { const h = $('sum').offsetHeight + 22; sheet.style.setProperty('--peek', h + 'px'); document.documentElement.style.setProperty('--peek', h + 'px'); };
 new ResizeObserver(peek).observe($('sum'));
 
@@ -454,7 +468,7 @@ async function nimm(it) {
   $('sug').style.display = 'none';
   if (it.ty === 'adr') {
     ort = ortAusAdresse(it.label, it.a, it.st.name);
-    q.value = it.label; nadel(ort.ll); waehle(Z[it.a[S.t + 2]]); fliege({ center: ort.ll, zoom: 17, duration: 1300 }); q.blur();
+    q.value = it.label; nadel(ort.ll); waehle(Z[it.a[S.t + 2]]); blatt('halb'); fliege({ center: ort.ll, zoom: 17, duration: 1300 }); q.blur();
   } else if (it.ty === 'str') {
     const st = it.st, [dx, dy, e, h, de, dh] = st.mitte, bb = st.bb;
     q.value = it.label + ' '; q.focus();
@@ -509,6 +523,8 @@ async function start() {
   if (!zf || !koeff || !idx) { $('load').remove(); $('sum').innerHTML = '<div><h1>Daten konnten nicht geladen werden</h1><p>Bitte Seite neu laden.</p></div>'; return; }
   K = koeff; IDX = idx; PLZ = orte ? orte.plz : {};
   vorbereiten(zf);
+  // Text und Suche sofort zeigen, nicht erst wenn die Karte fertig ist (langsames Netz)
+  zeige(); peek();
   karteOk = await Promise.race([kartePromise, new Promise(r => setTimeout(() => r(!!map), 8000))]);
   $('load').remove();
   if (!map || !karteOk) {
@@ -517,6 +533,7 @@ async function start() {
     document.body.appendChild(n); setTimeout(() => n.remove(), 6000);
   }
   zonenMalen();
+  if (sel && map && map.getLayer('zsel')) map.setFilter('zsel', ['==', ['get', 'i'], sel.i]);
   await einstiegAusLink();
   peek();
 }

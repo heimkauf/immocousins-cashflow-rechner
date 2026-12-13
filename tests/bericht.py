@@ -33,7 +33,7 @@ with sync_playwright() as p:
     pg.click('#gate button[data-k="verm"][data-v="1"]'); pg.wait_for_timeout(300)
     pg.click('#freischalten'); pg.wait_for_selector('#am')
     pg.screenshot(path=f'{A}/2-login.png')
-    pg.fill('#am', f'pdf-{int(time.time())}@beispiel.de'); pg.check('#cn')
+    pg.fill('#am', f'pdf-{int(time.time())}@beispiel.de')
     pg.click('#af button[type=submit]'); pg.wait_for_selector('#cc', state='visible', timeout=10000)
     pg.fill('#cc', codes['start']['entwicklung']['code']); pg.click('#cf button[type=submit]')
     pg.wait_for_url('**/konto/immobilie/**', timeout=15000)

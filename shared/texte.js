@@ -5,8 +5,9 @@
  */
 export const EINWILLIGUNG = {
   nutzung: {
-    version: 'nutzung-2026-12-entwurf',
-    text: 'Ich akzeptiere die Nutzungsbedingungen und habe den Datenschutzhinweis gelesen.',
+    // Seit 13.12.: Zustimmung per Klick auf "Code schicken" statt Pflicht-Haekchen.
+    version: 'nutzung-2026-12-entwurf-2',
+    text: 'Mit dem Klick auf „Code schicken“ akzeptiere ich die Nutzungsbedingungen und habe den Datenschutzhinweis gelesen.',
   },
   benachrichtigung: {
     version: 'benachrichtigung-2026-12-entwurf',

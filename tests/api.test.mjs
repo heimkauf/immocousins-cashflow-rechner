@@ -15,7 +15,7 @@ const ORIGIN = BASIS;
 let ipZaehler = 0;
 const neueIp = () => `10.0.${Math.floor(++ipZaehler / 250)}.${ipZaehler % 250}`;
 const mail = n => `test-${Date.now()}-${n}@beispiel.de`;
-const VERSION = { nutzung: 'nutzung-2026-12-entwurf' };
+const VERSION = { nutzung: 'nutzung-2026-12-entwurf-2' };
 
 async function rufe(pfad, { methode, daten, cookie, origin = ORIGIN, ip = neueIp() } = {}) {
   const h = { 'cf-connecting-ip': ip };
