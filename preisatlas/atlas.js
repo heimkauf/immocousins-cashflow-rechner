@@ -5,7 +5,7 @@
  * Aufbau und Verhalten wie im abgenommenen Prototyp (Artefakt 12.12.2026).
  */
 import { bewerte, runde, standardwert, verteilung, rang, miete, seite, zoneFuerPunkt, imPolygon } from '/shared/wert.js';
-import { neueSuche, ortAusAdresse, lonlat, norm, lageVon } from '/shared/suche.js';
+import { neueSuche, ortAusAdresse, lonlat, norm, lageVon, schoen } from '/shared/suche.js';
 import { anmeldeFormular, api } from '/shared/anmeldung.js';
 import { HAFTUNG, INTERESSENKONFLIKT, MIETHINWEIS, RUECKRECHNUNG } from '/shared/texte.js';
 
@@ -137,6 +137,10 @@ const fliege = (o) => { if (map) map.flyTo({ ...o, padding: rand() }); };
 
 /* ---------- Rechnen ---------- */
 const rechne = z => bewerte(z, S.o[z.t], K, z === sel ? lageVon(ort, z.t) : undefined);
+/** Lagepreis: typisches Vergleichsobjekt der Lage (ohne eigene Angaben), mit Lagefaktor der Adresse. */
+const lagepreis = z => { const st = K.standard[z.t], r = bewerte(z, st, K, z === sel ? lageVon(ort, z.t) : undefined); return { ...r, vonM2: r.von / st.wf, bisM2: r.bis / st.wf }; };
+/** Eigene Angaben (Wohnflaeche, Baujahr ...) erst mit Konto. Hinweis kommt aus der Anmeldung im selben Tab. */
+const mitKonto = () => { try { return sessionStorage.getItem('ic_konto') === '1'; } catch (e) { return false; } };
 const mieteM2 = z => miete(z, MED[1], K);
 const prozent = z => rang(z, ZB[z.t], K);
 
@@ -157,6 +161,7 @@ function zeige() {
     <p class="note">Preis pro m² für eine ${t === 1 ? '70-m²-Wohnung' : 'Haus mit 130 m² Wohnfläche'}, Baujahr 1975, normaler Zustand. So sind alle Lagen direkt vergleichbar.</p><p><a href="/preisatlas/koeln/stadtteile/">Alle 86 Stadtteile im Vergleich</a></p>${fuss()}`;
     return;
   }
+  if (!mitKonto()) return zeigeLage();
   const z = sel, r = rechne(z), pct = prozent(z), rt = mieteM2(z), titel = ort && ort.label ? ort.label : z.n;
   $('sum').innerHTML = `<div><h1>${esc(titel)}</h1><p>${ort && ort.label ? (ort.d && ort.d[t - 1] ? 'nahe ' : '') + esc(z.n) + ' · ' : ''}${t === 1 ? 'Kaufpreis Wohnung' : 'Kaufpreis Haus'}</p></div><div class="pr"><b>${m2t(r.eurM2)} €/m²</b><small>${o.wf} m² · Bj. ${o.bj}${o.verm ? ' · vermietet' : ''}</small></div><div class="more">Deinen Wert berechnen</div>`;
   const weit = ort && ort.d && ort.d[t - 1] ? ort.d[t - 1] : 0;
@@ -199,6 +204,35 @@ function zeige() {
   ${fuss()}`;
 }
 
+/** Ohne Konto: nur Lagepreis pro m², Spanne, Rang, Entwicklung. Eigener Wert nach kostenloser Anmeldung. */
+function zeigeLage() {
+  const z = sel, t = S.t, r = lagepreis(z), pct = prozent(z), rt = mieteM2(z), titel = ort && ort.label ? ort.label : z.n;
+  const weit = ort && ort.d && ort.d[t - 1] ? ort.d[t - 1] : 0, wort = t === 1 ? 'Wohnung' : 'Haus';
+  $('sum').innerHTML = `<div><h1>${esc(titel)}</h1><p>${ort && ort.label ? (weit ? 'nahe ' : '') + esc(z.n) + ' · ' : ''}Lagepreis ${wort}</p></div><div class="pr"><b>${m2t(r.eurM2)} €/m²</b><small>Stand 01.01.2026</small></div><div class="more">Deinen Wert berechnen</div>`;
+  $('body').innerHTML = `
+  <div class="res" aria-live="polite">
+   <div class="k">Lagepreis pro m², ${wort}</div>
+   <div class="v">${m2t(r.eurM2)} €/m²</div>
+   <div class="rg">Spanne ${m2t(r.vonM2)} bis ${m2t(r.bisM2)} €/m² · Genauigkeit <b>${{ gut: 'gut', mittel: 'mittel', grob: 'grob' }[r.konfidenz]}</b></div>
+   <div class="meta">${rt ? `<span><b>ca. ${(Math.round(rt * 10) / 10).toFixed(1).replace('.', ',')} €</b>Kaltmiete pro m²</span>` : ''}<span><b>${pct} %</b>der Kölner Lagen sind günstiger</span></div>
+   <div class="scale" aria-hidden="true"><i style="left:${Math.max(1, Math.min(99, pct))}%"></i></div>
+   <p class="note">Für ${t === 1 ? 'eine typische Wohnung: 70 m², Baujahr 1975' : 'ein typisches Haus: 130 m² Wohnfläche, 350 m² Grundstück, Baujahr 1975'}, normaler Zustand, frei. Deine Immobilie kann deutlich darüber oder darunter liegen.</p>
+   ${weit ? `<div class="genau ${r.konfidenz}"><b>${r.konfidenz === 'grob' ? 'Grobe Schätzung' : 'Schätzung mit Nachbarlagen'}</b><p>Direkt an dieser Adresse gibt es zu wenige ${t === 1 ? 'Wohnungs' : 'Haus'}verkäufe. Gerechnet mit den nächsten Vergleichslagen (${esc(z.n)}, ca. ${(weit / 10).toFixed(1).replace('.', ',')} km entfernt) und angepasst an das Bodenpreisniveau vor Ort.</p></div>` : ''}
+   ${ort && ort.mitte ? '<p class="note">Ohne Hausnummer rechnen wir mit der Mitte der Straße. Mit Hausnummer wird es genauer.</p>' : ''}
+   <div class="btns"><button class="btn" id="share">Teilen</button><button class="btn" id="copy">Kopieren</button></div>
+  </div>
+  <div class="gate">
+   <h3>Was ist deine ${t === 1 ? 'Wohnung' : 'Immobilie'} wert?</h3>
+   <ul><li>Marktwert mit Spanne für deine Wohnfläche, dein Baujahr und deinen Zustand</li><li>Wertbericht als PDF mit Lagekarte und Luftbild</li><li>Wertentwicklung im Blick behalten</li></ul>
+   <button class="btn p" id="rechnen">Kostenlos Wert berechnen</button>
+   <small>Nur deine E-Mail-Adresse, kein Passwort.</small>
+  </div>
+  ${verlauf(z)}
+  <div class="cta"><h3>Du willst verkaufen?</h3><p>Wir kaufen Immobilien in Köln direkt an. Ankaufsangebot in 48 Stunden, ohne Makler.</p><a class="btn" href="/ankauf/?von=atlas">Ankaufsangebot anfragen</a><p class="hinweis">${esc(INTERESSENKONFLIKT)}</p></div>
+  <details><summary>So rechnen wir</summary><ol class="steps"><li>Der Lagepreis ist der Wert pro m² für ein typisches Vergleichsobjekt in dieser Lage, abgeleitet aus echten, notariell beurkundeten Kaufpreisen (Stand 01.01.2026).</li><li>Für deinen eigenen Wert passen wir ihn an Wohnfläche, Baujahr, Etage, Ausstattung, Zustand und Vermietung an. Das geht nach der kostenlosen Anmeldung.</li></ol><p class="note"><a href="/preisatlas/methodik/">Ausführlich: Methodik und Grenzen</a></p></details>
+  ${fuss()}`;
+}
+
 function verlauf(z) {
   const reihe = IDX.werte[z.t][seite(z)], rechts = seite(z) === 'r';
   const W = 300, H = 84, mn = Math.min(...reihe) - 3, mx = Math.max(...reihe) + 3, n = reihe.length - 1;
@@ -230,6 +264,7 @@ body.addEventListener('click', e => {
   if (e.target.id === 'copy') return kopiere(e.target);
   if (e.target.id === 'save') return anmelden();
   if (e.target.id === 'pdfb') return anmelden('bericht');
+  if (e.target.id === 'rechnen') return anmelden('eingeben');
   const b = e.target.closest('button[data-k]'); if (!b) return;
   const o = S.o[S.t], k = b.dataset.k, v = b.dataset.v;
   o[k] = ['verm', 'hoch', 'keller', 'zfh'].includes(k) ? v === '1' : ['wf', 'bj', 'fl'].includes(k) ? +v : v;
@@ -269,6 +304,7 @@ new ResizeObserver(peek).observe($('sum'));
 
 /* ---------- Teilen ---------- */
 function ergebnisText() {
+  if (!mitKonto()) { const r = lagepreis(sel); return `${sel.n}: Lagepreis ${S.t === 1 ? 'Wohnung' : 'Haus'} ca. ${m2t(r.eurM2)} €/m² (Stand 01.01.2026). Was ist deine wert? Preisatlas Köln: immocousins.de/preisatlas`; }
   const z = sel, r = rechne(z), o = S.o[S.t];
   return `${z.n}: ${S.t === 1 ? 'Wohnung' : 'Haus'} ${o.wf} m², Baujahr ${o.bj}, ${o.verm ? 'vermietet' : 'frei'} – geschätzt ${eur(r.wert)} (${m2t(r.eurM2)} €/m²). Preisatlas Köln: immocousins.de/preisatlas`;
 }
@@ -308,11 +344,12 @@ async function teilen(nurNeuZeichnen) {
   x.fillStyle = '#fff'; x.fillRect(0, 0, 1080, 1920);
   const g = x.createLinearGradient(0, 0, 1080, 0); RAMP.forEach((col, i) => g.addColorStop(i / 6, col)); x.fillStyle = g; x.fillRect(0, 0, 1080, 28);
   const F = (w, s) => `${w} ${s}px "DM Sans", sans-serif`;
-  let y = 230; x.fillStyle = '#5d6672'; x.font = F(500, 44); x.fillText(S.t === 1 ? 'Meine Wohnung in' : 'Mein Haus in', 90, y);
+  const nurLage = !mitKonto(), lp = nurLage ? lagepreis(z) : null;
+  let y = 230; x.fillStyle = '#5d6672'; x.font = F(500, 44); x.fillText(nurLage ? (S.t === 1 ? 'Wohnungen in' : 'Häuser in') : S.t === 1 ? 'Meine Wohnung in' : 'Mein Haus in', 90, y);
   x.fillStyle = '#12161b'; x.font = F(700, 92); y = umbruch(x, mitAdresse ? ort.label : z.n, 90, y + 105, 900, 100);
   if (mitAdresse) { x.fillStyle = '#5d6672'; x.font = F(500, 44); y += 70; x.fillText('Köln-' + z.n, 90, y); }
-  y += 190; x.fillStyle = '#12161b'; x.font = F(700, 160); x.fillText(eur(r.wert), 82, y);
-  y += 80; x.fillStyle = '#5d6672'; x.font = F(500, 44); x.fillText(`${m2t(r.eurM2)} €/m² · ${o.wf} m² · Bj. ${o.bj} · ${o.verm ? 'vermietet' : 'bezugsfrei'}`, 90, y);
+  y += 190; x.fillStyle = '#12161b'; x.font = F(700, 160); x.fillText(nurLage ? m2t(lp.eurM2) + ' €/m²' : eur(r.wert), 82, y);
+  y += 80; x.fillStyle = '#5d6672'; x.font = F(500, 44); x.fillText(nurLage ? 'Lagepreis · Stand 01.01.2026' : `${m2t(r.eurM2)} €/m² · ${o.wf} m² · Bj. ${o.bj} · ${o.verm ? 'vermietet' : 'bezugsfrei'}`, 90, y);
   const zs = Z.filter(q => q.t === S.t); let bb = [180, 90, -180, -90];
   for (const q of zs) { const e = bboxVon(q.g); bb = [Math.min(bb[0], e[0]), Math.min(bb[1], e[1]), Math.max(bb[2], e[2]), Math.max(bb[3], e[3])]; }
   const k = 0.63, mw = 900, mh = 1540 - (y + 70), sc = Math.min(mw / ((bb[2] - bb[0]) * k), mh / (bb[3] - bb[1])), ox = 90 + (mw - (bb[2] - bb[0]) * k * sc) / 2, oy = y + 70;
@@ -334,6 +371,7 @@ async function teilen(nurNeuZeichnen) {
 function umbruch(x, t, X, Y, W, L) { const w = t.split(' '); let l = '', y = Y; for (const s of w) { const tt = l ? l + ' ' + s : s; if (x.measureText(tt).width > W && l) { x.fillText(l, X, y); l = s; y += L; } else l = tt; } x.fillText(l, X, y); return y; }
 
 /* ---------- Speichern = Anmeldung ---------- */
+const eingabeZiel = vm => '/konto/neu/' + (vm.strasse && vm.hausnr ? '#a=' + encodeURIComponent(schoen(vm.strasse) + ' ' + vm.hausnr) + '&t=' + vm.art : '#t=' + vm.art);
 let formular = null;
 async function anmelden(ziel) {
   const vm = vormerkung(); if (!vm) return;
@@ -341,13 +379,16 @@ async function anmelden(ziel) {
   /* Schon angemeldet: direkt anlegen, ohne Formular */
   let angemeldet = false; try { angemeldet = sessionStorage.getItem('ic_konto') === '1'; } catch (e) { /* egal */ }
   const me = angemeldet ? await api('/api/me') : { ok: false };
+  if (me.ok && ziel === 'eingeben') { location.href = eingabeZiel(vm); return; }
   if (me.ok) {
     const r = await api('/api/immobilien', vm);
     if (r.ok) { location.href = mitBericht ? '/konto/bericht/?id=' + r.id : '/konto/immobilie/?id=' + r.id + '&neu=1'; return; }
   }
-  formular = anmeldeFormular($('loginform'), mitBericht
-    ? { vormerkung: { ...vm, ziel: 'bericht' }, titel: 'Wertbericht als PDF', text: 'Kostenlos. Wir schicken dir einen Anmeldelink, danach lädst du den Bericht herunter. Kein Passwort.' }
-    : { vormerkung: vm });
+  formular = anmeldeFormular($('loginform'), ziel === 'eingeben'
+    ? { vormerkung: { ...vm, ziel: 'eingeben' }, titel: 'Deinen Wert berechnen', text: 'Kostenlos. Wir schicken dir einen Anmeldelink und einen Code. Danach gibst du Wohnfläche, Baujahr und Zustand ein. Kein Passwort.' }
+    : mitBericht
+      ? { vormerkung: { ...vm, ziel: 'bericht' }, titel: 'Wertbericht als PDF', text: 'Kostenlos. Wir schicken dir einen Anmeldelink, danach lädst du den Bericht herunter. Kein Passwort.' }
+      : { vormerkung: vm });
   oeffne('login'); formular.fokus();
 }
 $('lx').onclick = () => schliesse('login');

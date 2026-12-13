@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PDF-Wertbericht: Atlas -> PDF-Bericht -> Anmeldung -> Bericht -> A4-PDF (2 Seiten).
+"""PDF-Wertbericht: Atlas -> Wert berechnen -> Anmeldung -> Angaben -> Bericht -> A4-PDF (7 Seiten).
 Aufruf: python3 -I tests/bericht.py http://127.0.0.1:8788 /tmp/bericht [chrome-pfad]
 """
 import sys, time
@@ -28,15 +28,18 @@ with sync_playwright() as p:
     pg.wait_for_selector('#sug button:has-text("Venloer Straße 1")', timeout=15000)
     pg.click('#sug button:has-text("Venloer Straße 1")'); pg.wait_for_timeout(2000)
     pg.click('#sum'); pg.wait_for_timeout(800)
-    pg.click('button[data-k="verm"][data-v="1"]'); pg.wait_for_timeout(300)
-    pg.evaluate("document.querySelector('.save').scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
-    pg.screenshot(path=f'{A}/1-atlas-save.png')
-    pg.click('#pdfb'); pg.wait_for_selector('#am')
+    pg.evaluate("document.querySelector('.gate').scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
+    pg.screenshot(path=f'{A}/1-atlas-gate.png')
+    pg.click('#rechnen'); pg.wait_for_selector('#am')
     pg.screenshot(path=f'{A}/2-login.png')
     pg.fill('#am', f'pdf-{int(time.time())}@beispiel.de'); pg.check('#cn')
     pg.click('#af button[type=submit]'); pg.wait_for_selector('#cc', state='visible', timeout=10000)
     pg.fill('#cc', codes['start']['entwicklung']['code']); pg.click('#cf button[type=submit]')
-    pg.wait_for_url('**/konto/bericht/**', timeout=15000)
+    pg.wait_for_url('**/konto/neu/**', timeout=15000)
+    pg.wait_for_selector('#vorschau:not([hidden])', timeout=15000)
+    pg.click('button[data-k="verm"][data-v="1"]'); pg.wait_for_timeout(200)
+    pg.click('#nf button[type=submit]'); pg.wait_for_url('**/konto/immobilie/**', timeout=15000)
+    pg.click('a[href^="/konto/bericht/"]'); pg.wait_for_url('**/konto/bericht/**', timeout=15000)
     pg.wait_for_selector('.blatt .mw', timeout=10000); pg.wait_for_timeout(800)
     print('URL', pg.url)
     pg.screenshot(path=f'{A}/3-bericht-handy.png', full_page=True)

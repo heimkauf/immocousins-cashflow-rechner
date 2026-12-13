@@ -53,8 +53,12 @@ export async function onRequestPost({ request, env }) {
   if (einw.werbung) await protokolliere(db, { userId: user.id, email: t.email, zweck: 'werbung', erteilt: true, weg });
 
   let weiter = '/konto/';
-  if (t.vormerkung_json && (await anzahlImmobilien(db, user.id)) < MAX_IMMOBILIEN) {
-    const vm = JSON.parse(t.vormerkung_json);
+  const vm0 = t.vormerkung_json ? JSON.parse(t.vormerkung_json) : null;
+  if (vm0 && vm0.ziel === 'eingeben') {
+    // Aus dem Schnell-Check: Adresse mitnehmen, Angaben gibt der Nutzer erst jetzt ein.
+    weiter = '/konto/neu/' + (vm0.strasse && vm0.hausnr ? '#a=' + encodeURIComponent(vm0.strasse + ' ' + vm0.hausnr) + '&t=' + vm0.art : '#t=' + vm0.art);
+  } else if (vm0 && (await anzahlImmobilien(db, user.id)) < MAX_IMMOBILIEN) {
+    const vm = vm0;
     const id = await legeAn(db, user.id, vm);
     weiter = vm.ziel === 'bericht' ? '/konto/bericht/?id=' + id : '/konto/immobilie/?id=' + id + '&neu=1';
   }

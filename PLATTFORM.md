@@ -75,3 +75,8 @@ Produktion erst nach Freigabe: `FREIGABE=1 sh deploy.sh`, Deploy, `./check-live.
 - `GET /api/immobilien/:id/luftbild[?g=k]`: Luftbild 96 × 60 m um die Immobilie (Digitale Orthophotos NRW, WMS, dl-de/zero-2-0). Nur Eigentümer; Server holt das Bild (nur Koordinaten gehen an den Dienst), Cloudflare-Cache 30 Tage, Browser `private`. Im Konto (Übersicht klein, Detailseite groß) und im Wertbericht (Seite 3).
 - Detailangaben (`properties.details_json`, Migration 0004): Außenbereich, Aufzug, Kellerraum (nur Wohnung), Stellplatz, Heizung, Energieklasse, Modernisierungsjahre. Definition in `shared/texte.js` (DETAILS, MODERNISIERT), Prüfung `pruefeDetails`. Fließen nicht in die Schätzung ein, nur in Konto, Bericht und Lead-Mail.
 - Foto- und Dokumenten-Upload ("Verkaufsmappe") erst nach dem Start (R2 EU, verschlüsselt, Freigabe durch Nutzer, Anwalt).
+
+## Schnell-Check ohne Konto (Navid 13.12.)
+- Ohne Anmeldung zeigt der Atlas nur den Lagepreis pro m² (typisches Vergleichsobjekt, mit Lagefaktor der Adresse), Spanne, Rang, Miete/m², Preisentwicklung. Eingaben wie Wohnfläche, Baujahr, Zustand erst mit Konto.
+- Knopf "Kostenlos Wert berechnen" -> Anmeldung mit Vormerkung `ziel: 'eingeben'` -> nach dem Login `/konto/neu/#a=<Straße Nr>&t=<Art>` mit vorbelegter Adresse. Es wird nichts automatisch angelegt.
+- Mit Konto (Hinweis `ic_konto` im sessionStorage) zeigt der Atlas den vollen Rechner wie bisher. Reine Nutzerführung, keine Zugriffssperre: die Lagedaten sind öffentlich.

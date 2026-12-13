@@ -220,7 +220,7 @@ export function pruefeImmobilie(d, teilweise = null) {
   if (d.kaltmiete !== undefined) v.kaltmiete = zahl(d.kaltmiete, 0, 1000000);
   if (d.details !== undefined) v.details = pruefeDetails(d.details, art);
   else if (v.details && art !== teilweise?.art) v.details = pruefeDetails(v.details, art);
-  if (!teilweise && d.ziel === 'bericht') v.ziel = 'bericht';
+  if (!teilweise && (d.ziel === 'bericht' || d.ziel === 'eingeben')) v.ziel = d.ziel;
   if (d.vorhaben !== undefined) {
     if (!Object.hasOwn(VORHABEN, d.vorhaben)) return { fehler: 'Bitte auswählen, was du vorhast.' };
     v.vorhaben = d.vorhaben;

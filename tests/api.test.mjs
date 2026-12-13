@@ -262,3 +262,10 @@ test('Luftbild: nur fuer den Eigentuemer, liefert JPEG', opt, async () => {
   const buf = new Uint8Array(await r.arrayBuffer());
   assert.ok(buf[0] === 0xff && buf[1] === 0xd8 && buf.length > 5000);
 });
+
+test('Wert berechnen aus dem Atlas: Anmeldung führt zur Eingabe, legt nichts automatisch an', opt, async () => {
+  const a = await konto(mail('eg'), { vormerkung: { ...VORMERKUNG, zone_id: await zone(), strasse: 'Venloer Straße', hausnr: '1', ziel: 'eingeben' } });
+  assert.equal(a.weiter, '/konto/neu/#a=' + encodeURIComponent('Venloer Straße 1') + '&t=1');
+  const l = await rufe('/api/immobilien', { cookie: a.cookie });
+  assert.equal(l.j.immobilien.length, 0);
+});

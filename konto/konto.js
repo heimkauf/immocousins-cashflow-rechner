@@ -346,6 +346,15 @@ const SEITEN = {
       if (it.ty === 'adr') { ort = ortAusAdresse(it.label, it.a, it.st.name); q.value = it.label; items = []; liste(); vorschau(); }
       else if (it.ty === 'str') { q.value = it.label + ' '; q.focus(); suche.nummern(it.st).then(vorschlagen); }
     });
+    /* Aus dem Preisatlas: #a=Strasse Nr&t=1|2 vorbelegen */
+    const vor = new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null, '', location.pathname);
+    if (vor.get('t') === '2') $('art').querySelector('button[data-v="2"]').click();
+    if (vor.get('a')) {
+      const tr = await suche.finde(vor.get('a'));
+      if (tr) { ort = ortAusAdresse(tr.label, tr.a, tr.st.name); q.value = tr.label; vorschau(); }
+    }
+    if (vor.has('t')) main.querySelector('h1').insertAdjacentHTML('afterend', '<p class="lead">Trag jetzt Wohnfläche, Baujahr und Zustand ein. Dann siehst du den Wert deiner Immobilie und kannst den PDF-Bericht ziehen.</p>');
     $('nf').addEventListener('submit', async e => {
       e.preventDefault();
       const fe = x => { $('fe').textContent = x; $('fe').hidden = !x; };
