@@ -5,6 +5,7 @@
 import {
   json, fehler, leseJSON, nutzer, pruefeImmobilie, anzahlImmobilien, legeAn, immobilieAus, MAX_IMMOBILIEN, DATENSTAND, vorhabenFolgen,
 } from '../../../server/plattform.js';
+import { mitOrt } from '../../../server/ort.js';
 
 export async function onRequestGet({ request, env }) {
   const u = await nutzer(request, env);
@@ -26,7 +27,9 @@ export async function onRequestPost({ request, env }) {
   const d = await leseJSON(request);
   if (!d) return fehler('Ungültige Anfrage.');
   if ((await anzahlImmobilien(env.PDB, u.id)) >= MAX_IMMOBILIEN) return fehler(`Höchstens ${MAX_IMMOBILIEN} Immobilien je Konto.`, 409);
-  const p = pruefeImmobilie(d);
+  const p0 = pruefeImmobilie(d);
+  if (p0.fehler) return fehler(p0.fehler);
+  const p = await mitOrt(env, request, p0.werte);
   if (p.fehler) return fehler(p.fehler);
   const id = await legeAn(env.PDB, u.id, p.werte);
   await vorhabenFolgen(env, request, u, { ...p.werte, id });

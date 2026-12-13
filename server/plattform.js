@@ -199,9 +199,10 @@ export function pruefeImmobilie(d, teilweise = null) {
   if (!art) return { fehler: 'Bitte Wohnung oder Haus wählen.' };
   v.art = art;
   if (d.zone_id !== undefined || !teilweise) {
+    // Lage, Entfernung und Lagefaktor setzt danach server/ort.js aus der Adresse;
+    // die Angaben aus dem Browser sind nur ein Vorschlag.
     const z = zone(saubern(String(d.zone_id ?? ''), 12), art);
-    if (!z) return { fehler: 'Lage nicht gefunden. Bitte Adresse erneut suchen.' };
-    v.zone_id = String(z.id);
+    v.zone_id = z ? String(z.id) : null;
     v.zone_entf = Math.max(0, Math.min(500, parseInt(d.zone_entf, 10) || 0));
     v.lage_faktor = v.zone_entf ? Math.max(70, Math.min(130, parseInt(d.lage_faktor, 10) || 100)) : 100;
   }

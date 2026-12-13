@@ -7,6 +7,7 @@ import {
   json, fehler, leseJSON, normMail, mailPlausibel, sha256, zufallsText, code6, jetzt, spaeter, neueId,
   zuViel, fensterViertelstunde, ipKennung, aufraeumen, sendeMail, EINWILLIGUNG, TOKEN_MINUTEN, pruefeImmobilie,
 } from '../../../server/plattform.js';
+import { mitOrt } from '../../../server/ort.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env.PDB) return fehler('Das Konto ist noch nicht freigeschaltet.', 503);
@@ -34,7 +35,10 @@ export async function onRequestPost({ request, env }) {
   let vormerkung = null;
   if (d.vormerkung && typeof d.vormerkung === 'object') {
     const p = pruefeImmobilie(d.vormerkung);
-    if (p.werte) vormerkung = p.werte;
+    if (p.werte) {
+      const o = await mitOrt(env, request, p.werte);
+      if (o.werte) vormerkung = o.werte;
+    }
   }
   const einw = {
     nutzung: EINWILLIGUNG.nutzung.version,

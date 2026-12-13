@@ -7,6 +7,7 @@
 import {
   json, fehler, leseJSON, nutzer, pruefeImmobilie, immobilieAus, schnappschuss, jetzt, DATENSTAND, telefon, vorhabenFolgen, lageAus,
 } from '../../../server/plattform.js';
+import { mitOrt } from '../../../server/ort.js';
 
 async function lade(env, u, id) {
   if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/.test(id)) return null;
@@ -33,8 +34,12 @@ export async function onRequestPut({ request, env, params }) {
   const d = await leseJSON(request);
   if (!d) return fehler('Ungültige Anfrage.');
   const vorher = immobilieAus(alt);
-  const pr = pruefeImmobilie(d, vorher);
+  let pr = pruefeImmobilie(d, vorher);
   if (pr.fehler) return fehler(pr.fehler);
+  if (d.art !== undefined || d.lon !== undefined || d.strasse !== undefined || d.hausnr !== undefined || d.zone_id !== undefined) {
+    pr = await mitOrt(env, request, pr.werte);
+    if (pr.fehler) return fehler(pr.fehler);
+  }
   const w = pr.werte;
   const tel = d.telefon !== undefined ? telefon(d.telefon) : null;
   if (tel && tel.fehler) return fehler(tel.fehler);

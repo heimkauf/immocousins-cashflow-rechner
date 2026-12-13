@@ -28,7 +28,7 @@ async function rufe(pfad, { methode, daten, cookie, origin = ORIGIN, ip = neueIp
 }
 const sitzung = sc => sc && sc.split(';')[0];
 
-const VORMERKUNG = { art: 1, zone_id: null, zone_entf: 0, strasse: 'Teststr.', hausnr: '1', lon: 6.95, lat: 50.94, angaben: { wf: 70, bj: 1975, zu: 'n', verm: false, gl: 2, wa: 10, hoch: false, as: 'mit' } };
+const VORMERKUNG = { art: 1, zone_id: null, zone_entf: 0, strasse: 'Aachener Str.', hausnr: '1', lon: 6.95, lat: 50.94, angaben: { wf: 70, bj: 1975, zu: 'n', verm: false, gl: 2, wa: 10, hoch: false, as: 'mit' } };
 
 async function konto(email = mail('k'), extra = {}) {
   const s = await rufe('/api/auth/start', { daten: { email, einwilligungen: VERSION, ...extra } });
@@ -36,6 +36,18 @@ async function konto(email = mail('k'), extra = {}) {
   const v = await rufe('/api/auth/verify', { daten: { vorgang: s.j.vorgang, code: s.j.entwicklung.code } });
   assert.equal(v.status, 200, JSON.stringify(v.j));
   return { cookie: sitzung(v.setCookie), weiter: v.j.weiter, email, start: s.j };
+}
+/** Zwei echte Adressen (Wohnung) mit gleicher Vergleichslage: eine liegt darin, eine daneben mit Lagefaktor != 100. */
+async function adressPaar() {
+  const h = await (await fetch(BASIS + '/daten/koeln/2026.1/hausnr/a.json')).json();
+  const alle = Object.entries(h).flatMap(([s, l]) => l.map(a => ({ s, a })));
+  for (const x of alle) {
+    if (!x.a[5] && x.a[7] === 100) {
+      const y = alle.find(q => q.a[3] === x.a[3] && q.a[5] > 0 && q.a[7] !== 100 && q.a[7] >= 70 && q.a[7] <= 130);
+      if (y) return { drin: { strasse: x.s, hausnr: x.a[0] }, nachbar: { strasse: y.s, hausnr: y.a[0], lf: y.a[7] } };
+    }
+  }
+  throw new Error('kein Adresspaar gefunden');
 }
 let zoneWohnung = null;
 async function zone() {
@@ -132,8 +144,16 @@ test('Immobilien anlegen, ändern (neuer Schnappschuss), fremde nicht sichtbar, 
   assert.equal((await rufe('/api/immobilien/' + id, { cookie: b.cookie, methode: 'DELETE', daten: {} })).status, 404);
   assert.equal((await rufe('/api/immobilien', { cookie: b.cookie })).j.immobilien.length, 0);
   assert.equal((await rufe('/api/immobilien/' + id, { methode: 'GET' })).status, 401);
-  assert.equal((await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: '999999' } })).status, 400);
-  assert.equal((await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), lon: 13.4, lat: 52.5 } })).status, 400);
+  assert.equal((await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, strasse: 'Erfundene Str.' } })).status, 400, 'unbekannte Straße');
+  assert.equal((await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, hausnr: '9999' } })).status, 400, 'unbekannte Hausnummer');
+  assert.equal((await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), lon: 13.4, lat: 52.5, strasse: '', hausnr: '' } })).status, 400);
+  // Lage und Koordinaten kommen vom Server, nicht aus dem Browser
+  const gef = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: '999999', zone_entf: 300, lage_faktor: 130, lon: 7.1, lat: 51.0 } });
+  assert.equal(gef.status, 201);
+  const gi = (await rufe('/api/immobilien/' + gef.j.id, { cookie: a.cookie })).j.immobilie;
+  assert.notEqual(gi.zone_id, '999999'); assert.equal(gi.zone_entf, 0); assert.equal(gi.lage_faktor, 100);
+  assert.ok(Math.abs(gi.lon - 6.9302) < 0.01 && Math.abs(gi.lat - 50.9362) < 0.01, gi.lon + ',' + gi.lat);
+  await rufe('/api/immobilien/' + gef.j.id, { cookie: a.cookie, methode: 'DELETE', daten: {} });
   assert.equal((await rufe('/api/immobilien/' + id, { cookie: a.cookie, methode: 'DELETE', daten: {} })).status, 200);
   assert.equal((await rufe('/api/immobilien/' + id, { cookie: a.cookie })).status, 404);
 });
@@ -230,14 +250,18 @@ test('Kaufsuche: speichern, Kontakt, beenden; Lead-Liste zeigt nur aktive', opt,
 
 test('Lagefaktor: nur bei Nachbarlage, begrenzt, fließt in den Schnappschuss', opt, async () => {
   const a = await konto(mail('lf'));
-  const eigen = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), lage_faktor: 120 } });
-  const nb = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), zone_entf: 20, lage_faktor: 250 } });
+  // Zwei echte Adressen derselben Vergleichslage: eine darin, eine ausserhalb (Nachbarlage, Lagefaktor != 100)
+  const { drin, nachbar } = await adressPaar();
+  const eigen = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, ...drin, lage_faktor: 120 } });
+  const nb = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, ...nachbar, zone_entf: 0, lage_faktor: 100 } });
   const e = (await rufe('/api/immobilien/' + eigen.j.id, { cookie: a.cookie })).j, n = (await rufe('/api/immobilien/' + nb.j.id, { cookie: a.cookie })).j;
-  assert.equal(e.immobilie.lage_faktor, 100);
-  assert.equal(n.immobilie.lage_faktor, 130);
+  assert.equal(e.immobilie.lage_faktor, 100, 'Lagefaktor aus dem Browser wird ignoriert');
+  assert.equal(n.immobilie.zone_id, e.immobilie.zone_id);
+  assert.ok(n.immobilie.zone_entf > 0);
+  assert.equal(n.immobilie.lage_faktor, nachbar.lf);
   const we = e.schnappschuesse[0], wn = n.schnappschuesse[0];
-  assert.ok(Math.abs(wn.wert / we.wert - 1.3) < 0.01, `${wn.wert} vs ${we.wert}`);
-  assert.ok((wn.bis - wn.von) / wn.wert > (we.bis - we.von) / we.wert + 0.10, 'Spanne breiter');
+  assert.ok(Math.abs(wn.wert / we.wert - nachbar.lf / 100) < 0.01, `${wn.wert} vs ${we.wert}`);
+  assert.ok((wn.bis - wn.von) / wn.wert > (we.bis - we.von) / we.wert + 0.05, 'Spanne breiter');
 });
 
 test('Details: nur bekannte Werte, kein neuer Schnappschuss, bleiben bei anderen Änderungen erhalten', opt, async () => {
@@ -276,7 +300,7 @@ test('Luftbild: nur fuer den Eigentuemer, liefert JPEG', opt, async () => {
 
 test('Wert berechnen aus dem Atlas: Anmeldung führt zur Eingabe, legt nichts automatisch an', opt, async () => {
   const a = await konto(mail('eg'), { vormerkung: { ...VORMERKUNG, zone_id: await zone(), strasse: 'Venloer Straße', hausnr: '1', ziel: 'eingeben' } });
-  assert.equal(a.weiter, '/konto/neu/#a=' + encodeURIComponent('Venloer Straße 1') + '&t=1');
+  assert.equal(a.weiter, '/konto/neu/#a=' + encodeURIComponent('Venloer Str. 1') + '&t=1');
   const l = await rufe('/api/immobilien', { cookie: a.cookie });
   assert.equal(l.j.immobilien.length, 0);
 });
