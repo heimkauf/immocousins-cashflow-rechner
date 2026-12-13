@@ -31,6 +31,7 @@ Live nur zusammen, nach Anwaltsprüfung und Freigabe (siehe `SICHERHEIT.md`).
 
 ```
 python3 -I tools/build_tiles.py <entpackte-kacheln> karten/koeln/v1
+python3 tools/build_pois.py <entpackte-kacheln>/15 daten/koeln/2026.1/strassen.json daten/koeln/2026.1/nahversorgung.json   # Nahversorgung fuer den Wertbericht (braucht mapbox-vector-tile)
 python3 -I tools/build_data.py --jahr 2026 --irw <IRW_2026_Polygon> --gebref <koeln.txt> --plz <DE.txt>
 ```
 
