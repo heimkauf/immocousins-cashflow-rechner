@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /konto/
 Disallow: /api/
+Disallow: /intern/
 
 # Testseite gehoert nicht in den Index (wird zusaetzlich per 301 umgeleitet)
 Disallow: /tests.html

@@ -5,7 +5,7 @@
  * Jede Abfrage enthaelt user_id: fremde Immobilien sind fuer alle anderen "nicht gefunden".
  */
 import {
-  json, fehler, leseJSON, nutzer, pruefeImmobilie, immobilieAus, schnappschuss, jetzt, DATENSTAND,
+  json, fehler, leseJSON, nutzer, pruefeImmobilie, immobilieAus, schnappschuss, jetzt, DATENSTAND, telefon, vorhabenFolgen,
 } from '../../../server/plattform.js';
 
 async function lade(env, u, id) {
@@ -36,12 +36,18 @@ export async function onRequestPut({ request, env, params }) {
   const pr = pruefeImmobilie(d, vorher);
   if (pr.fehler) return fehler(pr.fehler);
   const w = pr.werte;
+  const tel = d.telefon !== undefined ? telefon(d.telefon) : null;
+  if (tel && tel.fehler) return fehler(tel.fehler);
   const db = env.PDB, n = jetzt();
-  const stmts = [db.prepare('UPDATE properties SET bezeichnung = ?, strasse = ?, hausnr = ?, lon = ?, lat = ?, art = ?, zone_id = ?, zone_entf = ?, angaben_json = ?, kaufjahr = ?, kaufpreis = ?, kaltmiete = ?, geaendert = ? WHERE id = ? AND user_id = ?')
-    .bind(w.bezeichnung ?? null, w.strasse, w.hausnr ?? null, w.lon, w.lat, w.art, w.zone_id, w.zone_entf || 0, JSON.stringify(w.angaben), w.kaufjahr ?? null, w.kaufpreis ?? null, w.kaltmiete ?? null, n, alt.id, u.id)];
+  const vorhabenGeaendert = w.vorhaben !== vorher.vorhaben || w.verkauf_zeitraum !== vorher.verkauf_zeitraum || w.kontakt !== vorher.kontakt;
+  const stmts = [db.prepare('UPDATE properties SET bezeichnung = ?, strasse = ?, hausnr = ?, lon = ?, lat = ?, art = ?, zone_id = ?, zone_entf = ?, angaben_json = ?, kaufjahr = ?, kaufpreis = ?, kaltmiete = ?, geaendert = ?, vorhaben = ?, verkauf_zeitraum = ?, kontakt = ?, vorhaben_geaendert = ? WHERE id = ? AND user_id = ?')
+    .bind(w.bezeichnung ?? null, w.strasse, w.hausnr ?? null, w.lon, w.lat, w.art, w.zone_id, w.zone_entf || 0, JSON.stringify(w.angaben), w.kaufjahr ?? null, w.kaufpreis ?? null, w.kaltmiete ?? null, n,
+      w.vorhaben, w.verkauf_zeitraum, w.kontakt ? 1 : 0, vorhabenGeaendert ? n : vorher.vorhaben_geaendert, alt.id, u.id)];
   const bewertungGeaendert = w.art !== vorher.art || w.zone_id !== vorher.zone_id || JSON.stringify(w.angaben) !== JSON.stringify(vorher.angaben);
   if (bewertungGeaendert) stmts.push(schnappschuss(db, alt.id, w.art, w.zone_id, w.angaben, 'angaben').stmt);
+  if (tel) stmts.push(db.prepare('UPDATE users SET telefon = ? WHERE id = ?').bind(tel.wert, u.id));
   await db.batch(stmts);
+  await vorhabenFolgen(env, request, u, { ...w, id: alt.id }, vorher);
   return onRequestGet({ request, env, params });
 }
 

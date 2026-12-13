@@ -30,7 +30,9 @@ Nicht gespeichert: Passwörter, IP-Adressen im Klartext, Browserkennung, Trackin
 
 ## Geheimnisse (nur als Secret im Pages-Projekt, nie im Repo)
 
-`RESEND_API_KEY` (besteht), `HMAC_SCHLUESSEL` (neu, mindestens 32 Zufallszeichen), optional `MAIL_VON_KONTO`.
+`RESEND_API_KEY` (besteht), `HMAC_SCHLUESSEL` (neu, mindestens 32 Zufallszeichen), `ADMIN_TOKEN` (mindestens 32 Zufallszeichen, schuetzt `/api/intern/leads`; ohne Secret antwortet die Route mit 404), optional `MAIL_VON_KONTO`, `MAIL_AN` (Empfaenger der Lead-Mails, Standard verwaltung@heimkauf.de).
+
+Leads (Verkauf/Kaufsuche): Kontaktdaten erscheinen in der internen Liste und in der Lead-Mail nur mit Kontakt-Einwilligung (Protokoll in `consents`, Zwecke `kontakt` und `kaufsuche`). Ohne Einwilligung nur Lage, Art, Groesse, Schaetzwert. Hoechstens 6 Lead-Mails je Konto und Tag. Admin-Fehlversuche: 10 je IP und Stunde.
 `ENTWICKLUNG=1` nur lokal: Der Code steht dann in der API-Antwort. Niemals im Pages-Projekt setzen.
 
 ## Vor dem Go-live (Pflicht)

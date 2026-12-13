@@ -6,7 +6,7 @@
  * es wird keine Mail verschickt).
  */
 import { ENGINE, bewerte, runde, pruefe } from '../shared/wert.js';
-import { EINWILLIGUNG } from '../shared/texte.js';
+import { EINWILLIGUNG, VORHABEN, ZEITRAUM, KAUF_ART, KAUF_ZWECK } from '../shared/texte.js';
 import ZONEN from '../daten/koeln/2026.1/zonenwerte.json';
 import K from '../daten/koeln/2026.1/koeff.json';
 
@@ -155,14 +155,16 @@ export async function aufraeumen(db) {
 }
 
 /* ---------- Mail (Resend) ---------- */
-export async function sendeMail(env, { an, betreff, text }) {
+export async function sendeMail(env, { an, betreff, text, antwortAn }) {
   if (!env.RESEND_API_KEY) return { ok: false, grund: 'kein Schluessel' };
   const von = env.MAIL_VON_KONTO || env.MAIL_VON || 'immo.cousins <konto@immocousins.de>';
+  const mail = { from: von, to: [an], subject: betreff, text };
+  if (antwortAn) mail.reply_to = antwortAn;
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: von, to: [an], subject: betreff, text }),
+      body: JSON.stringify(mail),
     });
     return { ok: r.ok, grund: r.ok ? '' : 'HTTP ' + r.status };
   } catch (e) {
@@ -216,7 +218,98 @@ export function pruefeImmobilie(d, teilweise = null) {
   if (d.kaufpreis !== undefined) v.kaufpreis = zahl(d.kaufpreis, 1000, 100000000);
   if (d.kaltmiete !== undefined) v.kaltmiete = zahl(d.kaltmiete, 0, 1000000);
   if (!teilweise && d.ziel === 'bericht') v.ziel = 'bericht';
+  if (d.vorhaben !== undefined) {
+    if (!Object.hasOwn(VORHABEN, d.vorhaben)) return { fehler: 'Bitte auswählen, was du vorhast.' };
+    v.vorhaben = d.vorhaben;
+  }
+  if (d.verkauf_zeitraum !== undefined) v.verkauf_zeitraum = Object.hasOwn(ZEITRAUM, d.verkauf_zeitraum) ? d.verkauf_zeitraum : null;
+  if (d.kontakt !== undefined) v.kontakt = d.kontakt === true;
+  if (!v.vorhaben || v.vorhaben === 'beobachten') { v.vorhaben = 'beobachten'; v.verkauf_zeitraum = null; v.kontakt = false; }
   return { werte: v };
+}
+
+/* ---------- Vorhaben, Kaufsuche, Leads ---------- */
+/** Telefonnummer: nur Ziffern, Leerzeichen, + ( ) / -; leer = null */
+export function telefon(x) {
+  const t = saubern(String(x ?? ''), 30);
+  if (!t) return { wert: null };
+  if (!/^[0-9+()\/\- ]{6,30}$/.test(t) || (t.match(/\d/g) || []).length < 6) return { fehler: 'Bitte eine gültige Telefonnummer eingeben oder das Feld leer lassen.' };
+  return { wert: t };
+}
+
+/** Kaufsuche aus dem Browser pruefen. null = keine Suche. */
+export function pruefeKaufsuche(k) {
+  if (k === null) return { werte: null };
+  if (!k || typeof k !== 'object') return { fehler: 'Ungültige Kaufsuche.' };
+  const art = Array.isArray(k.art) ? [...new Set(k.art.filter(a => Object.hasOwn(KAUF_ART, a)))] : [];
+  if (k.aktiv !== false && !art.length) return { fehler: 'Bitte wählen, was du suchst.' };
+  const budget = Number.isFinite(+k.budget) && +k.budget > 0 ? Math.max(10000, Math.min(100000000, Math.round(+k.budget))) : null;
+  const aktiv = k.aktiv !== false;
+  return {
+    werte: {
+      aktiv, art,
+      zweck: Object.hasOwn(KAUF_ZWECK, k.zweck) ? k.zweck : null,
+      budget, wo: saubern(k.wo, 120) || null,
+      zeitraum: Object.hasOwn(ZEITRAUM, k.zeitraum) ? k.zeitraum : null,
+      kontakt: aktiv && k.kontakt === true,
+    },
+  };
+}
+
+export const verkaufText = p => VORHABEN[p.vorhaben] + (p.verkauf_zeitraum ? ', ' + ZEITRAUM[p.verkauf_zeitraum].toLowerCase() : '');
+export function kaufText(k) {
+  return [
+    'Sucht: ' + k.art.map(a => KAUF_ART[a]).join(', '),
+    k.zweck ? 'Zweck: ' + KAUF_ZWECK[k.zweck] : '',
+    k.budget ? 'Budget bis: ' + k.budget.toLocaleString('de-DE') + ' €' : '',
+    k.wo ? 'Wo: ' + k.wo : '',
+    k.zeitraum ? 'Wann: ' + ZEITRAUM[k.zeitraum] : '',
+  ].filter(Boolean).join('\n');
+}
+
+const vorschau = request => { try { return /\.pages\.dev$|^(localhost|127\.0\.0\.1)$/.test(new URL(request.url).hostname); } catch (e) { return false; } };
+
+/** Benachrichtigt intern ueber einen neuen oder geaenderten Lead. Hoechstens 6 Mails je Konto und Tag. */
+export async function meldeLead(env, request, u, { art, text }) {
+  if (await zuViel(env.PDB, 'leadmail:' + u.id, jetzt().slice(0, 10), 6)) return { ok: false, grund: 'limit' };
+  const tel = await env.PDB.prepare('SELECT telefon FROM users WHERE id = ?').bind(u.id).first();
+  const basis = new URL(request.url).origin;
+  return sendeMail(env, {
+    an: env.MAIL_AN || 'verwaltung@heimkauf.de',
+    antwortAn: u.email,
+    betreff: (vorschau(request) ? '[Vorschau] ' : '') + (art === 'kauf' ? 'Kaufsuche aus dem Preisatlas' : 'Verkaufsabsicht aus dem Preisatlas'),
+    text: `${art === 'kauf' ? 'Jemand sucht eine Immobilie und möchte Angebote bekommen.' : 'Ein Eigentümer möchte ein Angebot für seine Immobilie.'}\n\n${text}\n\nE-Mail: ${u.email}\nTelefon: ${(tel && tel.telefon) || 'nicht angegeben'}\n\nAlle Leads: ${basis}/intern/leads/\n\nDer Kontakt hat ausdrücklich eingewilligt (Protokoll im Konto). Bitte nur zu diesem Anlass melden.`,
+  });
+}
+
+/** Text einer Immobilie fuer die Lead-Mail */
+export function immobilieText(p) {
+  const a = p.angaben, z = zone(p.zone_id, p.art);
+  const w = z ? runde(bewerte(z, a, K)) : null;
+  return [
+    'Vorhaben: ' + verkaufText(p),
+    'Adresse: ' + [p.strasse, p.hausnr].filter(Boolean).join(' ') + ', Köln (' + (z ? z.n : 'Lage ' + p.zone_id) + ')',
+    (p.art === 1 ? 'Wohnung' : 'Haus') + ', ' + a.wf + ' m², Baujahr ' + a.bj + (p.art === 2 && a.fl ? ', Grundstück ' + a.fl + ' m²' : '') + ', ' + (a.verm ? 'vermietet' : 'frei') + ', Zustand ' + ({ u: 'unrenoviert', n: 'normal', m: 'modernisiert' }[a.zu] || '-'),
+    w ? 'Schätzwert: ' + w.wert.toLocaleString('de-DE') + ' € (' + w.von.toLocaleString('de-DE') + ' bis ' + w.bis.toLocaleString('de-DE') + ' €)' : '',
+    p.kaufpreis ? 'Kaufpreis laut Eigentümer: ' + p.kaufpreis.toLocaleString('de-DE') + ' €' + (p.kaufjahr ? ' (' + p.kaufjahr + ')' : '') : '',
+    p.kaltmiete ? 'Kaltmiete laut Eigentümer: ' + p.kaltmiete.toLocaleString('de-DE') + ' €/Monat' : '',
+  ].filter(Boolean).join('\n');
+}
+
+/**
+ * Nach dem Speichern einer Immobilie: Einwilligung protokollieren und bei
+ * neuer oder geaenderter Verkaufsabsicht mit Kontaktwunsch intern melden.
+ */
+export async function vorhabenFolgen(env, request, u, nachher, vorher = null) {
+  const war = vorher ? !!vorher.kontakt : false;
+  if (war !== !!nachher.kontakt) {
+    await protokolliere(env.PDB, { userId: u.id, email: u.email, zweck: 'kontakt', erteilt: !!nachher.kontakt, weg: 'immobilie:' + nachher.id });
+  }
+  const neuOderAnders = !vorher || !war || vorher.vorhaben !== nachher.vorhaben || vorher.verkauf_zeitraum !== nachher.verkauf_zeitraum;
+  if (nachher.kontakt && nachher.vorhaben !== 'beobachten' && neuOderAnders) {
+    return meldeLead(env, request, u, { art: 'verkauf', text: immobilieText(nachher) });
+  }
+  return null;
 }
 
 /** Rechnet mit dem eigenen Modul und schreibt einen Schnappschuss. */
@@ -236,8 +329,9 @@ export async function anzahlImmobilien(db, userId) {
 /** Legt eine geprüfte Immobilie samt erstem Schnappschuss an. */
 export async function legeAn(db, userId, w) {
   const id = neueId(), t = jetzt();
-  const ins = db.prepare('INSERT INTO properties (id, user_id, bezeichnung, region, strasse, hausnr, plz, ort, lon, lat, art, zone_id, zone_entf, angaben_json, kaufjahr, kaufpreis, kaltmiete, erstellt, geaendert) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(id, userId, w.bezeichnung ?? null, 'koeln', w.strasse, w.hausnr ?? null, null, 'Köln', w.lon, w.lat, w.art, w.zone_id, w.zone_entf || 0, JSON.stringify(w.angaben), w.kaufjahr ?? null, w.kaufpreis ?? null, w.kaltmiete ?? null, t, t);
+  const ins = db.prepare('INSERT INTO properties (id, user_id, bezeichnung, region, strasse, hausnr, plz, ort, lon, lat, art, zone_id, zone_entf, angaben_json, kaufjahr, kaufpreis, kaltmiete, erstellt, geaendert, vorhaben, verkauf_zeitraum, kontakt, vorhaben_geaendert) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(id, userId, w.bezeichnung ?? null, 'koeln', w.strasse, w.hausnr ?? null, null, 'Köln', w.lon, w.lat, w.art, w.zone_id, w.zone_entf || 0, JSON.stringify(w.angaben), w.kaufjahr ?? null, w.kaufpreis ?? null, w.kaltmiete ?? null, t, t,
+      w.vorhaben || 'beobachten', w.verkauf_zeitraum ?? null, w.kontakt ? 1 : 0, w.vorhaben && w.vorhaben !== 'beobachten' ? t : null);
   const s = schnappschuss(db, id, w.art, w.zone_id, w.angaben, 'anlage');
   await db.batch([ins, s.stmt]);
   return id;
@@ -250,5 +344,6 @@ export function immobilieAus(r) {
     lon: r.lon, lat: r.lat, art: r.art, zone_id: r.zone_id, zone_entf: r.zone_entf,
     lage: (zone(r.zone_id, r.art) || {}).n || '', angaben: JSON.parse(r.angaben_json),
     kaufjahr: r.kaufjahr, kaufpreis: r.kaufpreis, kaltmiete: r.kaltmiete, erstellt: r.erstellt, geaendert: r.geaendert,
+    vorhaben: r.vorhaben || 'beobachten', verkauf_zeitraum: r.verkauf_zeitraum ?? null, kontakt: !!r.kontakt, vorhaben_geaendert: r.vorhaben_geaendert ?? null,
   };
 }

@@ -3,7 +3,7 @@
  * POST /api/immobilien  anlegen (mit erstem Schnappschuss, Server rechnet selbst)
  */
 import {
-  json, fehler, leseJSON, nutzer, pruefeImmobilie, anzahlImmobilien, legeAn, immobilieAus, MAX_IMMOBILIEN, DATENSTAND,
+  json, fehler, leseJSON, nutzer, pruefeImmobilie, anzahlImmobilien, legeAn, immobilieAus, MAX_IMMOBILIEN, DATENSTAND, vorhabenFolgen,
 } from '../../../server/plattform.js';
 
 export async function onRequestGet({ request, env }) {
@@ -29,5 +29,6 @@ export async function onRequestPost({ request, env }) {
   const p = pruefeImmobilie(d);
   if (p.fehler) return fehler(p.fehler);
   const id = await legeAn(env.PDB, u.id, p.werte);
+  await vorhabenFolgen(env, request, u, { ...p.werte, id });
   return json({ ok: true, id }, 201);
 }

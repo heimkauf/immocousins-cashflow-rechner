@@ -163,3 +163,56 @@ test('Ankauf-Anfrage mit Angaben aus dem Preisatlas', opt, async () => {
   const r = await rufe('/api/lead', { origin: null, daten: { quelle: 'ankauf', vorname: 'Test', nachname: 'Person', email: mail('lead'), einwilligung: true, objekt: { ...VORMERKUNG, zone_id: await zone(), lage: 'Testlage' } } });
   assert.equal(r.status, 200, JSON.stringify(r.j));
 });
+
+const ADMIN = process.env.ADMIN_TOKEN;
+const admin = async (token = ADMIN) => {
+  const r = await fetch(BASIS + '/api/intern/leads', { headers: { authorization: 'Bearer ' + token, 'cf-connecting-ip': neueIp() } });
+  return { status: r.status, j: await r.json().catch(() => null) };
+};
+
+test('Vorhaben: Verkauf mit Kontakt wird Lead, ohne Kontakt nur anonym, Widerruf protokolliert', opt, async () => {
+  const a = await konto(mail('vk'));
+  const neu = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), kaufpreis: 300000 } });
+  const id = neu.j.id;
+  assert.equal((await rufe('/api/immobilien/' + id, { cookie: a.cookie })).j.immobilie.vorhaben, 'beobachten');
+  assert.equal((await rufe('/api/immobilien/' + id, { cookie: a.cookie, methode: 'PUT', daten: { vorhaben: 'verkaufen!!' } })).status, 400);
+  assert.equal((await rufe('/api/immobilien/' + id, { cookie: a.cookie, methode: 'PUT', daten: { vorhaben: 'verkauf_geplant', kontakt: true, telefon: 'abc' } })).status, 400);
+  const v = await rufe('/api/immobilien/' + id, { cookie: a.cookie, methode: 'PUT', daten: { vorhaben: 'verkauf_geplant', verkauf_zeitraum: '0-6', kontakt: true, telefon: '0221 123456' } });
+  assert.equal(v.status, 200, JSON.stringify(v.j));
+  assert.equal(v.j.immobilie.vorhaben, 'verkauf_geplant'); assert.equal(v.j.immobilie.kontakt, true); assert.ok(v.j.immobilie.vorhaben_geaendert);
+  assert.equal(v.j.schnappschuesse.length, 1, 'Vorhaben aendert die Bewertung nicht');
+  /* "Nur beobachten" setzt Kontakt und Zeitraum zurueck */
+  const w = await rufe('/api/immobilien/' + id, { cookie: a.cookie, methode: 'PUT', daten: { vorhaben: 'beobachten', kontakt: true } });
+  assert.equal(w.j.immobilie.kontakt, false); assert.equal(w.j.immobilie.verkauf_zeitraum, null);
+  await rufe('/api/immobilien/' + id, { cookie: a.cookie, methode: 'PUT', daten: { vorhaben: 'verkauf_ueberlegt', verkauf_zeitraum: '6-12', kontakt: true } });
+  const ex = await rufe('/api/me/export', { cookie: a.cookie });
+  assert.deepEqual(ex.j.einwilligungen.filter(e => e.zweck === 'kontakt').map(e => e.erteilt), [1, 0, 1]);
+  assert.equal(ex.j.konto.telefon, '0221 123456');
+  /* zweites Konto: Verkauf ueberlegt ohne Kontakt */
+  const b = await konto(mail('vk2'));
+  const nb = await rufe('/api/immobilien', { cookie: b.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), vorhaben: 'verkauf_geplant', verkauf_zeitraum: 'spaeter' } });
+  assert.equal(nb.status, 201);
+  if (!ADMIN) return;
+  assert.equal((await admin('falsch-falsch-falsch-falsch-falsch-123')).status, 401);
+  const l = await admin();
+  assert.equal(l.status, 200);
+  const meiner = l.j.verkauf.find(x => x.email === a.email);
+  assert.ok(meiner && meiner.adresse && meiner.wert > 50000 && meiner.telefon === '0221 123456');
+  const anonym = l.j.verkauf.filter(x => !x.kontakt);
+  assert.ok(anonym.length >= 1);
+  assert.ok(anonym.every(x => x.email === undefined && x.adresse === undefined && x.telefon === undefined && x.kaufpreis === undefined));
+});
+
+test('Kaufsuche: speichern, Kontakt, beenden; Lead-Liste zeigt nur aktive', opt, async () => {
+  const k = await konto(mail('ks'));
+  assert.equal((await rufe('/api/me', { cookie: k.cookie, methode: 'PATCH', daten: { kaufsuche: { aktiv: true, art: [] } } })).status, 400);
+  const p = await rufe('/api/me', { cookie: k.cookie, methode: 'PATCH', daten: { kaufsuche: { aktiv: true, art: ['wohnung', 'mfh', 'quatsch'], zweck: 'anlage', budget: 450000, wo: 'Ehrenfeld', zeitraum: '0-6', kontakt: true }, telefon: '+49 170 1234567' } });
+  assert.equal(p.status, 200, JSON.stringify(p.j));
+  assert.deepEqual(p.j.kaufsuche.art, ['wohnung', 'mfh']); assert.equal(p.j.kaufsuche.kontakt, true); assert.equal(p.j.telefon, '+49 170 1234567');
+  if (ADMIN) assert.ok((await admin()).j.kauf.some(x => x.email === k.email && x.budget === 450000));
+  const x = await rufe('/api/me', { cookie: k.cookie, methode: 'PATCH', daten: { kaufsuche: null } });
+  assert.equal(x.j.kaufsuche, null);
+  const ex = await rufe('/api/me/export', { cookie: k.cookie });
+  assert.deepEqual(ex.j.einwilligungen.filter(e => e.zweck === 'kaufsuche').map(e => e.erteilt), [1, 0]);
+  if (ADMIN) assert.ok(!(await admin()).j.kauf.some(x2 => x2.email === k.email));
+});

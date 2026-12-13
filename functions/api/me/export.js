@@ -6,7 +6,7 @@ export async function onRequestGet({ request, env }) {
   if (!u) return fehler('Nicht angemeldet.', 401);
   const db = env.PDB;
   const alle = async (sql, ...p) => (await db.prepare(sql).bind(...p).all()).results || [];
-  const konto = await db.prepare('SELECT email, erstellt, letzter_login, benachrichtigen FROM users WHERE id = ?').bind(u.id).first();
+  const konto = await db.prepare('SELECT email, erstellt, letzter_login, benachrichtigen, telefon, kaufsuche_json, kaufsuche_geaendert FROM users WHERE id = ?').bind(u.id).first();
   const immobilien = await alle('SELECT * FROM properties WHERE user_id = ? ORDER BY erstellt', u.id);
   const ids = immobilien.map(p => p.id);
   const proImmo = async tabelle => (ids.length ? alle(`SELECT * FROM ${tabelle} WHERE property_id IN (${ids.map(() => '?').join(',')}) ORDER BY erstellt`, ...ids) : []);

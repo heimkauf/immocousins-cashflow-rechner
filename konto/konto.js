@@ -6,7 +6,7 @@ import { api, anmeldeFormular } from '/shared/anmeldung.js';
 import { bewerte, runde, pruefe } from '/shared/wert.js';
 import { neueSuche, ortAusAdresse, schoen } from '/shared/suche.js';
 import { verlaufSVG } from '/shared/verlauf.js';
-import { HAFTUNG, INTERESSENKONFLIKT, EINWILLIGUNG } from '/shared/texte.js';
+import { HAFTUNG, INTERESSENKONFLIKT, EINWILLIGUNG, VORHABEN, ZEITRAUM, KAUF_ART, KAUF_ZWECK } from '/shared/texte.js';
 
 const BASIS = '/daten/koeln/2026.1/';
 const $ = id => document.getElementById(id);
@@ -82,10 +82,93 @@ const zusatzHTML = p => `
 const zahlOderNull = v => { const n = parseInt(String(v).replace(/\D/g, ''), 10); return Number.isFinite(n) ? n : null; };
 const zusatzLesen = () => ({ bezeichnung: $('f-bez').value, kaufjahr: zahlOderNull($('f-kj').value), kaufpreis: zahlOderNull($('f-kp').value), kaltmiete: zahlOderNull($('f-km').value) });
 
+
+/* ---------- Vorhaben (verkaufen?) und Kaufsuche ---------- */
+/** Einfach- oder Mehrfachauswahl in einer Chip-Gruppe. */
+function chipGruppe(box, mehrfach, wechsel) {
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
+    if (mehrfach) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+    else box.querySelectorAll('button[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (wechsel) wechsel();
+  });
+}
+const gewaehlt = box => [...box.querySelectorAll('button[aria-pressed="true"]')].map(b => b.dataset.v);
+const chipsAus = (obj, k, an) => Object.entries(obj).map(([v, l]) => chip(k, v, l, Array.isArray(an) ? an.includes(v) : an === v)).join('');
+const telHTML = (id, wert) => `<label class="lb" for="${id}">Telefon (freiwillig, für einen Rückruf)</label><input class="feld" id="${id}" type="tel" autocomplete="tel" maxlength="30" value="${esc(wert || '')}">`;
+const vorhabenTag = p => (p.vorhaben && p.vorhaben !== 'beobachten' ? `<span class="tag">${esc(VORHABEN[p.vorhaben])}${p.kontakt ? ' · Angebot angefragt' : ''}</span>` : '');
+
+function vorhabenHTML(p, tel) {
+  return `<section class="karte" id="vh" aria-labelledby="vh-h">
+    <h2 id="vh-h" style="margin-top:0">Was hast du mit der Immobilie vor?</h2>
+    <p class="klein">Ohne Häkchen meldet sich niemand bei dir. Du kannst das jederzeit ändern.</p>
+    <div class="chips" id="vh-v">${chipsAus(VORHABEN, 'vorhaben', p.vorhaben || 'beobachten')}</div>
+    <div id="vh-mehr" hidden>
+      <span class="lb">Wann ungefähr?</span><div class="chips" id="vh-z">${chipsAus(ZEITRAUM, 'zeitraum', p.verkauf_zeitraum)}</div>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="vh-c"${p.kontakt ? ' checked' : ''}> <span>${esc(EINWILLIGUNG.kontakt.text)}</span></label>
+      <div id="vh-t"${p.kontakt ? '' : ' hidden'}>${telHTML('vh-tel', tel)}</div>
+      <p class="hinweis">${esc(INTERESSENKONFLIKT)}</p>
+    </div>
+    <p class="ok" id="vh-ok" role="status" hidden></p><p class="fehler" id="vh-fe" hidden></p>
+    <div class="btns"><button class="btn p" type="button" id="vh-s">Speichern</button></div>
+  </section>`;
+}
+function vorhabenBinden(p) {
+  const mehr = () => { $('vh-mehr').hidden = gewaehlt($('vh-v'))[0] === 'beobachten'; };
+  chipGruppe($('vh-v'), false, mehr); chipGruppe($('vh-z'), false); mehr();
+  $('vh-c').onchange = e => { $('vh-t').hidden = !e.target.checked; };
+  $('vh-s').onclick = async () => {
+    const vorhaben = gewaehlt($('vh-v'))[0] || 'beobachten';
+    const kontakt = vorhaben !== 'beobachten' && $('vh-c').checked;
+    const daten = { vorhaben, verkauf_zeitraum: gewaehlt($('vh-z'))[0] || null, kontakt };
+    if (kontakt) daten.telefon = $('vh-tel').value;
+    $('vh-s').disabled = true;
+    const r = await api('/api/immobilien/' + p.id, daten, 'PUT');
+    $('vh-s').disabled = false;
+    $('vh-fe').hidden = r.ok; $('vh-fe').textContent = r.ok ? '' : r.fehler || 'Speichern hat nicht geklappt.';
+    $('vh-ok').hidden = !r.ok;
+    $('vh-ok').textContent = kontakt ? 'Danke! Wir melden uns in der Regel innerhalb von 48 Stunden bei dir.' : 'Gespeichert.';
+  };
+}
+
+function kaufsucheHTML(k, tel) {
+  const a = k && k.aktiv ? k : null;
+  return `<details class="karte" id="ks"${a ? ' open' : ''}>
+    <summary><b>Du suchst selbst eine Immobilie?</b> ${a ? `<span class="tag">Suche aktiv${a.kontakt ? ' · Angebote erwünscht' : ''}</span>` : '<span class="klein">Wir kaufen und vermitteln in Köln und Umgebung.</span>'}</summary>
+    <span class="lb">Was suchst du?</span><div class="chips" id="ks-a">${chipsAus(KAUF_ART, 'art', a ? a.art : [])}</div>
+    <span class="lb">Wofür?</span><div class="chips" id="ks-z">${chipsAus(KAUF_ZWECK, 'zweck', a ? a.zweck : null)}</div>
+    <div class="zwei">
+      <div><label class="lb" for="ks-b">Budget bis (€)</label><input class="feld" id="ks-b" inputmode="numeric" value="${a && a.budget ? fmt(a.budget) : ''}"></div>
+      <div><label class="lb" for="ks-w">Wo?</label><input class="feld" id="ks-w" maxlength="120" placeholder="z. B. Ehrenfeld, Nippes" value="${esc(a ? a.wo || '' : '')}"></div>
+    </div>
+    <span class="lb">Wann?</span><div class="chips" id="ks-t">${chipsAus(ZEITRAUM, 'zeitraum', a ? a.zeitraum : null)}</div>
+    <label class="chk" style="margin-top:14px"><input type="checkbox" id="ks-c"${a && a.kontakt ? ' checked' : ''}> <span>${esc(EINWILLIGUNG.kaufsuche.text)}</span></label>
+    <div id="ks-tel-box"${a && a.kontakt ? '' : ' hidden'}>${telHTML('ks-tel', tel)}</div>
+    <p class="ok" id="ks-ok" role="status" hidden></p><p class="fehler" id="ks-fe" hidden></p>
+    <div class="btns"><button class="btn p" type="button" id="ks-s">Suche speichern</button>${a ? '<button class="btn" type="button" id="ks-x">Suche beenden</button>' : ''}</div>
+  </details>`;
+}
+function kaufsucheBinden() {
+  chipGruppe($('ks-a'), true); chipGruppe($('ks-z'), false); chipGruppe($('ks-t'), false);
+  $('ks-c').onchange = e => { $('ks-tel-box').hidden = !e.target.checked; };
+  const melde = (r, text) => {
+    $('ks-fe').hidden = r.ok; $('ks-fe').textContent = r.ok ? '' : r.fehler || 'Speichern hat nicht geklappt.';
+    $('ks-ok').hidden = !r.ok; $('ks-ok').textContent = text;
+  };
+  $('ks-s').onclick = async () => {
+    const kontakt = $('ks-c').checked;
+    const daten = { kaufsuche: { aktiv: true, art: gewaehlt($('ks-a')), zweck: gewaehlt($('ks-z'))[0] || null, budget: zahlOderNull($('ks-b').value), wo: $('ks-w').value, zeitraum: gewaehlt($('ks-t'))[0] || null, kontakt } };
+    if (kontakt) daten.telefon = $('ks-tel').value;
+    const r = await api('/api/me', daten, 'PATCH');
+    melde(r, kontakt ? 'Danke! Wir melden uns, sobald wir etwas Passendes haben.' : 'Gespeichert.');
+  };
+  if ($('ks-x')) $('ks-x').onclick = async () => { const r = await api('/api/me', { kaufsuche: null }, 'PATCH'); if (r.ok) location.reload(); else melde(r, ''); };
+}
+
 /* ---------- Seiten ---------- */
 const SEITEN = {
   async uebersicht() {
-    const r = await api('/api/immobilien');
+    const [r, me] = await Promise.all([api('/api/immobilien'), api('/api/me')]);
     if (await brauchtLogin(r)) return;
     const l = r.immobilien;
     const summe = l.reduce((s, p) => s + (p.letzter ? p.letzter.wert : 0), 0);
@@ -101,10 +184,12 @@ const SEITEN = {
     <div class="liste">${l.map(p => {
       const v = p.letzter, a = p.erster;
       const vgl = p.kaufpreis ? `<span class="${klasse(v.wert, p.kaufpreis)}">${prozent(v.wert, p.kaufpreis)} zum Kaufpreis</span>` : a && a.erstellt !== v.erstellt ? `<span class="${klasse(v.wert, a.wert)}">${prozent(v.wert, a.wert)} seit ${datum(a.erstellt)}</span>` : 'seit ' + datum(p.erstellt) + ' gespeichert';
-      return `<a class="obj" href="/konto/immobilie/?id=${p.id}"><div><b>${esc(titel(p))}</b><div class="klein">${esc(p.lage)} · ${p.art === 1 ? 'Wohnung' : 'Haus'} · ${p.angaben.wf} m²</div></div><div class="w">${eur(v.wert)}<div class="klein">${eur(v.von)} bis ${eur(v.bis)}</div></div><div class="klein" style="grid-column:1/-1">${vgl}</div></a>`;
+      return `<a class="obj" href="/konto/immobilie/?id=${p.id}"><div><b>${esc(titel(p))}</b><div class="klein">${esc(p.lage)} · ${p.art === 1 ? 'Wohnung' : 'Haus'} · ${p.angaben.wf} m²</div>${vorhabenTag(p)}</div><div class="w">${eur(v.wert)}<div class="klein">${eur(v.von)} bis ${eur(v.bis)}</div></div><div class="klein" style="grid-column:1/-1">${vgl}</div></a>`;
     }).join('')}</div>` : `<div class="karte"><b>Noch keine Immobilie gespeichert.</b><p class="klein">Lege deine Wohnung oder dein Haus an und behalte den geschätzten Wert im Blick.</p></div>`}
     <div class="btns">${l.length < r.max ? '<a class="btn p" href="/konto/neu/">Immobilie hinzufügen</a>' : ''}<a class="btn" href="/preisatlas/koeln/">Zum Preisatlas</a><a class="btn" href="/konto/einstellungen/">Einstellungen</a></div>
+    ${me.ok ? kaufsucheHTML(me.kaufsuche, me.telefon) : ''}
     <p class="hinweis">${esc(HAFTUNG)}</p>`;
+    if (me.ok) kaufsucheBinden();
   },
 
   async anmelden() {
@@ -198,7 +283,7 @@ const SEITEN = {
   async immobilie() {
     const id = new URLSearchParams(location.search).get('id') || '';
     const neu = new URLSearchParams(location.search).has('neu');
-    const [r] = await Promise.all([api('/api/immobilien/' + encodeURIComponent(id)), daten()]);
+    const [r, me] = await Promise.all([api('/api/immobilien/' + encodeURIComponent(id)), api('/api/me'), daten()]);
     if (r.status === 404) { main.innerHTML = '<h1>Nicht gefunden</h1><a class="btn" href="/konto/">Zur Übersicht</a>'; return; }
     if (await brauchtLogin(r)) return;
     const p = r.immobilie, s = r.schnappschuesse, letzt = s[s.length - 1];
@@ -217,6 +302,7 @@ const SEITEN = {
      <div class="karte"><div class="klein">Pro m²</div><div class="zahl">${fmt(letzt.eur_m2)} €</div><div class="klein">Stand ${datum(letzt.erstellt)}</div></div>
      ${p.kaufpreis ? `<div class="karte"><div class="klein">Zum Kaufpreis ${p.kaufjahr || ''}</div><div class="zahl ${klasse(letzt.wert, p.kaufpreis)}">${prozent(letzt.wert, p.kaufpreis)}</div><div class="klein">ohne Kaufnebenkosten</div></div>` : ''}
     </div>
+    ${vorhabenHTML(p, me.ok ? me.telefon : '')}
     ${p.zone_entf ? `<p class="hinweis">Für diese Adresse gibt es zu wenige Verkäufe direkt vor Ort. Gerechnet mit der nächsten Vergleichslage ${esc(p.lage)} (ca. ${(p.zone_entf / 10).toFixed(1).replace('.', ',')} km entfernt).</p>` : ''}
     <h2>Wertverlauf</h2>
     ${verlaufSVG(z, s, IDX, { jahr: p.kaufjahr, preis: p.kaufpreis })}
@@ -228,6 +314,7 @@ const SEITEN = {
     <p><a href="/ankauf/?von=konto">Ankaufsangebot anfragen</a> · <a href="/cashflowrechner/">Cashflow durchrechnen</a></p>
     <p class="hinweis">${esc(INTERESSENKONFLIKT)} ${esc(HAFTUNG)}</p>
     <div class="btns"><button class="btn rot" id="del">Immobilie löschen</button></div>`;
+    vorhabenBinden(p);
     const zustand = { ...p.angaben };
     const ang = $('ang'); ang.innerHTML = angabenHTML(p.art, zustand); angabenBinden(ang, zustand);
     $('ef').addEventListener('submit', async e => {
@@ -254,6 +341,10 @@ const SEITEN = {
     <label class="chk"><input type="checkbox" id="eb"${r.benachrichtigen ? ' checked' : ''}> <span>${esc(EINWILLIGUNG.benachrichtigung.text)}</span></label>
     <label class="chk"><input type="checkbox" id="ew"${r.werbung ? ' checked' : ''}> <span>${esc(EINWILLIGUNG.werbung.text)}</span></label>
     <p class="ok" id="es" role="status" hidden>Gespeichert.</p>
+    <h2>Telefon</h2>
+    <p class="klein">Nur für Rückrufe, wenn du bei einer Immobilie oder deiner Suche um Kontakt gebeten hast. Leer lassen, um sie zu löschen.</p>
+    <div class="zwei"><div><input class="feld" id="et" type="tel" autocomplete="tel" maxlength="30" value="${esc(r.telefon || '')}" aria-label="Telefon"></div><div><button class="btn" id="ets">Telefon speichern</button></div></div>
+    <p class="fehler" id="etf" hidden></p>
     <h2>Deine Daten</h2>
     <p class="klein">Lade alle gespeicherten Daten als Datei herunter: Konto, Immobilien, Schätzwerte, Einwilligungen.</p>
     <div class="btns"><a class="btn" href="/api/me/export" download>Daten exportieren</a><button class="btn" id="lo">Abmelden</button></div>
@@ -268,6 +359,11 @@ const SEITEN = {
     };
     $('eb').onchange = e => setze('benachrichtigen', e.target.checked);
     $('ew').onchange = e => setze('werbung', e.target.checked);
+    $('ets').onclick = async () => {
+      const x = await api('/api/me', { telefon: $('et').value }, 'PATCH');
+      $('etf').hidden = x.ok; $('etf').textContent = x.ok ? '' : x.fehler || 'Speichern hat nicht geklappt.';
+      if (x.ok) { $('es').hidden = false; setTimeout(() => { $('es').hidden = true; }, 2000); }
+    };
     $('lo').onclick = async () => { await api('/api/auth/logout', {}); merkeKonto(false); location.replace('/preisatlas/koeln/'); };
     $('dl').onclick = async () => {
       const x = await api('/api/me', { email: $('dm').value }, 'DELETE');

@@ -54,3 +54,12 @@ Lokaler Server: `wrangler.toml` mit `PDB`-Binding und `[vars] ENTWICKLUNG = "1"`
 `sh deploy.sh` stellt `dist/` zusammen und bricht ab, solange Entwürfe enthalten sind.
 Vorschau: `VORSCHAU=1 sh deploy.sh && npx wrangler pages deploy dist --project-name=immocousins-rechner --branch=vorschau`.
 Produktion erst nach Freigabe: `FREIGABE=1 sh deploy.sh`, Deploy, `./check-live.sh`.
+
+
+## Verkaufen / Kaufen (Leads)
+
+- Migration `0002_vorhaben.sql`: Vorhaben je Immobilie (`beobachten`, `verkauf_ueberlegt`, `verkauf_geplant`, Zeitraum, Kontakt-Haekchen), Kaufsuche und Telefon je Konto, neue Einwilligungszwecke `kontakt` und `kaufsuche`.
+- Konto: Karte "Was hast du mit der Immobilie vor?" auf der Immobilien-Seite, Karte "Du suchst selbst eine Immobilie?" in der Uebersicht, Telefon in den Einstellungen.
+- Mit Kontakt-Haekchen geht eine Mail an `MAIL_AN` (Standard verwaltung@heimkauf.de), Antwort-an = Nutzer.
+- Interne Liste: `/intern/leads/` (noindex, kein Link von aussen), Daten ueber `GET /api/intern/leads` mit `Authorization: Bearer <ADMIN_TOKEN>`. CSV-Export im Browser.
+- Tests: `ADMIN_TOKEN=... API_BASIS=... node --test tests/api.test.mjs`.

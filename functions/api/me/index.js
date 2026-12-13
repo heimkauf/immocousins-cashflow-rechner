@@ -1,18 +1,21 @@
 /**
- * GET    /api/me   Konto, Einwilligungen, Zahl der Immobilien
- * PATCH  /api/me   {benachrichtigen?, werbung?}  (jede Aenderung wird protokolliert)
+ * GET    /api/me   Konto, Einwilligungen, Zahl der Immobilien, Telefon, Kaufsuche
+ * PATCH  /api/me   {benachrichtigen?, werbung?, telefon?, kaufsuche?}  (jede Aenderung einer Einwilligung wird protokolliert)
  * DELETE /api/me   {email} zur Bestaetigung. Loescht sofort und endgueltig.
  */
 import {
   json, fehler, leseJSON, nutzer, normMail, protokolliere, werbungAktiv, anzahlImmobilien, cookieLoeschen, sendeMail,
+  telefon, pruefeKaufsuche, meldeLead, kaufText, jetzt,
 } from '../../../server/plattform.js';
 
 export async function onRequestGet({ request, env }) {
   const u = await nutzer(request, env);
   if (!u) return fehler('Nicht angemeldet.', 401);
+  const x = await env.PDB.prepare('SELECT telefon, kaufsuche_json FROM users WHERE id = ?').bind(u.id).first();
   return json({
     ok: true, email: u.email, erstellt: u.erstellt, benachrichtigen: u.benachrichtigen,
     werbung: await werbungAktiv(env.PDB, u.id), immobilien: await anzahlImmobilien(env.PDB, u.id),
+    telefon: (x && x.telefon) || '', kaufsuche: x && x.kaufsuche_json ? JSON.parse(x.kaufsuche_json) : null,
   });
 }
 
@@ -28,6 +31,22 @@ export async function onRequestPatch({ request, env }) {
   }
   if (typeof d.werbung === 'boolean' && d.werbung !== (await werbungAktiv(db, u.id))) {
     await protokolliere(db, { userId: u.id, email: u.email, zweck: 'werbung', erteilt: d.werbung, weg: 'einstellungen' });
+  }
+  if (d.telefon !== undefined) {
+    const t = telefon(d.telefon);
+    if (t.fehler) return fehler(t.fehler);
+    await db.prepare('UPDATE users SET telefon = ? WHERE id = ?').bind(t.wert, u.id).run();
+  }
+  if (d.kaufsuche !== undefined) {
+    const k = pruefeKaufsuche(d.kaufsuche);
+    if (k.fehler) return fehler(k.fehler);
+    const altRow = await db.prepare('SELECT kaufsuche_json FROM users WHERE id = ?').bind(u.id).first();
+    const alt = altRow && altRow.kaufsuche_json ? JSON.parse(altRow.kaufsuche_json) : null;
+    const neu = k.werte;
+    await db.prepare('UPDATE users SET kaufsuche_json = ?, kaufsuche_geaendert = ? WHERE id = ?').bind(neu ? JSON.stringify(neu) : null, jetzt(), u.id).run();
+    const warKontakt = !!(alt && alt.kontakt), istKontakt = !!(neu && neu.kontakt);
+    if (warKontakt !== istKontakt) await protokolliere(db, { userId: u.id, email: u.email, zweck: 'kaufsuche', erteilt: istKontakt, weg: 'kaufsuche' });
+    if (istKontakt && JSON.stringify(alt) !== JSON.stringify(neu)) await meldeLead(env, request, u, { art: 'kauf', text: kaufText(neu) });
   }
   return onRequestGet({ request, env });
 }

@@ -28,7 +28,7 @@ for f in immo-cousins-hero.png immo-cousins-hero.webp; do
 done
 
 # Preisatlas und Konto (Plattform, Dezember 2026)
-for d in preisatlas konto ankauf impressum nutzungsbedingungen shared karten daten vendor schrift; do
+for d in preisatlas konto intern ankauf impressum nutzungsbedingungen shared karten daten vendor schrift; do
   cp -R "$d" dist/
 done
 cp sitemap.xml dist/
