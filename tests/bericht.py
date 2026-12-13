@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """PDF-Wertbericht: Atlas -> PDF-Bericht -> Anmeldung -> Bericht -> A4-PDF (2 Seiten).
-Aufruf: python3 -I tests/bericht.py http://127.0.0.1:8788 /tmp/bericht
+Aufruf: python3 -I tests/bericht.py http://127.0.0.1:8788 /tmp/bericht [chrome-pfad]
 """
 import sys, time
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 import os
 B = sys.argv[1]; A = sys.argv[2]; os.makedirs(A, exist_ok=True)
+CHROME = sys.argv[3] if len(sys.argv) > 3 else None
 fehler=[]; codes={}
 with sync_playwright() as p:
     args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
-    b=p.chromium.launch(args=args)
+    b=p.chromium.launch(executable_path=CHROME, args=args) if CHROME else p.chromium.launch(args=args)
     ctx=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, is_mobile=True, has_touch=True)
     pg=ctx.new_page()
     pg.on('console', lambda m: m.type=='error' and fehler.append(m.text[:300]))
