@@ -72,3 +72,7 @@ details.karte>summary{cursor:pointer;list-style:none}details.karte>summary::-web
 .jahre{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
 .jahre label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
 @media (max-width:520px){.obj:has(.th){grid-template-columns:64px minmax(0,1fr)}.obj .th{width:64px;height:64px;grid-row:1/2}.obj:has(.th) .w{grid-column:2/-1;text-align:left}.lbild{border-radius:16px;aspect-ratio:4/3}}
+/* Kopfzeile auf kleinen Handys: nie umbrechen; Tabellen nie breiter als die Seite */
+.kopfzeile nav a{white-space:nowrap}
+@media (max-width:400px){.kopfzeile{padding:14px 16px}.kopfzeile nav{gap:12px;font-size:13px}}
+main table{max-width:100%;word-break:break-word}
