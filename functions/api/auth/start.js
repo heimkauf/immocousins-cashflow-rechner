@@ -51,8 +51,13 @@ export async function onRequestPost({ request, env }) {
     .bind(id, email, await sha256(token), await sha256(code + id), JSON.stringify(einw), vormerkung ? JSON.stringify(vormerkung) : null, jetzt(), spaeter(TOKEN_MINUTEN * 60e3))
     .run();
 
-  const basis = new URL(request.url).origin;
-  const link = `${basis}/konto/bestaetigen/#t=${token}`;
+  const url = new URL(request.url);
+  // Links nur auf die eigene Domain: Ein Link auf eine fremde Adresse (z. B. die
+  // Vorschau unter pages.dev) in einer Code-Mail wirkt auf Spamfilter wie Phishing.
+  // Ausserhalb von immocousins.de geht die Mail deshalb nur mit Code raus.
+  const eigeneDomain = /(^|\.)immocousins\.de$/.test(url.hostname);
+  const basis = eigeneDomain ? url.origin : 'https://immocousins.de';
+  const link = eigeneDomain ? `${basis}/konto/bestaetigen/#t=${token}` : null;
   const text = [
     'Hallo,',
     '',
@@ -60,10 +65,8 @@ export async function onRequestPost({ request, env }) {
     '',
     '    ' + code,
     '',
-    'Oder melde dich direkt über diesen Link an:',
-    link,
-    '',
-    `Code und Link gelten ${TOKEN_MINUTEN} Minuten und nur einmal.`,
+    ...(link ? ['Oder melde dich direkt über diesen Link an:', link, ''] : []),
+    `${link ? 'Code und Link gelten' : 'Der Code gilt'} ${TOKEN_MINUTEN} Minuten und nur einmal.`,
     'Du hast das nicht angefordert? Dann ignoriere diese Mail einfach. Ohne Bestätigung passiert nichts.',
     '',
     'immo.cousins',
@@ -91,9 +94,9 @@ function anmeldeHTML({ code, link, basis }) {
 <tr><td style="padding:28px 28px 0;${f};font-size:15px;font-weight:bold;color:#12161b">immo.cousins</td></tr>
 <tr><td style="padding:18px 28px 0;${f};font-size:15px;line-height:22px;color:#333">Hier ist dein Anmeldecode:</td></tr>
 <tr><td style="padding:14px 28px 0"><div style="${f};font-size:34px;letter-spacing:8px;font-weight:bold;color:#12161b;background:#f4f1ea;border-radius:10px;padding:14px 0;text-align:center">${code}</div></td></tr>
-<tr><td style="padding:22px 28px 0;${f};font-size:15px;line-height:22px;color:#333">Oder melde dich direkt mit einem Tipp an:</td></tr>
-<tr><td style="padding:14px 28px 0"><a href="${link}" style="display:block;${f};font-size:16px;font-weight:bold;color:#ffffff;background:#12161b;border-radius:10px;padding:14px 0;text-align:center;text-decoration:none">Jetzt anmelden</a></td></tr>
-<tr><td style="padding:22px 28px 28px;${f};font-size:13px;line-height:19px;color:#777">Code und Knopf gelten ${TOKEN_MINUTEN} Minuten und nur einmal. Du hast das nicht angefordert? Dann ignoriere diese Mail einfach. Ohne Bestätigung passiert nichts.</td></tr>
+${link ? `<tr><td style="padding:22px 28px 0;${f};font-size:15px;line-height:22px;color:#333">Oder melde dich direkt mit einem Tipp an:</td></tr>
+<tr><td style="padding:14px 28px 0"><a href="${link}" style="display:block;${f};font-size:16px;font-weight:bold;color:#ffffff;background:#12161b;border-radius:10px;padding:14px 0;text-align:center;text-decoration:none">Jetzt anmelden</a></td></tr>` : ''}
+<tr><td style="padding:22px 28px 28px;${f};font-size:13px;line-height:19px;color:#777">${link ? 'Code und Knopf gelten' : 'Der Code gilt'} ${TOKEN_MINUTEN} Minuten und nur einmal. Du hast das nicht angefordert? Dann ignoriere diese Mail einfach. Ohne Bestätigung passiert nichts.</td></tr>
 </table>
 <p style="${f};font-size:12px;color:#999;margin:16px 0 0"><a href="${basis}/impressum/" style="color:#999">Impressum</a></p>
 </td></tr></table></body></html>`;
