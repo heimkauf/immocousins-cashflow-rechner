@@ -57,6 +57,23 @@ function csv(name, kopf, zeilen) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+const pz = v => (v == null ? '–' : (v > 0 ? '+' : '−') + Math.abs(v).toLocaleString('de-DE') + ' %');
+function marktHTML(d) {
+  const z = d.zahlen;
+  return `<h1>Marktdaten aus den Konten</h1>
+  <p class="klein">Kaufpreise und Mieten ohne Name, E-Mail und Hausnummer. Auffällige Angaben (z. B. Kaufpreis mehr als 40 % neben unserem Modell im Kaufjahr) zählen nicht in die Lagen-Auswertung. Öffentlich zeigen wir eine Lage erst ab 5 Fällen.</p>
+  <div class="kpi">
+    <div class="karte"><div class="klein">Kaufpreise</div><div class="zahl">${z.kaufpreise}</div><div class="klein">${z.mieten} Mieten</div></div>
+    <div class="karte"><div class="klein">Auffällig</div><div class="zahl">${z.auffaellig}</div><div class="klein">nicht in Auswertungen</div></div>
+    <div class="karte"><div class="klein">Widerspruch</div><div class="zahl">${z.widerspruch}</div><div class="klein">Immobilien ausgeschlossen</div></div>
+  </div>
+  <div class="filter"><span style="flex:1"></span><button class="btn" id="cm">Marktdaten als CSV</button></div>
+  <h2>Je Lage</h2>
+  ${d.lagen.length ? `<div class="tab"><table><thead><tr><th>Lage</th><th>Art</th><th>Fälle</th><th>Median €/m²</th><th>Abweichung zum Modell</th><th></th></tr></thead><tbody>${d.lagen.map(l => `<tr><td>${esc(l.lage)}</td><td>${esc(l.art)}</td><td>${l.faelle}</td><td>${eur(l.median_m2)}</td><td>${pz(l.median_abweichung)}</td><td>${l.oeffentlich ? '<span class="tag ok">veröffentlichbar</span>' : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="leer">Noch keine Kaufpreise.</p>'}
+  <h2>Alle Angaben</h2>
+  ${d.marktdaten.length ? `<div class="tab"><table><thead><tr><th>Lage / Straße</th><th>Objekt</th><th>Kauf</th><th>€/m²</th><th>Zum Modell</th><th>Miete</th><th>Prüfung</th></tr></thead><tbody>${d.marktdaten.map(m => `<tr class="${m.auffaellig ? 'auff' : ''}"><td><b>${esc(m.lage)}</b><div class="klein">${esc(m.strasse)}</div></td><td>${esc(m.art)}, ${m.wf} m², Bj. ${m.bj}<div class="klein">${ZUSTAND[m.zustand] || ''} · ${m.vermietet ? 'vermietet' : 'frei'}</div></td><td>${m.kaufpreis ? eur(m.kaufpreis) + (m.kaufjahr ? `<div class="klein">${m.kaufjahr}</div>` : '') : '–'}</td><td>${m.kaufpreis_m2 ? eur(m.kaufpreis_m2) : '–'}</td><td>${pz(m.abweichung)}${m.modell_kaufjahr ? `<div class="klein">Modell ${eur(m.modell_kaufjahr)}</div>` : ''}</td><td>${m.kaltmiete ? eur(m.kaltmiete) + `<div class="klein">${m.miete_m2.toLocaleString('de-DE')} €/m²</div>` : '–'}</td><td>${m.hinweise.length ? m.hinweise.map(h => `<span class="tag heiss">${esc(h)}</span>`).join(' ') : '<span class="tag ok">plausibel</span>'}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+}
+
 async function laden() {
   let token = '';
   try { token = sessionStorage.getItem(SCHLUESSEL) || ''; } catch (e) { /* egal */ }
@@ -75,6 +92,8 @@ async function laden() {
     $('kl').innerHTML = kf.map(kaufHTML).join('') || '<p class="leer">Noch keine Einträge.</p>';
   };
   main.innerHTML = `
+  <nav class="reiter" role="tablist"><button role="tab" aria-selected="true" data-r="leads">Leads</button><button role="tab" aria-selected="false" data-r="markt">Marktdaten (${z.kaufpreise} Kaufpreise)</button></nav>
+  <section id="r-leads">
   <h1>Leads aus dem Preisatlas</h1>
   <p class="klein">Stand ${new Date(d.stand).toLocaleString('de-DE')} · Kontaktdaten nur bei Einwilligung. Bitte nur zum genannten Anlass melden.</p>
   <div class="kpi">
@@ -88,7 +107,17 @@ async function laden() {
   <p class="klein"><span class="tag heiss">rot</span> Verkaufen in 6 Monaten · <span class="tag">gelb</span> Verkaufen später · grau: Verkauf überlegen</p>
   <div id="vl"></div>
   <h2>Kaufsuchen</h2>
-  <div id="kl"></div>`;
+  <div id="kl"></div>
+  </section>
+  <section id="r-markt" hidden>${marktHTML(d)}</section>`;
+  main.querySelector('.reiter').onclick = e => {
+    const b = e.target.closest('button[data-r]'); if (!b) return;
+    main.querySelectorAll('.reiter button').forEach(x => x.setAttribute('aria-selected', x === b));
+    $('r-leads').hidden = b.dataset.r !== 'leads'; $('r-markt').hidden = b.dataset.r !== 'markt';
+  };
+  $('cm').onclick = () => csv('marktdaten.csv',
+    ['Erfasst', 'Lage', 'Straße', 'Art', 'Wohnfläche', 'Baujahr', 'Zustand', 'Vermietet', 'Kaufjahr', 'Kaufpreis', 'Kaufpreis €/m²', 'Modell im Kaufjahr', 'Abweichung %', 'Kaltmiete', 'Miete €/m²', 'Schätzwert heute', 'Auffällig', 'Hinweise'],
+    d.marktdaten.map(m => [datum(m.erstellt), m.lage, m.strasse, m.art, m.wf, m.bj, ZUSTAND[m.zustand], m.vermietet ? 'ja' : 'nein', m.kaufjahr, m.kaufpreis, m.kaufpreis_m2, m.modell_kaufjahr, m.abweichung, m.kaltmiete, m.miete_m2, m.wert, m.auffaellig ? 'ja' : 'nein', m.hinweise.join(' | ')]));
   zeichne();
   $('nk').onchange = e => { nurKontakt = e.target.checked; zeichne(); };
   $('ab').onclick = () => { try { sessionStorage.removeItem(SCHLUESSEL); } catch (e) { /* egal */ } anmelden(); };

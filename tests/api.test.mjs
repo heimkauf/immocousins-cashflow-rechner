@@ -309,6 +309,20 @@ test('Miete: niedrige Kaltmiete senkt den Wert einer vermieteten Wohnung, Widers
   assert.equal(f, (await rufe('/api/immobilien/' + fOhne.j.id, { cookie: a.cookie })).j.schnappschuesse[0].wert);
 });
 
+test('Marktdaten intern: Plausibilität, Widerspruch, nur ohne Hausnummer/E-Mail', { skip: !BASIS || !ADMIN }, async () => {
+  const a = await konto(mail('md'));
+  const kz = (await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), kaufpreis: 990000, kaufjahr: 2022 } })).j.id;
+  const vor = (await admin()).j;
+  const m = vor.marktdaten.find(x => x.kaufpreis === 990000 && x.kaufjahr === 2022);
+  assert.ok(m && m.auffaellig && m.abweichung > 40, JSON.stringify(m));
+  assert.equal(m.email, undefined); assert.equal(m.hausnr, undefined);
+  await rufe('/api/me', { cookie: a.cookie, methode: 'PATCH', daten: { marktdaten: false } });
+  const nach = (await admin()).j;
+  assert.equal(nach.zahlen.widerspruch, vor.zahlen.widerspruch + 1);
+  assert.ok(!nach.marktdaten.some(x => x.kaufpreis === 990000 && x.kaufjahr === 2022 && x.erstellt === m.erstellt));
+  await rufe('/api/immobilien/' + kz, { cookie: a.cookie, methode: 'DELETE', daten: {} });
+});
+
 test('Luftbild: nur fuer den Eigentuemer, liefert JPEG', opt, async () => {
   const a = await konto(mail('lb')), b = await konto(mail('lb2'));
   const neu = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone() } });
