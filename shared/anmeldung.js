@@ -78,7 +78,7 @@ export function anmeldeFormular(ziel, { vormerkung = null, titel = 'Immobilie sp
     if (code.length !== 6) return fehler('cf-f', 'Der Code hat 6 Ziffern.');
     const r = await api('/api/auth/verify', { vorgang, code });
     if (!r.ok) return fehler('cf-f', r.fehler || 'Code stimmt nicht.');
-    try { sessionStorage.removeItem('ic_vormerkung'); } catch (x) { /* egal */ }
+    try { sessionStorage.removeItem('ic_vormerkung'); sessionStorage.setItem('ic_konto', '1'); } catch (x) { /* egal */ }
     location.href = r.weiter || weiter;
   });
   return { fokus: () => $('am').focus() };

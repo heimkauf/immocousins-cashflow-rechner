@@ -6,7 +6,7 @@
  */
 import { bewerte, runde, standardwert, verteilung, rang, miete, seite, zoneFuerPunkt, imPolygon } from '/shared/wert.js';
 import { neueSuche, ortAusAdresse, lonlat, norm } from '/shared/suche.js';
-import { anmeldeFormular } from '/shared/anmeldung.js';
+import { anmeldeFormular, api } from '/shared/anmeldung.js';
 import { HAFTUNG, INTERESSENKONFLIKT, MIETHINWEIS, RUECKRECHNUNG } from '/shared/texte.js';
 
 const STAND = '2026.1';
@@ -189,7 +189,7 @@ function zeige() {
    <p class="hinweis">${esc(HAFTUNG)}</p>
    <div class="btns"><button class="btn p" id="share">Ergebnis teilen</button><button class="btn" id="copy">Kopieren</button></div>
   </div>
-  <div class="save"><div><b>Immobilie speichern und Wert beobachten</b><small>Kostenlos. Nur E-Mail-Adresse.</small></div><button class="btn" id="save">Speichern</button></div>
+  <div class="save"><div><b>Wertbericht als PDF</b><small>Mit Lagekarte und Wertverlauf. Oder speichern und den Wert beobachten. Kostenlos, nur E-Mail-Adresse.</small></div><div class="sbtn"><button class="btn p" id="pdfb">PDF-Bericht</button><button class="btn" id="save">Speichern</button></div></div>
   ${verlauf(z)}
   ${o.verm
     ? `<div class="cta"><h3>Kapitalanlage im Blick?</h3><p>Rechne den Cashflow deiner Wohnung durch oder sprich mit uns in einem kostenlosen Erstgespräch.</p><a class="btn" href="/cashflowrechner/">Cashflow berechnen</a><p class="hinweis">Keine Anlageberatung. ${esc(INTERESSENKONFLIKT)}</p></div>`
@@ -227,6 +227,7 @@ body.addEventListener('click', e => {
   if (e.target.id === 'share') return teilen();
   if (e.target.id === 'copy') return kopiere(e.target);
   if (e.target.id === 'save') return anmelden();
+  if (e.target.id === 'pdfb') return anmelden('bericht');
   const b = e.target.closest('button[data-k]'); if (!b) return;
   const o = S.o[S.t], k = b.dataset.k, v = b.dataset.v;
   o[k] = ['verm', 'hoch', 'keller', 'zfh'].includes(k) ? v === '1' : ['wf', 'bj', 'fl'].includes(k) ? +v : v;
@@ -332,8 +333,19 @@ function umbruch(x, t, X, Y, W, L) { const w = t.split(' '); let l = '', y = Y; 
 
 /* ---------- Speichern = Anmeldung ---------- */
 let formular = null;
-function anmelden() {
-  formular = anmeldeFormular($('loginform'), { vormerkung: vormerkung() });
+async function anmelden(ziel) {
+  const vm = vormerkung(); if (!vm) return;
+  const mitBericht = ziel === 'bericht';
+  /* Schon angemeldet: direkt anlegen, ohne Formular */
+  let angemeldet = false; try { angemeldet = sessionStorage.getItem('ic_konto') === '1'; } catch (e) { /* egal */ }
+  const me = angemeldet ? await api('/api/me') : { ok: false };
+  if (me.ok) {
+    const r = await api('/api/immobilien', vm);
+    if (r.ok) { location.href = mitBericht ? '/konto/bericht/?id=' + r.id : '/konto/immobilie/?id=' + r.id + '&neu=1'; return; }
+  }
+  formular = anmeldeFormular($('loginform'), mitBericht
+    ? { vormerkung: { ...vm, ziel: 'bericht' }, titel: 'Wertbericht als PDF', text: 'Kostenlos. Wir schicken dir einen Anmeldelink, danach lädst du den Bericht herunter. Kein Passwort.' }
+    : { vormerkung: vm });
   oeffne('login'); formular.fokus();
 }
 $('lx').onclick = () => schliesse('login');

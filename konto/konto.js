@@ -3,10 +3,10 @@
  * Jede Seite setzt <body data-seite="...">. Kein Framework, kein Tracking.
  */
 import { api, anmeldeFormular } from '/shared/anmeldung.js';
-import { bewerte, runde, pruefe } from '/shared/wert.js';
+import { bewerte, runde, pruefe, verteilung, rang, miete, standardwert } from '/shared/wert.js';
 import { neueSuche, ortAusAdresse, schoen } from '/shared/suche.js';
 import { verlaufSVG } from '/shared/verlauf.js';
-import { HAFTUNG, INTERESSENKONFLIKT, EINWILLIGUNG } from '/shared/texte.js';
+import { HAFTUNG, INTERESSENKONFLIKT, EINWILLIGUNG, MIETHINWEIS } from '/shared/texte.js';
 
 const BASIS = '/daten/koeln/2026.1/';
 const $ = id => document.getElementById(id);
@@ -26,8 +26,10 @@ async function daten() {
 }
 const zoneVon = (id, art) => ZW.find(z => String(z.id) === String(id) && z.t === art);
 
+const merkeKonto = an => { try { if (an) sessionStorage.setItem('ic_konto', '1'); else sessionStorage.removeItem('ic_konto'); } catch (e) { /* egal */ } };
 async function brauchtLogin(r) {
-  if (r.status === 401) { location.replace('/konto/anmelden/'); return true; }
+  if (r.status === 401) { merkeKonto(false); location.replace('/konto/anmelden/'); return true; }
+  if (r.ok) merkeKonto(true);
   if (r.status === 503) { main.innerHTML = '<h1>Bald verfügbar</h1><p class="lead">Das Konto wird gerade freigeschaltet. Der <a href="/preisatlas/koeln/">Preisatlas</a> funktioniert schon ohne Anmeldung.</p>'; return true; }
   if (!r.ok) { main.innerHTML = `<h1>Das hat nicht geklappt</h1><p class="lead">${esc(r.fehler || 'Bitte Seite neu laden.')}</p>`; return true; }
   return false;
@@ -209,6 +211,7 @@ const SEITEN = {
     <p class="klein"><a href="/konto/">← Alle Immobilien</a></p>
     <h1>${esc(titel(p))}</h1>
     <p class="lead">${esc(p.lage)} · ${p.art === 1 ? 'Wohnung' : 'Haus'} · ${p.angaben.wf} m² · Baujahr ${p.angaben.bj} · ${p.angaben.verm ? 'vermietet' : 'frei'}</p>
+    <div class="btns" style="margin:0 0 8px"><a class="btn p" href="/konto/bericht/?id=${encodeURIComponent(p.id)}">Wertbericht als PDF</a></div>
     <div class="raster">
      <div class="karte"><div class="klein">Geschätzter Marktwert</div><div class="zahl">${eur(letzt.wert)}</div><div class="klein">Spanne ${eur(letzt.von)} bis ${eur(letzt.bis)}</div></div>
      <div class="karte"><div class="klein">Pro m²</div><div class="zahl">${fmt(letzt.eur_m2)} €</div><div class="klein">Stand ${datum(letzt.erstellt)}</div></div>
@@ -240,6 +243,127 @@ const SEITEN = {
     };
   },
 
+  async bericht() {
+    const id = new URLSearchParams(location.search).get('id') || '';
+    const [r, , zonen] = await Promise.all([api('/api/immobilien/' + encodeURIComponent(id)), daten(), holeJSON(BASIS + 'zonen.json')]);
+    if (r.status === 404) { main.innerHTML = '<div class="blatt"><h1>Nicht gefunden</h1><a class="btn" href="/konto/">Zur Übersicht</a></div>'; return; }
+    if (await brauchtLogin(r)) return;
+    const p = r.immobilie, s = r.schnappschuesse, letzt = s[s.length - 1], o = p.angaben, t = p.art;
+    const z = zoneVon(p.zone_id, t);
+    const b = bewerte(z, o, K);
+    const werte = verteilung(ZW, t, K), med = werte[Math.floor(werte.length / 2)];
+    const pct = rang(z, werte, K);
+    const heute = new Date().toISOString();
+    const nr = 'IC-' + String(p.id).replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase();
+    $('zurueck').href = '/konto/immobilie/?id=' + encodeURIComponent(p.id);
+    document.title = `Wertbericht ${titel(p)} ${datum(heute)}`;
+
+    /* Eckdaten */
+    const L = { zu: { u: 'Unrenoviert', n: 'Normal', m: 'Modernisiert' }, as: { ein: 'Einfach', mit: 'Mittel', geh: 'Gehoben' } };
+    const etage = g => (+g === 0 ? 'Erdgeschoss' : +g >= 6 ? '6. OG und höher' : +g >= 4 ? '4.–5. OG' : g + '. OG');
+    const wa = n => (n <= 6 ? 'bis 6' : n <= 12 ? '7–12' : n <= 30 ? '13–30' : n <= 65 ? '31–65' : 'mehr als 65');
+    const eck = [['Art', t === 1 ? 'Wohnung' : (o.zfh ? 'Zweifamilienhaus' : 'Einfamilienhaus')], ['Wohnfläche', o.wf + ' m²'], ['Baujahr', o.bj], ['Zustand', L.zu[o.zu] || 'Normal'],
+      ['Ausstattung', L.as[o.as] || 'Mittel'], ['Nutzung', o.verm ? 'Vermietet' : 'Frei'],
+      ...(t === 1 ? [['Etage', etage(o.gl)], ['Wohnungen im Haus', wa(o.wa)]] : [['Grundstück', fmt(o.fl) + ' m²'], ['Keller', o.keller ? 'Ja' : 'Nein']])];
+
+    /* Kennzahlen */
+    const kz = [[ 'Pro m²', fmt(letzt.eur_m2) + ' €', 'geschätzter Wert je m² Wohnfläche' ]];
+    if (t === 1) {
+      const rt = miete(z, med, K), soll = rt * o.wf;
+      if (p.kaltmiete) kz.push(['Bruttorendite', (p.kaltmiete * 12 / letzt.wert * 100).toFixed(1).replace('.', ',') + ' %', `bei ${eur(p.kaltmiete)} Kaltmiete/Monat (deine Angabe)`]);
+      kz.push(['Marktmiete ca.', eur(Math.round(soll / 10) * 10), `${fmt(Math.round(rt * 10) / 10)} €/m² kalt, grobe Orientierung`]);
+      kz.push(['Kaufpreisfaktor', (letzt.wert / (soll * 12)).toFixed(1).replace('.', ',') + '-fach', 'Wert geteilt durch Jahresmarktmiete']);
+    }
+    if (p.kaufpreis) kz.push([`Zum Kaufpreis ${p.kaufjahr || ''}`.trim(), prozent(letzt.wert, p.kaufpreis), `Kaufpreis ${eur(p.kaufpreis)}, ohne Nebenkosten`]);
+    kz.push(['Köln-Mittel', fmt(Math.round(med / 10) * 10) + ' €/m²', `Median aller Lagen, ${t === 1 ? 'Wohnung 70 m²' : 'Haus 130 m²'}`]);
+    const zahlen = kz.slice(0, 4).map(([k, v, u]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b><small>${esc(u)}</small></div>`).join('');
+
+    /* Spanne */
+    const lo = letzt.von * 0.96, hi = letzt.bis * 1.04, pos = v => ((v - lo) / (hi - lo) * 100).toFixed(1);
+
+    /* Lagekarte: alle Lagen der Art, eingefaerbt wie im Atlas, eigene Lage dunkel, Punkt = Adresse */
+    const RAMP = ['#fff1a8', '#fdd384', '#f8ac6c', '#ee8059', '#d85559', '#b03a63', '#6f2a62'];
+    const br = [1, 2, 3, 4, 5, 6].map(k => werte[Math.floor(werte.length * k / 7)]);
+    const klasseVon = zz => { const sv = standardwert(zz, K); let c = 0; while (c < 6 && sv >= br[c]) c++; return c; };
+    let karte = '<p class="b-fehlt">Karte nicht verfügbar.</p>';
+    if (zonen && zonen.features) {
+      const fs = zonen.features.filter(f => f.properties.t === t);
+      let bb = [180, 90, -180, -90];
+      for (const f of fs) for (const poly of f.geometry.coordinates) for (const [x, y] of poly[0]) bb = [Math.min(bb[0], x), Math.min(bb[1], y), Math.max(bb[2], x), Math.max(bb[3], y)];
+      const k = 0.63, W = 600, sc = W / ((bb[2] - bb[0]) * k), H = Math.round((bb[3] - bb[1]) * sc);
+      const P = ([x, y]) => ((x - bb[0]) * k * sc).toFixed(1) + ',' + ((bb[3] - y) * sc).toFixed(1);
+      const pfad = g => g.coordinates.map(poly => poly.map(ring => 'M' + ring.map(P).join('L') + 'Z').join('')).join('');
+      const eigen = fs.find(f => String(f.properties.id) === String(z.id));
+      const andere = fs.filter(f => f !== eigen).map(f => `<path d="${pfad(f.geometry)}" fill="${RAMP[klasseVon(f.properties)]}" fill-rule="evenodd" stroke="#fff" stroke-width="1.2"/>`).join('');
+      const [px, py] = P([p.lon, p.lat]).split(',');
+      karte = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kölner ${t === 1 ? 'Wohnlagen' : 'Hauslagen'} nach Preis, eigene Lage hervorgehoben">${andere}
+        ${eigen ? `<path d="${pfad(eigen.geometry)}" fill="#12161b" fill-rule="evenodd" stroke="#fff" stroke-width="1.6"/>` : ''}
+        <circle cx="${px}" cy="${py}" r="9" fill="#fff" stroke="#12161b" stroke-width="3"/><circle cx="${px}" cy="${py}" r="3.2" fill="#12161b"/></svg>
+        <div class="b-skala" aria-hidden="true">${RAMP.map(c => `<span style="background:${c}"></span>`).join('')}</div>
+        <div class="b-skala-ends"><span>günstiger · ${fmt(Math.round(werte[0] / 10) * 10)} €/m²</span><span>${fmt(Math.round(werte[werte.length - 1] / 10) * 10)} €/m² · teurer</span></div>`;
+    }
+
+    /* Faktoren */
+    const maxAbw = Math.max(0.2, ...b.faktoren.map(f => Math.abs(f.faktor - 1)));
+    const faktZeilen = b.faktoren.map(f => {
+      const a = f.faktor - 1, w = (Math.abs(a) / maxAbw * 50).toFixed(1);
+      return `<tr><td class="n">${esc(f.name)}</td><td><div class="achse"><i class="${a > 0 ? 'plus' : 'minus'}" style="width:${w}%"></i></div></td><td class="w ${a > 0 ? 'plus' : 'minus'}">${a > 0 ? '+' : '−'}${Math.abs(a * 100).toFixed(0)} %</td></tr>`;
+    }).join('');
+
+    const kopf = (seite) => `<div class="b-kopf"><div class="b-marke">immo.cousins<small>Preisatlas Köln · Wertbericht</small></div><div class="b-meta"><b>${nr}</b><br>Erstellt am ${datum(heute)}<br>Seite ${seite} von 2</div></div>`;
+    const fuss = `<div class="b-fuss"><span>immocousins.de/preisatlas</span><span>Datenstand der Marktdaten: 01.01.2026</span></div>`;
+
+    main.innerHTML = `
+    <section class="blatt">
+      ${kopf(1)}
+      <h1 class="b-titel">${esc(titel(p))}</h1>
+      <p class="b-unter">${p.bezeichnung && p.strasse ? esc([schoen(p.strasse), p.hausnr].filter(Boolean).join(' ')) + ', ' : ''}Köln · Lage ${esc(z.n)}</p>
+      <div class="b-eck">${eck.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+      <div class="b-wert">
+        <div class="b-held">
+          <div class="k">Geschätzter Marktwert</div>
+          <div class="v">${eur(letzt.wert)}</div>
+          <div class="s">Stand ${datum(letzt.erstellt)} · ${fmt(letzt.eur_m2)} €/m²</div>
+          <div class="spanne" aria-hidden="true"><div class="bahn"></div><div class="band" style="left:${pos(letzt.von)}%;width:${(pos(letzt.bis) - pos(letzt.von)).toFixed(1)}%"></div><div class="mitte" style="left:${pos(letzt.wert)}%"></div></div>
+          <div class="spanne-ends"><span>${eur(letzt.von)}</span><span>Spanne</span><span>${eur(letzt.bis)}</span></div>
+        </div>
+        <div class="b-zahlen">${zahlen}</div>
+      </div>
+      ${p.zone_entf ? `<p class="b-fein">Für diese Adresse gibt es zu wenige Verkäufe direkt vor Ort. Gerechnet wurde mit der nächsten Vergleichslage ${esc(z.n)} (ca. ${(p.zone_entf / 10).toFixed(1).replace('.', ',')} km entfernt).</p>` : ''}
+      <h2 class="b-h">Lage im Kölner Vergleich</h2>
+      <div class="b-lage">
+        <div class="b-karte">${karte}</div>
+        <div>
+          <p class="b-rang">Teurer als ${pct} % der Kölner ${t === 1 ? 'Wohnlagen' : 'Hauslagen'}</p>
+          <p class="b-text">Die Lage <b>${esc(z.n)}</b> liegt bei ${fmt(z.v)} €/m² für das typische Vergleichsobjekt der Lage. Das Kölner Mittel liegt bei ${fmt(Math.round(med / 10) * 10)} €/m² (${t === 1 ? 'Wohnung 70 m²' : 'Haus 130 m²'}).</p>
+          <p class="b-fein">Karte: alle Kölner ${t === 1 ? 'Wohnlagen' : 'Hauslagen'}, eingefärbt nach Preis pro m². Dunkel: deine Lage. Punkt: deine Adresse.</p>
+        </div>
+      </div>
+      ${fuss}
+    </section>
+    <section class="blatt">
+      ${kopf(2)}
+      <h2 class="b-h">So setzt sich der Wert zusammen</h2>
+      <table class="b-fakt">
+        <tr class="basis"><td class="n">Lagewert ${esc(z.n)}</td><td class="klein">typisches Vergleichsobjekt der Lage</td><td class="w">${fmt(z.v)} €/m²</td></tr>
+        ${faktZeilen || '<tr><td colspan="3" class="klein">Keine Abweichungen. Deine Immobilie entspricht dem Vergleichsobjekt der Lage.</td></tr>'}
+        <tr class="summe"><td class="n">Ergebnis</td><td class="klein">${fmt(letzt.eur_m2)} €/m² × ${o.wf} m²</td><td class="w">${eur(letzt.wert)}</td></tr>
+      </table>
+      <h2 class="b-h">Wertverlauf</h2>
+      <div class="b-verlauf">${verlaufSVG(z, s, IDX, { jahr: p.kaufjahr, preis: p.kaufpreis })}</div>
+      <h2 class="b-h">So rechnen wir</h2>
+      <div class="b-box"><ol class="b-schritte">
+        <li>Ausgangspunkt ist der Lagewert pro m², abgeleitet aus echten, notariell beurkundeten Kaufpreisen in dieser Lage (Stand 01.01.2026).</li>
+        <li>Dann wird er mit den Kölner Umrechnungsfaktoren an Wohnfläche, Baujahr, ${t === 1 ? 'Etage, Größe des Hauses, ' : 'Grundstück, Keller, '}Ausstattung und Vermietung angepasst.</li>
+        <li>Der Zustand fließt mit plus oder minus 8 % ein. Die Spanne zeigt, wie stark Preise in der Praxis schwanken.</li>
+      </ol></div>
+      <div class="b-cta"><div><b>${o.verm ? 'Kapitalanlage im Blick?' : 'Du überlegst zu verkaufen?'}</b><p>${o.verm ? 'Cashflow durchrechnen oder kostenloses Erstgespräch vereinbaren.' : 'Wir kaufen Immobilien in Köln direkt an. Ankaufsangebot in 48 Stunden, ohne Makler.'}</p></div><span class="u">${o.verm ? 'immocousins.de/cashflowrechner' : 'immocousins.de/ankauf'}</span></div>
+      <p class="b-fein">${esc(HAFTUNG)} ${esc(INTERESSENKONFLIKT)}${t === 1 ? ' Miete: ' + esc(MIETHINWEIS) : ''} Die Angaben zur Immobilie stammen vom Nutzer und wurden nicht geprüft. Bericht ${nr}, erstellt am ${datum(heute)}.</p>
+      ${fuss}
+    </section>`;
+    const knopf = $('pdf'); knopf.disabled = false; knopf.onclick = () => window.print();
+  },
+
   async einstellungen() {
     const r = await api('/api/me');
     if (await brauchtLogin(r)) return;
@@ -265,10 +389,10 @@ const SEITEN = {
     };
     $('eb').onchange = e => setze('benachrichtigen', e.target.checked);
     $('ew').onchange = e => setze('werbung', e.target.checked);
-    $('lo').onclick = async () => { await api('/api/auth/logout', {}); location.replace('/preisatlas/koeln/'); };
+    $('lo').onclick = async () => { await api('/api/auth/logout', {}); merkeKonto(false); location.replace('/preisatlas/koeln/'); };
     $('dl').onclick = async () => {
       const x = await api('/api/me', { email: $('dm').value }, 'DELETE');
-      if (x.ok) { main.innerHTML = '<h1>Konto gelöscht</h1><p class="lead">Alle Daten sind entfernt. Danke, dass du den Preisatlas genutzt hast.</p><a class="btn" href="/preisatlas/koeln/">Zum Preisatlas</a>'; return; }
+      if (x.ok) { merkeKonto(false); main.innerHTML = '<h1>Konto gelöscht</h1><p class="lead">Alle Daten sind entfernt. Danke, dass du den Preisatlas genutzt hast.</p><a class="btn" href="/preisatlas/koeln/">Zum Preisatlas</a>'; return; }
       $('df').textContent = x.fehler || 'Löschen hat nicht geklappt.'; $('df').hidden = false;
     };
   },

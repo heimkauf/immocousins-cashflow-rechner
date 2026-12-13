@@ -215,6 +215,7 @@ export function pruefeImmobilie(d, teilweise = null) {
   if (d.kaufjahr !== undefined) v.kaufjahr = zahl(d.kaufjahr, 1900, new Date().getUTCFullYear());
   if (d.kaufpreis !== undefined) v.kaufpreis = zahl(d.kaufpreis, 1000, 100000000);
   if (d.kaltmiete !== undefined) v.kaltmiete = zahl(d.kaltmiete, 0, 1000000);
+  if (!teilweise && d.ziel === 'bericht') v.ziel = 'bericht';
   return { werte: v };
 }
 

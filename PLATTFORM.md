@@ -42,6 +42,7 @@ Offen: Herkunft des Marktindex (`index.json`) belegen; Stichtagswerte 2022–202
 npm test                                   # Rechenmodul (Gleichheit mit Prototyp, 1.000 Fälle) + Daten
 API_BASIS=http://127.0.0.1:8788 node --test tests/api.test.mjs
 python3 -I tests/browser.py http://127.0.0.1:8788 /tmp/shots
+python3 -I tests/bericht.py http://127.0.0.1:8788 /tmp/bericht   # PDF-Wertbericht, prueft 2 A4-Seiten
 ```
 
 Lokaler Server: `wrangler.toml` mit `PDB`-Binding und `[vars] ENTWICKLUNG = "1"` in einem Testordner, dann

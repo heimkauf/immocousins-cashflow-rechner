@@ -54,8 +54,9 @@ export async function onRequestPost({ request, env }) {
 
   let weiter = '/konto/';
   if (t.vormerkung_json && (await anzahlImmobilien(db, user.id)) < MAX_IMMOBILIEN) {
-    const id = await legeAn(db, user.id, JSON.parse(t.vormerkung_json));
-    weiter = '/konto/immobilie/?id=' + id + '&neu=1';
+    const vm = JSON.parse(t.vormerkung_json);
+    const id = await legeAn(db, user.id, vm);
+    weiter = vm.ziel === 'bericht' ? '/konto/bericht/?id=' + id : '/konto/immobilie/?id=' + id + '&neu=1';
   }
   await db.prepare('UPDATE login_tokens SET vormerkung_json = NULL, einwilligung_json = NULL WHERE id = ?').bind(t.id).run();
 

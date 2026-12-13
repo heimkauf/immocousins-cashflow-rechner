@@ -100,6 +100,7 @@ select{height:44px;border:1px solid var(--line);border-radius:12px;background:va
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* ---------- Ergaenzungen Plattform ---------- */
 .save{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sbtn{display:flex;gap:8px;flex-wrap:wrap}
 .save b{display:block;font-size:15px}.save small{color:var(--mut);font-size:13px}
 .hinweis{font-size:12px;color:var(--mut);margin:10px 0 0;line-height:1.45}
 .cta .hinweis{color:inherit;opacity:.7}
