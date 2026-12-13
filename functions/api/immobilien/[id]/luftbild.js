@@ -1,7 +1,8 @@
 /**
- * GET /api/immobilien/:id/luftbild[?g=k]  Luftbild rund um die eigene Immobilie (JPEG).
+ * GET /api/immobilien/:id/luftbild[?g=k|?g=kat]  Luftbild rund um die eigene Immobilie (JPEG),
+ * mit g=kat stattdessen die Liegenschaftskarte (Flurstuecke + Gebaeude, PNG, 150 x 130 m).
  *
- * Quelle: Digitale Orthophotos NRW (WMS, 10 cm, Datenlizenz Deutschland Zero 2.0,
+ * Quelle: Digitale Orthophotos NRW bzw. ALKIS-Liegenschaftskarte NRW (WMS, Datenlizenz Deutschland Zero 2.0,
  * jede Nutzung frei). Der Browser fragt nur unseren Server; der Kartendienst
  * bekommt allein die Koordinaten, nie Nutzer, IP oder Adresse.
  * Nur fuer angemeldete Eigentuemer der Immobilie. Ausschnitt 96 x 60 m,
@@ -10,6 +11,7 @@
 import { fehler, nutzer, zuViel, jetzt } from '../../../../server/plattform.js';
 
 const WMS = 'https://www.wms.nrw.de/geobasis/wms_nw_dop';
+const WMS_KAT = 'https://www.wms.nrw.de/geobasis/wms_nw_alkis';
 const BREITE_M = 96, HOEHE_M = 60;
 
 /** WGS84/ETRS89 -> UTM Zone 32N (EPSG:25832), GRS80. Genauigkeit < 1 m. */
@@ -31,6 +33,12 @@ export function wmsUrl(lon, lat, klein) {
   return `${WMS}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=nw_dop_rgb&STYLES=&CRS=EPSG:25832&BBOX=${bbox}&WIDTH=${w}&HEIGHT=${h}&FORMAT=image/jpeg`;
 }
 
+export function katasterUrl(lon, lat) {
+  const [x, y] = utm32(lon, lat).map(v => Math.round(v * 10) / 10);
+  const bbox = [x - 75, y - 65, x + 75, y + 65].map(v => v.toFixed(1)).join(',');
+  return `${WMS_KAT}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=adv_alkis_flurstuecke,adv_alkis_gebaeude&STYLES=Grau,Grau&CRS=EPSG:25832&BBOX=${bbox}&WIDTH=1240&HEIGHT=1075&FORMAT=image/png&TRANSPARENT=FALSE&BGCOLOR=0xFFFFFF`;
+}
+
 export async function onRequestGet({ request, env, params }) {
   const u = await nutzer(request, env);
   if (!u) return fehler('Nicht angemeldet.', 401);
@@ -39,19 +47,20 @@ export async function onRequestGet({ request, env, params }) {
   const p = await env.PDB.prepare('SELECT lon, lat FROM properties WHERE id = ? AND user_id = ?').bind(id, u.id).first();
   if (!p) return fehler('Nicht gefunden.', 404);
   if (await zuViel(env.PDB, 'luftbild:' + u.id, jetzt().slice(0, 13), 300)) return fehler('Zu viele Anfragen.', 429);
-  const klein = new URL(request.url).searchParams.get('g') === 'k';
+  const g = new URL(request.url).searchParams.get('g');
+  const kat = g === 'kat', mime = kat ? 'image/png' : 'image/jpeg';
   let r;
   try {
     // Cloudflare haelt das Bild 30 Tage im Zwischenspeicher (gleiche Koordinaten = gleiche URL).
-    r = await fetch(wmsUrl(p.lon, p.lat, klein), { cf: { cacheTtl: 2592000, cacheEverything: true }, signal: AbortSignal.timeout(9000) });
+    r = await fetch(kat ? katasterUrl(p.lon, p.lat) : wmsUrl(p.lon, p.lat, g === 'k'), { cf: { cacheTtl: 2592000, cacheEverything: true }, signal: AbortSignal.timeout(9000) });
   } catch (e) {
-    return fehler('Luftbild gerade nicht erreichbar.', 502);
+    return fehler('Karte gerade nicht erreichbar.', 502);
   }
   const typ = r.headers.get('content-type') || '';
-  if (!r.ok || !typ.startsWith('image/jpeg')) return fehler('Luftbild gerade nicht erreichbar.', 502);
+  if (!r.ok || !typ.startsWith(mime)) return fehler('Karte gerade nicht erreichbar.', 502);
   return new Response(r.body, {
     headers: {
-      'content-type': 'image/jpeg',
+      'content-type': mime,
       'cache-control': 'private, max-age=604800',
       'x-content-type-options': 'nosniff',
       'cross-origin-resource-policy': 'same-origin',

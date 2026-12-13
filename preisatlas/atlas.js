@@ -56,6 +56,7 @@ const style = {
   sources: {
     b: { type: 'vector', tiles: ['ick://{z}/{x}/{y}'], minzoom: 10, maxzoom: 15, bounds: [6.76, 50.82, 7.17, 51.09], attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://protomaps.com">Protomaps</a>' },
     z: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'i' },
+    haus: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
   },
   layers: [
     { id: 'bg', type: 'background', paint: { 'background-color': '#f1f0ec' } },
@@ -64,6 +65,8 @@ const style = {
     { id: 'water', type: 'fill', source: 'b', 'source-layer': 'water', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#c6dae6' } },
     { id: 'zf', type: 'fill', source: 'z', paint: { 'fill-color': ['get', 'col'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.82, 13, 0.7, 15, 0.55, 17, 0.48] } },
     { id: 'bld', type: 'fill', source: 'b', 'source-layer': 'buildings', minzoom: 13.5, paint: { 'fill-color': 'rgba(255,255,255,.42)', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 1], 'fill-outline-color': 'rgba(60,50,40,.18)' } },
+    { id: 'haus-f', type: 'fill', source: 'haus', paint: { 'fill-color': '#14202c', 'fill-opacity': 0.78 } },
+    { id: 'haus-l', type: 'line', source: 'haus', paint: { 'line-color': '#ffffff', 'line-width': 2 } },
     { id: 'rail', type: 'line', source: 'b', 'source-layer': 'roads', filter: ['==', ['get', 'kind'], 'rail'], minzoom: 12, paint: { 'line-color': '#bdb9b1', 'line-width': 1 } },
     { id: 'rc', type: 'line', source: 'b', 'source-layer': 'roads', filter: ['in', ['get', 'kind'], ['literal', ['highway', 'major_road', 'minor_road']]], minzoom: 13, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': 'rgba(120,110,100,.28)', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 13, ['match', ['get', 'kind'], 'highway', 4, 'major_road', 3, 1.6], 18, ['match', ['get', 'kind'], 'highway', 30, 'major_road', 26, 18]] } },
     { id: 'rd', type: 'line', source: 'b', 'source-layer': 'roads', filter: ['in', ['get', 'kind'], ['literal', ['highway', 'major_road', 'minor_road']]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.7, 13, 1], 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 10, ['match', ['get', 'kind'], 'highway', 1.4, 'major_road', 0.9, 0], 13, ['match', ['get', 'kind'], 'highway', 3, 'major_road', 2.2, 0.9], 18, ['match', ['get', 'kind'], 'highway', 28, 'major_road', 24, 16]] } },
@@ -131,8 +134,33 @@ function nadel(ll) {
   if (!map) return;
   if (!marker) { const el = document.createElement('div'); el.innerHTML = '<svg class="pin" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 39C15 39 28 24 28 14A13 13 0 1 0 2 14C2 24 15 39 15 39Z" fill="#14202c"/><circle cx="15" cy="14" r="5" fill="#fff"/></svg>'; marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }); }
   marker.setLngLat(ll).addTo(map);
+  hausMarkieren(ll);
 }
-const nadelWeg = () => { if (marker) marker.remove(); };
+const nadelWeg = () => { if (marker) marker.remove(); hausSetzen([]); };
+
+/* Eigenes Gebaeude hervorheben: der Gebaeudeumriss aus der Karte, in dem die
+ * Adresse liegt (sonst der naechste in wenigen Metern). Nur Kartendaten. */
+const hausSetzen = f => { if (map && map.getSource('haus')) map.getSource('haus').setData({ type: 'FeatureCollection', features: f }); };
+function hausMarkieren(ll) {
+  if (!map) return;
+  hausSetzen([]);
+  const ziel = ll.slice();
+  map.once('idle', () => {
+    if (!marker || marker.getLngLat().lng !== ziel[0] || map.getZoom() < 15) return;
+    const pt = map.project(ziel), r = 14;
+    const fs = map.queryRenderedFeatures([[pt.x - r, pt.y - r], [pt.x + r, pt.y + r]], { layers: ['bld'] })
+      .filter(f => f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon'));
+    if (!fs.length) return;
+    const mp = g => g.type === 'Polygon' ? { coordinates: [g.coordinates] } : g;
+    let treffer = fs.find(f => imPolygon(ziel, mp(f.geometry)));
+    if (!treffer) {
+      const mitte = g => { const ring = mp(g).coordinates[0][0]; let x = 0, y = 0; for (const c of ring) { x += c[0]; y += c[1]; } return [x / ring.length, y / ring.length]; };
+      let d = Infinity;
+      for (const f of fs) { const m = map.project(mitte(f.geometry)), dd = (m.x - pt.x) ** 2 + (m.y - pt.y) ** 2; if (dd < d) { d = dd; treffer = f; } }
+    }
+    hausSetzen([{ type: 'Feature', properties: {}, geometry: treffer.geometry }]);
+  });
+}
 const fliege = (o) => { if (map) map.flyTo({ ...o, padding: rand() }); };
 
 /* ---------- Rechnen ---------- */
@@ -426,7 +454,7 @@ async function nimm(it) {
   $('sug').style.display = 'none';
   if (it.ty === 'adr') {
     ort = ortAusAdresse(it.label, it.a, it.st.name);
-    q.value = it.label; nadel(ort.ll); waehle(Z[it.a[S.t + 2]]); fliege({ center: ort.ll, zoom: 16, duration: 1100 }); q.blur();
+    q.value = it.label; nadel(ort.ll); waehle(Z[it.a[S.t + 2]]); fliege({ center: ort.ll, zoom: 17, duration: 1300 }); q.blur();
   } else if (it.ty === 'str') {
     const st = it.st, [dx, dy, e, h, de, dh] = st.mitte, bb = st.bb;
     q.value = it.label + ' '; q.focus();

@@ -260,10 +260,11 @@ export async function bericht() {
   main.innerHTML = `
   <section class="blatt deckblatt">
     <div class="d-bild">
-      <img class="d-luft" src="/api/immobilien/${encodeURIComponent(p.id)}/luftbild" alt="">
       ${deck ? `<img class="d-ersatz" src="${deck.bild}" alt="">` : ''}
+      <canvas class="d-kat" width="1240" height="1075" aria-label="Liegenschaftskarte rund um die Immobilie"></canvas>
       <span class="d-pin"></span>
       <div class="d-oben"><span class="logo hell">immo<span>.</span>cousins</span><span>Wertreport</span></div>
+      <span class="d-quelle">Liegenschaftskarte: Geobasis NRW</span>
       <div class="d-unten"><p class="d-art">${artText} · ${esc(z.n)}</p><h1 class="d-adr">${esc(adresse)}</h1><p class="d-ort">Köln · ${datumLang}</p></div>
     </div>
     <div class="d-wert">
@@ -302,7 +303,7 @@ export async function bericht() {
   <section class="blatt">
     ${kopf}
     ${kap(2, 'Deine Immobilie')}
-    <div class="luft-karte${detZeilen.length ? '' : ' hoch'}">${fig(deck, deck ? nadel(deck.xy(ll), true) : '')}</div>
+    <div class="luft-karte${detZeilen.length ? '' : ' hoch'}"><figure class="luftfoto"><img src="/api/immobilien/${encodeURIComponent(p.id)}/luftbild" alt="Luftbild: deine Immobilie von oben, in der Bildmitte markiert"><span class="lf-pin"></span><figcaption>Luftbild</figcaption></figure><div class="lf-ersatz" hidden>${fig(deck, deck ? nadel(deck.xy(ll), true) : '')}</div></div>
     <h3 class="h3">Angaben des Eigentümers</h3>
     ${detZeilen.length ? `<table class="qz">${detZeilen.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td></td><td>${esc(v)}</td></tr>`).join('')}</table>
     <p class="fein">Diese Angaben stammen vom Eigentümer, wurden nicht geprüft und fließen nicht in die Schätzung ein. Bei einem Ankaufsangebot berücksichtigen wir sie.</p>`
@@ -374,19 +375,69 @@ export async function bericht() {
     </ol>
     <div class="cta"><div><b>${o.verm ? 'Kapitalanlage im Blick?' : 'Du überlegst zu verkaufen?'}</b><p>${o.verm ? 'Rechne den Cashflow durch oder sprich mit uns in einem kostenlosen Erstgespräch.' : 'Wir kaufen Immobilien in Köln direkt an. Ankaufsangebot in 48 Stunden, ohne Makler.'}</p></div><span>${o.verm ? 'immocousins.de/cashflowrechner' : 'immocousins.de/ankauf'}</span></div>
     <h3 class="h3">Wichtige Hinweise</h3>
-    <p class="fein">${esc(HAFTUNG)} ${esc(INTERESSENKONFLIKT)} Die Angaben zur Immobilie stammen vom Nutzer und wurden nicht geprüft. Die Konfidenz ist „Gut“, wenn für die Lage ausreichend Verkäufe vorliegen, sonst „Mittel“. Kartendaten © OpenStreetMap-Mitwirkende, Protomaps.</p>
+    <p class="fein">${esc(HAFTUNG)} ${esc(INTERESSENKONFLIKT)} Die Angaben zur Immobilie stammen vom Nutzer und wurden nicht geprüft. Die Konfidenz ist „Gut“, wenn für die Lage ausreichend Verkäufe vorliegen, sonst „Mittel“. Kartendaten © OpenStreetMap-Mitwirkende, Protomaps. Liegenschaftskarte und Luftbild: Geobasis NRW, Datenlizenz Deutschland Zero 2.0.</p>
     ${fuss(7)}
   </section>`;
   // Deckblatt hat keinen Fuss mit Seitenzahl; Seiten 2-6 schon.
   [deck, heat, lage, nahKarte].forEach(k => k && k.fertig());
-  const lb = main.querySelector('.d-luft');
-  if (lb) {
-    lb.addEventListener('load', () => main.querySelector('.deckblatt').classList.add('mit-luft'));
-    lb.addEventListener('error', () => lb.remove());
-    if (lb.complete && lb.naturalWidth) main.querySelector('.deckblatt').classList.add('mit-luft');
+  kataster(p.id);
+  const lf = main.querySelector('.luftfoto img');
+  if (lf) {
+    const weg = () => { lf.closest('.luftfoto').remove(); main.querySelector('.lf-ersatz').hidden = false; };
+    lf.addEventListener('error', weg);
+    if (lf.complete && !lf.naturalWidth) weg();
   }
   const knopf = $('pdf'); knopf.disabled = false; knopf.onclick = () => window.print();
   skaliere();
+}
+
+/**
+ * Deckblatt: Liegenschaftskarte, eigenes Gebaeude in Akzentfarbe. Die Karte
+ * kommt grau vom Landesdienst; wir faerben im Browser um: Gebaeude warm-hell,
+ * das Gebaeude unter der Adresse (Bildmitte, sonst das naechste) dunkel.
+ */
+function kataster(id) {
+  const cv = main.querySelector('.d-kat'); if (!cv) return;
+  const img = new Image();
+  img.onload = () => {
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    const W = cv.width, H = cv.height;
+    ctx.drawImage(img, 0, 0, W, H);
+    const d = ctx.getImageData(0, 0, W, H), px = d.data;
+    const grau = i => px[i] === 178 && px[i + 1] === 178 && px[i + 2] === 178;
+    // Startpunkt: Mitte oder naechstes Gebaeudepixel im Umkreis von 60 px
+    const cx = W >> 1, cy = H >> 1;
+    let start = -1;
+    for (let r = 0; r <= 60 && start < 0; r += 2) {
+      for (let a = 0; a < 32 && start < 0; a++) {
+        const x = Math.round(cx + r * Math.cos(a / 32 * 2 * Math.PI)), y = Math.round(cy + r * Math.sin(a / 32 * 2 * Math.PI));
+        if (x >= 0 && y >= 0 && x < W && y < H && grau((y * W + x) * 4)) start = y * W + x;
+      }
+    }
+    const eigen = new Uint8Array(W * H);
+    if (start >= 0) {
+      const st = [start]; eigen[start] = 1;
+      while (st.length) {
+        const q = st.pop(), x = q % W, y = (q - x) / W;
+        for (const n of [x > 0 ? q - 1 : -1, x < W - 1 ? q + 1 : -1, y > 0 ? q - W : -1, y < H - 1 ? q + W : -1]) {
+          if (n >= 0 && !eigen[n] && grau(n * 4)) { eigen[n] = 1; st.push(n); }
+        }
+      }
+    }
+    for (let q = 0, i = 0; q < W * H; q++, i += 4) {
+      const r = px[i];
+      if (eigen[q]) { px[i] = 12; px[i + 1] = 92; px[i + 2] = 86; }
+      else if (r === 178 && px[i + 1] === 178) { px[i] = 226; px[i + 1] = 220; px[i + 2] = 208; }
+      else if (r === 255 && px[i + 1] === 255) { px[i] = 250; px[i + 1] = 248; px[i + 2] = 243; }
+      else if (r < 90) { px[i] = 70 + r * 0.3; px[i + 1] = 72 + r * 0.3; px[i + 2] = 76 + r * 0.3; }
+    }
+    ctx.putImageData(d, 0, 0);
+    const blatt = main.querySelector('.deckblatt');
+    blatt.classList.add('mit-kat');
+    if (start >= 0) blatt.classList.add('mit-haus');
+  };
+  img.onerror = () => cv.remove();
+  img.src = `/api/immobilien/${encodeURIComponent(id)}/luftbild?g=kat`;
 }
 
 function skaliere() {
