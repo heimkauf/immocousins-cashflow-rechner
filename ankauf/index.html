@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Immobilie verkaufen in Köln: Ankaufsangebot in 48 Stunden | immo.cousins</title>
+<meta name="description" content="Wir kaufen Immobilien in Köln direkt an. Ohne Makler, ohne Besichtigungsmarathon. Angebot in 48 Stunden.">
+<link rel="canonical" href="https://immocousins.de/ankauf/">
+<link rel="icon" href="/preisatlas/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/schrift/dm-sans/dm-sans.css">
+<link rel="stylesheet" href="/shared/seite.css">
+<script type="module" src="/ankauf/ankauf.js"></script>
+</head>
+<body>
+<header class="kopfzeile"><a href="/">immo.cousins</a><nav><a href="/preisatlas/koeln/">Preisatlas</a><a href="/konto/">Mein Konto</a></nav></header>
+<main>
+<h1>Wir kaufen deine Immobilie. Angebot in 48 Stunden.</h1>
+<p class="lead">Wohnung, Haus oder Mehrfamilienhaus in Köln und Umgebung. Direkt an uns, ohne Makler. Du sagst uns kurz, worum es geht, wir melden uns mit einem Angebot oder offenen Fragen.</p>
+<div class="raster">
+ <div class="karte"><b>1. Anfrage</b><p class="klein">Zwei Minuten, die wichtigsten Eckdaten.</p></div>
+ <div class="karte"><b>2. Angebot</b><p class="klein">Innerhalb von 48 Stunden, unverbindlich.</p></div>
+ <div class="karte"><b>3. Notar</b><p class="klein">Termin nach deinem Zeitplan.</p></div>
+</div>
+<form id="f" class="karte" novalidate>
+ <h2 style="margin-top:0">Ankaufsangebot anfragen</h2>
+ <div class="zwei">
+  <div><label class="lb" for="vn">Vorname</label><input class="feld" id="vn" autocomplete="given-name" required></div>
+  <div><label class="lb" for="nn">Nachname</label><input class="feld" id="nn" autocomplete="family-name" required></div>
+  <div><label class="lb" for="em">E-Mail</label><input class="feld" id="em" type="email" autocomplete="email" required></div>
+  <div><label class="lb" for="tel">Telefon (optional)</label><input class="feld" id="tel" type="tel" autocomplete="tel"></div>
+ </div>
+ <label class="lb" for="na">Worum geht es? (Adresse, Art, Größe, frei oder vermietet)</label>
+ <textarea class="feld" id="na" maxlength="4000"></textarea>
+ <div class="hp" aria-hidden="true"><label>Webseite <input id="ws" tabindex="-1" autocomplete="off"></label></div>
+ <div id="obj" hidden class="karte" style="background:var(--soft)">
+  <label class="chk"><input type="checkbox" id="om"> <span>Meine Angaben aus dem Preisatlas mitsenden: <b id="ot"></b></span></label>
+ </div>
+ <label class="chk"><input type="checkbox" id="ds" required> <span>Ich habe den <a href="/datenschutz/" target="_blank">Datenschutzhinweis</a> gelesen und bin einverstanden, dass ihr meine Angaben zur Bearbeitung der Anfrage speichert.</span></label>
+ <p class="fehler" id="fe" role="alert" hidden></p>
+ <div class="btns"><button class="btn p" type="submit">Anfrage senden</button></div>
+ <p class="hinweis">Wir kaufen selbst Immobilien an. Ein Ankaufsangebot kann vom Schätzwert im Preisatlas abweichen.</p>
+</form>
+<div id="danke" class="karte" hidden><h2 style="margin-top:0">Danke, ist angekommen.</h2><p>Wir melden uns innerhalb von 48 Stunden bei dir.</p><a class="btn" href="/preisatlas/koeln/">Zurück zum Preisatlas</a></div>
+</main>
+<footer class="fuss"><a href="/preisatlas/methodik/">Methodik</a><a href="/datenschutz/">Datenschutz</a><a href="/nutzungsbedingungen/">Nutzungsbedingungen</a><a href="/impressum/">Impressum</a></footer>
+</body>
+</html>

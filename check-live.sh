@@ -63,6 +63,23 @@ ic=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$D/cashflowrechner/im
 nf=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$D/gibtesnicht-$(date +%s)")
 [ "$nf" = "404" ] && gut "Unbekannte Pfade liefern 404" || hm "Unbekannter Pfad -> $nf (404.html fehlt im Upload?)"
 
+echo "=== 7. Preisatlas und Konto ==="
+pa=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$D/preisatlas/koeln/")
+[ "$pa" = "200" ] && gut "/preisatlas/koeln/ -> 200" || weg "/preisatlas/koeln/ -> $pa"
+pr=$(curl -s -o /dev/null -m 20 -w '%{http_code} %{redirect_url}' "https://$D/preis")
+echo "$pr" | grep -q "^302 .*/preisatlas/koeln/" && gut "/preis -> Atlas" || weg "/preis -> $pr"
+kt=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$D/karten/koeln/v1/10/531/342.pbf.gz")
+[ "$kt" = "200" ] && gut "Kachel erreichbar" || weg "Kachel -> $kt"
+PH=$(curl -sI -m 20 "https://$D/preisatlas/koeln/")
+[ "$(echo "$PH" | grep -ci '^content-security-policy:')" = "1" ] && gut "Atlas: genau eine CSP" || weg "Atlas: CSP fehlt oder doppelt"
+echo "$PH" | grep -i '^content-security-policy:' | grep -q "script-src 'self';" && gut "Atlas: keine Inline-Skripte erlaubt" || weg "Atlas: CSP zu lasch"
+me=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$D/api/me")
+[ "$me" = "401" ] && gut "/api/me ohne Sitzung -> 401" || hm "/api/me -> $me (503 = Datenbank noch nicht gebunden)"
+curl -sI -m 20 "https://$D/konto/" | grep -qi '^x-robots-tag:.*noindex' && gut "/konto/ nicht im Index" || weg "/konto/ ohne noindex"
+sm=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$D/sitemap.xml")
+[ "$sm" = "200" ] && gut "Sitemap erreichbar" || weg "Sitemap -> $sm"
+curl -s -m 20 "https://$D/impressum/" | grep -q 'class="entwurf"' && weg "Impressum ist noch ENTWURF" || gut "Impressum ohne Entwurfsvermerk"
+
 echo
 echo "=== Ergebnis: $ok ok, $warn Hinweise, $fail Fehler ==="
 [ "$fail" -eq 0 ] && echo "Alles Wesentliche steht." || echo "Bitte die mit ✗ markierten Punkte beheben."

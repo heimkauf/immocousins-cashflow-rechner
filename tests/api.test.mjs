@@ -1,0 +1,165 @@
+/**
+ * API-Tests gegen einen laufenden lokalen Server mit eigener Test-Datenbank:
+ *   npx wrangler d1 migrations apply immocousins-plattform --local
+ *   npx wrangler pages dev dist --port 8788   (mit PDB-Binding und ENTWICKLUNG=1)
+ *   API_BASIS=http://127.0.0.1:8788 node --test tests/api.test.mjs
+ * Ohne API_BASIS werden die Tests uebersprungen. Nie gegen Produktion laufen lassen:
+ * mit ENTWICKLUNG=1 steht der Code in der Antwort.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const BASIS = process.env.API_BASIS;
+const opt = { skip: !BASIS && 'API_BASIS nicht gesetzt' };
+const ORIGIN = BASIS;
+let ipZaehler = 0;
+const neueIp = () => `10.0.${Math.floor(++ipZaehler / 250)}.${ipZaehler % 250}`;
+const mail = n => `test-${Date.now()}-${n}@beispiel.de`;
+const VERSION = { nutzung: 'nutzung-2026-12-entwurf' };
+
+async function rufe(pfad, { methode, daten, cookie, origin = ORIGIN, ip = neueIp() } = {}) {
+  const h = { 'cf-connecting-ip': ip };
+  if (daten !== undefined) h['content-type'] = 'application/json';
+  if (origin) h.origin = origin;
+  if (cookie) h.cookie = cookie;
+  const r = await fetch(BASIS + pfad, { method: methode || (daten === undefined ? 'GET' : 'POST'), headers: h, body: daten === undefined ? undefined : JSON.stringify(daten), redirect: 'manual' });
+  let j = null; try { j = await r.json(); } catch (e) { /* leer */ }
+  return { status: r.status, j, setCookie: r.headers.get('set-cookie'), cc: r.headers.get('cache-control') };
+}
+const sitzung = sc => sc && sc.split(';')[0];
+
+const VORMERKUNG = { art: 1, zone_id: null, zone_entf: 0, strasse: 'Teststr.', hausnr: '1', lon: 6.95, lat: 50.94, angaben: { wf: 70, bj: 1975, zu: 'n', verm: false, gl: 2, wa: 10, hoch: false, as: 'mit' } };
+
+async function konto(email = mail('k'), extra = {}) {
+  const s = await rufe('/api/auth/start', { daten: { email, einwilligungen: VERSION, ...extra } });
+  assert.equal(s.status, 200, JSON.stringify(s.j));
+  const v = await rufe('/api/auth/verify', { daten: { vorgang: s.j.vorgang, code: s.j.entwicklung.code } });
+  assert.equal(v.status, 200, JSON.stringify(v.j));
+  return { cookie: sitzung(v.setCookie), weiter: v.j.weiter, email, start: s.j };
+}
+let zoneWohnung = null;
+async function zone() {
+  if (!zoneWohnung) { const z = await (await fetch(BASIS + '/daten/koeln/2026.1/zonenwerte.json')).json(); zoneWohnung = String(z.find(x => x.t === 1).id); }
+  return zoneWohnung;
+}
+
+test('schreibende Aufrufe ohne eigene Herkunft werden abgelehnt', opt, async () => {
+  const r = await rufe('/api/auth/start', { daten: { email: mail('o'), einwilligungen: VERSION }, origin: 'https://boese.example' });
+  assert.equal(r.status, 403);
+  const r2 = await rufe('/api/auth/start', { daten: { email: mail('o'), einwilligungen: VERSION }, origin: null });
+  assert.equal(r2.status, 403);
+});
+
+test('ohne Nutzungsbedingungen keine Anmeldung', opt, async () => {
+  const r = await rufe('/api/auth/start', { daten: { email: mail('n'), einwilligungen: {} } });
+  assert.equal(r.status, 400);
+});
+
+test('Anmeldung per Code, Antworten ohne Cache, Cookie sicher', opt, async () => {
+  const k = await konto();
+  assert.match(k.cookie, /^__Host-ic_sitzung=/);
+  const me = await rufe('/api/me', { cookie: k.cookie });
+  assert.equal(me.status, 200); assert.equal(me.j.email, k.email); assert.equal(me.cc, 'no-store');
+  assert.equal(me.j.werbung, false); assert.equal(me.j.benachrichtigen, false);
+});
+
+test('Code nur einmal nutzbar; 5 Fehlversuche sperren', opt, async () => {
+  const email = mail('f');
+  const s = await rufe('/api/auth/start', { daten: { email, einwilligungen: VERSION } });
+  const code = s.j.entwicklung.code, falsch = code === '000000' ? '111111' : '000000';
+  for (let i = 0; i < 5; i++) assert.equal((await rufe('/api/auth/verify', { daten: { vorgang: s.j.vorgang, code: falsch } })).status, 400);
+  const gesperrt = await rufe('/api/auth/verify', { daten: { vorgang: s.j.vorgang, code } });
+  assert.equal(gesperrt.status, 429, 'richtiger Code nach 5 Fehlversuchen gesperrt');
+  const s2 = await rufe('/api/auth/start', { daten: { email, einwilligungen: VERSION } });
+  assert.equal((await rufe('/api/auth/verify', { daten: { vorgang: s2.j.vorgang, code: s2.j.entwicklung.code } })).status, 200);
+  assert.equal((await rufe('/api/auth/verify', { daten: { vorgang: s2.j.vorgang, code: s2.j.entwicklung.code } })).status, 400, 'zweite Nutzung');
+});
+
+test('Anmeldung per Link-Token', opt, async () => {
+  const s = await rufe('/api/auth/start', { daten: { email: mail('t'), einwilligungen: VERSION } });
+  const v = await rufe('/api/auth/verify', { daten: { token: s.j.entwicklung.token } });
+  assert.equal(v.status, 200); assert.ok(v.setCookie);
+  assert.equal((await rufe('/api/auth/verify', { daten: { token: s.j.entwicklung.token } })).status, 400);
+});
+
+test('Honeypot: gleiche Antwort, aber kein echter Vorgang', opt, async () => {
+  const r = await rufe('/api/auth/start', { daten: { email: mail('h'), einwilligungen: VERSION, website: 'spam' } });
+  assert.equal(r.status, 200); assert.ok(r.j.vorgang); assert.equal(r.j.entwicklung, undefined);
+});
+
+test('Rate-Limit: höchstens 3 Mails je Adresse in 15 Minuten, 10 je IP und Stunde', opt, async () => {
+  const email = mail('r');
+  for (let i = 0; i < 3; i++) assert.equal((await rufe('/api/auth/start', { daten: { email, einwilligungen: VERSION } })).status, 200);
+  assert.equal((await rufe('/api/auth/start', { daten: { email, einwilligungen: VERSION } })).status, 429);
+  const ip = `10.${100 + Math.floor(Math.random() * 150)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
+  for (let i = 0; i < 10; i++) assert.equal((await rufe('/api/auth/start', { daten: { email: mail('ip' + i), einwilligungen: VERSION }, ip })).status, 200);
+  assert.equal((await rufe('/api/auth/start', { daten: { email: mail('ip-x'), einwilligungen: VERSION }, ip })).status, 429);
+});
+
+test('Vorgemerkte Immobilie wird bei der Anmeldung angelegt', opt, async () => {
+  const k = await konto(mail('v'), { vormerkung: { ...VORMERKUNG, zone_id: await zone() } });
+  assert.match(k.weiter, /^\/konto\/immobilie\/\?id=[0-9a-f-]{36}&neu=1$/);
+  const l = await rufe('/api/immobilien', { cookie: k.cookie });
+  assert.equal(l.j.immobilien.length, 1);
+  assert.ok(l.j.immobilien[0].letzter.wert > 50000);
+});
+
+test('Immobilien anlegen, ändern (neuer Schnappschuss), fremde nicht sichtbar, löschen', opt, async () => {
+  const a = await konto(mail('a')), b = await konto(mail('b'));
+  const neu = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), kaufpreis: 250000, kaufjahr: 2019 } });
+  assert.equal(neu.status, 201);
+  const id = neu.j.id;
+  const d1 = await rufe('/api/immobilien/' + id, { cookie: a.cookie });
+  assert.equal(d1.j.schnappschuesse.length, 1); assert.equal(d1.j.schnappschuesse[0].anlass, 'anlage');
+  /* Server rechnet selbst: ein mitgeschickter Wert wird ignoriert */
+  const ch = await rufe('/api/immobilien/' + id, { cookie: a.cookie, methode: 'PUT', daten: { angaben: { ...VORMERKUNG.angaben, zu: 'm' }, wert: 1 } });
+  assert.equal(ch.status, 200); assert.equal(ch.j.schnappschuesse.length, 2);
+  assert.ok(ch.j.schnappschuesse[1].wert > ch.j.schnappschuesse[0].wert);
+  const nur = await rufe('/api/immobilien/' + id, { cookie: a.cookie, methode: 'PUT', daten: { bezeichnung: 'Meine Wohnung' } });
+  assert.equal(nur.j.schnappschuesse.length, 2, 'Bezeichnung ändert die Bewertung nicht');
+  assert.equal((await rufe('/api/immobilien/' + id, { cookie: b.cookie })).status, 404);
+  assert.equal((await rufe('/api/immobilien/' + id, { cookie: b.cookie, methode: 'DELETE', daten: {} })).status, 404);
+  assert.equal((await rufe('/api/immobilien', { cookie: b.cookie })).j.immobilien.length, 0);
+  assert.equal((await rufe('/api/immobilien/' + id, { methode: 'GET' })).status, 401);
+  assert.equal((await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: '999999' } })).status, 400);
+  assert.equal((await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), lon: 13.4, lat: 52.5 } })).status, 400);
+  assert.equal((await rufe('/api/immobilien/' + id, { cookie: a.cookie, methode: 'DELETE', daten: {} })).status, 200);
+  assert.equal((await rufe('/api/immobilien/' + id, { cookie: a.cookie })).status, 404);
+});
+
+test('Einwilligungen: Werbung nur mit Häkchen, Widerruf protokolliert', opt, async () => {
+  const k = await konto(mail('w'), { einwilligungen: { ...VERSION, werbung: 'werbung-2026-12-entwurf' } });
+  assert.equal((await rufe('/api/me', { cookie: k.cookie })).j.werbung, true);
+  const p = await rufe('/api/me', { cookie: k.cookie, methode: 'PATCH', daten: { werbung: false, benachrichtigen: true } });
+  assert.equal(p.j.werbung, false); assert.equal(p.j.benachrichtigen, true);
+  const ex = await rufe('/api/me/export', { cookie: k.cookie });
+  const zwecke = ex.j.einwilligungen.map(e => `${e.zweck}:${e.erteilt}`);
+  assert.deepEqual(zwecke, ['nutzung:1', 'werbung:1', 'benachrichtigung:1', 'werbung:0']);
+  assert.ok(ex.j.einwilligungen.every(e => e.wortlaut && e.textversion));
+});
+
+test('Export vollständig, Löschung entfernt alles und beendet die Sitzung', opt, async () => {
+  const k = await konto(mail('d'), { vormerkung: { ...VORMERKUNG, zone_id: await zone() } });
+  const ex = await rufe('/api/me/export', { cookie: k.cookie });
+  assert.equal(ex.status, 200); assert.equal(ex.j.konto.email, k.email);
+  assert.equal(ex.j.immobilien.length, 1); assert.equal(ex.j.schnappschuesse.length, 1);
+  assert.equal(ex.j.immobilien[0].user_id, undefined);
+  assert.equal((await rufe('/api/me', { cookie: k.cookie, methode: 'DELETE', daten: { email: 'falsch@beispiel.de' } })).status, 400);
+  const del = await rufe('/api/me', { cookie: k.cookie, methode: 'DELETE', daten: { email: k.email.toUpperCase() } });
+  assert.equal(del.status, 200); assert.match(del.setCookie, /Max-Age=0/);
+  assert.equal((await rufe('/api/me', { cookie: k.cookie })).status, 401);
+  /* Neu anmelden mit derselben Adresse = frisches, leeres Konto */
+  const neu = await konto(k.email);
+  assert.equal((await rufe('/api/immobilien', { cookie: neu.cookie })).j.immobilien.length, 0);
+});
+
+test('Abmelden löscht die Sitzung auf dem Server', opt, async () => {
+  const k = await konto(mail('l'));
+  assert.equal((await rufe('/api/auth/logout', { cookie: k.cookie, daten: {} })).status, 200);
+  assert.equal((await rufe('/api/me', { cookie: k.cookie })).status, 401);
+});
+
+test('Ankauf-Anfrage mit Angaben aus dem Preisatlas', opt, async () => {
+  const r = await rufe('/api/lead', { origin: null, daten: { quelle: 'ankauf', vorname: 'Test', nachname: 'Person', email: mail('lead'), einwilligung: true, objekt: { ...VORMERKUNG, zone_id: await zone(), lage: 'Testlage' } } });
+  assert.equal(r.status, 200, JSON.stringify(r.j));
+});

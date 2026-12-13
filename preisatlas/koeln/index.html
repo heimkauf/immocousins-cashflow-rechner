@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Preisatlas Köln 2026: Was ist deine Immobilie wert? | immo.cousins</title>
+<meta name="description" content="Immobilienpreise in Köln auf der Karte: Adresse eingeben, Preis pro m² der Lage sehen und den Wert deiner Wohnung oder deines Hauses schätzen, frei oder vermietet. Kostenlos, ohne Anmeldung.">
+<link rel="canonical" href="https://immocousins.de/preisatlas/koeln/">
+<meta property="og:title" content="Preisatlas Köln: Was ist deine Immobilie wert?">
+<meta property="og:description" content="Adresse eingeben, Preis pro m² sehen, Wert schätzen. Abgeleitet aus echten, notariell beurkundeten Kaufpreisen.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://immocousins.de/preisatlas/koeln/">
+<meta property="og:locale" content="de_DE">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/preisatlas/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/schrift/dm-sans/dm-sans.css">
+<link rel="stylesheet" href="/vendor/maplibre/5.6.0/maplibre-gl.css">
+<link rel="stylesheet" href="/preisatlas/atlas.css">
+<script src="/vendor/maplibre/5.6.0/maplibre-gl-csp.js" defer></script>
+<script type="module" src="/preisatlas/atlas.js"></script>
+</head>
+<body>
+<div id="map" role="region" aria-label="Karte von Köln mit Preislagen"></div>
+<div class="load" id="load">Karte wird geladen …</div>
+
+<div class="top">
+ <div class="sbox" role="search">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input id="q" type="search" autocomplete="off" placeholder="Adresse, Veedel oder PLZ" aria-label="Adresse, Veedel oder PLZ suchen" aria-controls="sug" aria-expanded="false" role="combobox">
+  <button class="x" id="qx" aria-label="Suche leeren">×</button>
+  <div class="sug" id="sug" role="listbox"></div>
+ </div>
+</div>
+<nav class="kopf" aria-label="Seite"><a href="/konto/">Mein Konto</a><a href="/">immo.cousins</a></nav>
+<div class="ctl">
+ <div class="seg" role="group" aria-label="Immobilienart">
+  <button id="tE" aria-pressed="true">Wohnung</button><button id="tH" aria-pressed="false">Haus</button>
+ </div>
+ <div class="legend" id="legend" aria-hidden="true"></div>
+</div>
+
+<section id="sheet" aria-label="Preis und Rechner">
+ <button class="grip" id="grip" aria-label="Details auf- oder zuklappen"><span></span></button>
+ <div class="sum" id="sum"><div><h1>Preisatlas Köln</h1><p>Karte und Preise werden geladen …</p></div></div>
+ <div class="body" id="body"></div>
+</section>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Ergebnis teilen">
+ <div class="card">
+  <img id="shot" alt="Ergebnis als Bild für die Story">
+  <label class="toggle"><input type="checkbox" id="madr"> Adresse im Bild zeigen</label>
+  <p>Teilen öffnet das Teilen-Menü deines Handys. Sonst Bild gedrückt halten oder Rechtsklick zum Speichern.</p>
+  <div class="btns" style="justify-content:center"><button class="btn p" id="snd">Teilen</button><button class="btn" id="cpy">Text kopieren</button><button class="btn" id="mx">Schließen</button></div>
+ </div>
+</div>
+
+<div class="modal" id="login" role="dialog" aria-modal="true" aria-label="Immobilie speichern">
+ <div class="card form"><div id="loginform"></div><div class="btns"><button class="btn" id="lx">Abbrechen</button></div></div>
+</div>
+<noscript><p style="position:fixed;inset:auto 0 0 0;padding:20px;background:#fff">Der Preisatlas braucht JavaScript.</p></noscript>
+</body>
+</html>

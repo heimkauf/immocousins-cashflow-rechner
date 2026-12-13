@@ -1,0 +1,67 @@
+{
+ "hinweis": "Preisindex Koeln 2020-2025 je Halbjahr (2020 = 100), links- (l) und rechtsrheinisch (r). 1 = Wohnungen, 2 = Haeuser. OFFEN: Herkunft vor Go-live belegen (Werte aus dem Prototyp vom 12.12.2026, vermutlich Grundstuecksmarktbericht).",
+ "start": 2020,
+ "schritt": 0.5,
+ "werte": {
+  "1": {
+   "l": [
+    100,
+    104,
+    112,
+    117,
+    123,
+    119,
+    116,
+    113,
+    113,
+    117,
+    118,
+    120
+   ],
+   "r": [
+    100,
+    107,
+    124,
+    127,
+    140,
+    133,
+    122,
+    120,
+    120,
+    120,
+    121,
+    124
+   ]
+  },
+  "2": {
+   "l": [
+    100,
+    101,
+    108,
+    117,
+    119,
+    121,
+    108,
+    103,
+    101,
+    104,
+    102,
+    107
+   ],
+   "r": [
+    100,
+    105,
+    113,
+    120,
+    128,
+    124,
+    115,
+    106,
+    104,
+    106,
+    109,
+    112
+   ]
+  }
+ }
+}

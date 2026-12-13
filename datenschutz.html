@@ -49,10 +49,11 @@ footer a{color:var(--grau-600);display:inline-block;padding:8px 6px}
 <main class="wrap">
 
 <h1>Datenschutzerklärung</h1>
-<p class="stand">Gilt für die Website <b>immocousins.de</b> einschließlich des Cashflow-Rechners sowie für <b>sanierung.immocousins.de</b> einschließlich des Sanierungsrechners. Stand: September 2026.</p>
+<p class="stand">Gilt für die Website <b>immocousins.de</b> einschließlich des Cashflow-Rechners, des Preisatlas und des Nutzerkontos sowie für <b>sanierung.immocousins.de</b> einschließlich des Sanierungsrechners. Stand: [Datum Go-live].</p>
+<!-- ENTWURF Plattform (Dezember 2026): Abschnitte 3a, 3b sowie die Aenderungen an Kasten, Resend und Abschnitt 4 vor Go-live vom Anwalt pruefen lassen. -->
 
 <div class="kasten">
-  <p><b>Das Wichtigste vorweg:</b> Diese Website setzt <b>keine Cookies</b>, bindet <b>keine Analyse- oder Tracking-Dienste</b> ein und lädt <b>keine Inhalte von fremden Servern</b>. Wenn du nur liest oder rechnest, verlassen deine Eingaben dein Gerät nicht. Personenbezogene Daten erreichen uns ausschließlich dann, wenn du selbst ein Formular absendest.</p>
+  <p><b>Das Wichtigste vorweg:</b> Diese Website setzt <b>keine Cookies</b>, außer einem technisch notwendigen Anmelde-Cookie, wenn du dich in dein Konto einloggst. Sie bindet <b>keine Analyse- oder Tracking-Dienste</b> ein und lädt <b>keine Inhalte von fremden Servern</b>. Wenn du nur liest oder rechnest, verlassen deine Eingaben dein Gerät nicht. Personenbezogene Daten erreichen uns ausschließlich dann, wenn du selbst ein Formular absendest oder ein Konto anlegst.</p>
 </div>
 
 <h2>1. Verantwortlicher</h2>
@@ -94,7 +95,7 @@ footer a{color:var(--grau-600);display:inline-block;padding:8px 6px}
 <p>Die Angaben werden in einer Datenbank von <b>Cloudflare D1</b> gespeichert. Der Speicherort liegt in der <b>Europäischen Union</b>.</p>
 
 <h3>Benachrichtigung per E-Mail</h3>
-<p>Über jede Anfrage werden wir per E-Mail informiert. Für den Versand nutzen wir <b>Resend</b> (Resend, Inc., 2261 Market Street, San Francisco, CA 94114, USA). Die Zustellung erfolgt über Server in <b>Irland</b>. Resend erhält dabei die von dir eingegebenen Angaben, um die Benachrichtigung zuzustellen.</p>
+<p>Über jede Anfrage werden wir per E-Mail informiert. Für den Versand nutzen wir <b>Resend</b> (Resend, Inc., 2261 Market Street, San Francisco, CA 94114, USA). Die Zustellung erfolgt über Server in <b>Irland</b>. Resend erhält dabei die von dir eingegebenen Angaben, um die Benachrichtigung zuzustellen. Kontodaten, Versand-Metadaten und Protokolle speichert Resend nach eigener Angabe in den USA; der Transfer ist über Standardvertragsklauseln und das EU-US Data Privacy Framework abgesichert.</p>
 <p>Mit Resend besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO. Der Datentransfer in Drittländer ist über Standardvertragsklauseln der EU-Kommission abgesichert.</p>
 
 <h3>Speicherdauer</h3>
@@ -103,8 +104,32 @@ footer a{color:var(--grau-600);display:inline-block;padding:8px 6px}
 <h3>Keine Weitergabe, keine Werbung</h3>
 <p>Wir geben deine Angaben nicht an Dritte weiter, abgesehen von den oben genannten Auftragsverarbeitern. Du erhältst keinen Newsletter und keine Werbung, wenn du dem nicht gesondert zugestimmt hast.</p>
 
+<h2 id="preisatlas">3a. Preisatlas</h2>
+<p>Im Preisatlas (<a href="/preisatlas/koeln/">immocousins.de/preisatlas</a>) suchst du eine Adresse und schätzt den Wert einer Immobilie. <b>Suche und Rechnung laufen vollständig in deinem Browser.</b> Die Adresse und deine Angaben werden dabei nicht an uns übertragen. Karte, Schrift, Adressverzeichnis und Marktdaten werden als Dateien von unserem eigenen Server (Cloudflare) geladen, ohne Drittanbieter.</p>
+<p>Deine Eingaben merkt sich die Seite im sessionStorage deines Browsers, solange der Tab offen ist (§ 25 Abs. 2 Nr. 2 TDDDG). Dauerhaft im localStorage speichert sie sie nur, wenn du „Meine Eingaben auf diesem Gerät merken" ankreuzt (§ 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO). Entfernst du das Häkchen, wird der Eintrag gelöscht.</p>
+<p>Fragst du über das Ankauf-Formular ein Angebot an, kannst du die Angaben aus dem Preisatlas (Adresse, Art, Wohnfläche, Baujahr, Zustand, frei oder vermietet) mitschicken. Das passiert nur, wenn du das entsprechende Häkchen setzt. Für die Anfrage gilt Abschnitt 3.</p>
+
+<h2 id="konto">3b. Nutzerkonto</h2>
+<p>Du kannst ein kostenloses Konto anlegen, um Immobilien zu speichern und den geschätzten Wert im Zeitverlauf zu sehen.</p>
+<h3>Welche Daten wir verarbeiten</h3>
+<table>
+  <tr><th>Daten</th><th>Zweck</th></tr>
+  <tr><td>E-Mail-Adresse</td><td>Anmeldung per Link oder Code, Mitteilungen zum Konto</td></tr>
+  <tr><td>Adresse und Merkmale deiner Immobilien (Art, Wohnfläche, Baujahr, Zustand, Ausstattung, Etage, Grundstück, frei/vermietet), optional Bezeichnung, Kaufjahr, Kaufpreis, Kaltmiete</td><td>Schätzung und Wertverlauf</td></tr>
+  <tr><td>Geschätzte Werte zu jedem Zeitpunkt (Schnappschüsse)</td><td>Wertverlauf</td></tr>
+  <tr><td>Einwilligungen mit Wortlaut, Version und Zeitpunkt</td><td>Nachweis nach Art. 7 Abs. 1 DSGVO</td></tr>
+  <tr><td>Anmelde-Cookie <code>__Host-ic_sitzung</code> (zufällige Kennung, 30 Tage)</td><td>Angemeldet bleiben</td></tr>
+</table>
+<p>Wir speichern kein Passwort. Anmeldecodes, Links und Sitzungskennungen speichern wir nur als kryptografischen Hash. Um Missbrauch des Anmeldeformulars zu verhindern, zählen wir Anfragen je E-Mail-Adresse und je IP-Adresse. Die IP-Adresse wird dafür nur als Hash mit täglich wechselndem Schlüssel verwendet und nach 24 Stunden gelöscht.</p>
+<h3>Rechtsgrundlagen</h3>
+<p>Konto und Speicherung der Immobilien: Art. 6 Abs. 1 lit. b DSGVO (Nutzungsvertrag). Anmelde-Cookie: § 25 Abs. 2 Nr. 2 TDDDG. Benachrichtigung bei neuen Marktdaten und Werbung per E-Mail: nur mit deiner Einwilligung, Art. 6 Abs. 1 lit. a DSGVO, jederzeit in den Einstellungen oder über den Link in jeder Mail widerrufbar. Missbrauchsschutz: Art. 6 Abs. 1 lit. f DSGVO.</p>
+<h3>Speicherort</h3>
+<p>Die Kontodaten liegen in einer Datenbank von Cloudflare D1 mit Speicherort in der Europäischen Union. Anfragen laufen über das weltweite Netz von Cloudflare; die Datenbank selbst bleibt in der EU. Anmelde-Mails verschicken wir über Resend (siehe Abschnitt 3).</p>
+<h3>Export und Löschung</h3>
+<p>In den Einstellungen kannst du alle Daten als Datei herunterladen und dein Konto sofort löschen. Dabei werden Konto, Immobilien und Schnappschüsse endgültig entfernt. Es bleibt nur das Einwilligungs-Protokoll, ohne Bezug zum Konto und nur mit einem Hash deiner E-Mail-Adresse, als Nachweis [Aufbewahrungsdauer: Anwalt]. Anfragen, die du separat über ein Formular geschickt hast, bleiben als eigene Anfrage bestehen (Abschnitt 3). Cloudflare hält Wiederherstellungspunkte der Datenbank für begrenzte Zeit vor; gelöschte Daten verschwinden dort mit Ablauf dieser Frist. Konten, die 24 Monate nicht genutzt werden, löschen wir nach vorheriger Ankündigung per E-Mail.</p>
+
 <h2>4. Speicherung auf deinem Gerät</h2>
-<p>Die Website verwendet keine Cookies. Zwei Funktionen greifen jedoch auf den Speicher deines Browsers zu:</p>
+<p>Die Website verwendet keine Cookies, außer dem Anmelde-Cookie für das Nutzerkonto (Abschnitt 3b). Zwei Funktionen greifen jedoch auf den Speicher deines Browsers zu (zum Preisatlas siehe Abschnitt 3a):</p>
 
 <h3>Eingaben im Cashflow-Rechner merken – nur mit deiner Einwilligung</h3>
 <p>Im Rechner kannst du die Option „Eingaben auf diesem Gerät merken" aktivieren. Erst dann werden deine eingegebenen Werte im <code>localStorage</code> deines Browsers abgelegt, damit sie beim nächsten Besuch wieder zur Verfügung stehen. <b>Ohne dein Häkchen wird nichts gespeichert</b> – auch kein Einwilligungsvermerk. Die Daten bleiben auf deinem Gerät und werden nicht an uns übertragen. Du kannst die Option jederzeit wieder abwählen; die gespeicherten Werte werden dann sofort gelöscht.</p>

@@ -6,3 +6,10 @@
 
 # Testseite gehoert nicht auf die Produktivdomain
 /tests.html       /cashflowrechner/   301
+
+# Preisatlas: Kurzadresse fuer Reel und ManyChat, Uebersicht solange nur Koeln
+/preis            /preisatlas/koeln/?q=ig   302
+/preisatlas       /preisatlas/koeln/        302
+/preisatlas/      /preisatlas/koeln/        302
+/konto            /konto/                   301
+/ankauf           /ankauf/                  301

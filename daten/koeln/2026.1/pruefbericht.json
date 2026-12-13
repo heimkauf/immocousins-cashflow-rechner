@@ -1,0 +1,11 @@
+{
+ "lagen": 128,
+ "lagen_wohnung": 59,
+ "lagen_haus": 69,
+ "strassen": 5310,
+ "adressen": 165879,
+ "adressen_ohne_wohnlage": 84173,
+ "adressen_ohne_hauslage": 72691,
+ "median_wert_wohnung": 3950,
+ "median_wert_haus": 4100
+}

@@ -1,0 +1,54 @@
+# Preisatlas Köln und Nutzerkonto
+
+Konzept: `claude-profil/immocousins-plattform/konzept.md` (Projektdateien). Umsetzung Phase 1a + 1b.
+Live nur zusammen, nach Anwaltsprüfung und Freigabe (siehe `SICHERHEIT.md`).
+
+## Adressen
+
+| Pfad | Inhalt |
+|---|---|
+| `/preisatlas` · `/preis` | Weiterleitung auf `/preisatlas/koeln/` (`/preis` mit `?q=ig` für Reel/ManyChat) |
+| `/preisatlas/koeln/` | Karte und Schnell-Check. `#a=Venloer Str. 1`, `#z=<Zone>`, `?s=<geteiltes Ergebnis>` |
+| `/preisatlas/methodik/` | So rechnen wir |
+| `/ankauf/` | Ankaufsangebot anfragen (`/api/lead`, Quelle `ankauf`) |
+| `/konto/…` | Übersicht, anmelden, bestaetigen, neu, immobilie, einstellungen |
+| `/api/auth/start`, `/api/auth/verify`, `/api/auth/logout` | Anmeldung per Link oder Code |
+| `/api/me`, `/api/me/export` | Konto, Einwilligungen, Export, Löschung |
+| `/api/immobilien`, `/api/immobilien/:id` | Immobilien und Schnappschüsse |
+
+## Aufbau
+
+- `shared/wert.js` – ein Rechenmodul für Browser, Functions und Tests. Zahlen in `daten/koeln/2026.1/koeff.json` und `index.json`.
+- `shared/suche.js` – Adresssuche im Browser, `strassen.json` + `hausnr/<buchstabe>.json`.
+- `preisatlas/atlas.js` – App (aus dem abgenommenen Artefakt vom 12.12.2026).
+- `konto/konto.js`, `shared/anmeldung.js`, `shared/verlauf.js` – Konto.
+- `server/plattform.js` + `functions/api/…` – Pages Functions, D1-Binding `PDB`.
+- `migrations/0001_plattform.sql` – Schema.
+- `karten/koeln/v1/` – 2.082 Vektorkacheln (Protomaps/OSM), `karten/schrift/` – Kartenschrift.
+- `vendor/maplibre/5.6.0/` – MapLibre CSP-Build, `schrift/dm-sans/` – DM Sans (OFL).
+
+## Daten neu bauen
+
+```
+python3 -I tools/build_tiles.py <entpackte-kacheln> karten/koeln/v1
+python3 -I tools/build_data.py --jahr 2026 --irw <IRW_2026_Polygon> --gebref <koeln.txt> --plz <DE.txt>
+```
+
+Offen: Herkunft des Marktindex (`index.json`) belegen; Stichtagswerte 2022–2025 (Phase 2).
+
+## Tests
+
+```
+npm test                                   # Rechenmodul (Gleichheit mit Prototyp, 1.000 Fälle) + Daten
+API_BASIS=http://127.0.0.1:8788 node --test tests/api.test.mjs
+python3 -I tests/browser.py http://127.0.0.1:8788 /tmp/shots
+```
+
+Lokaler Server: `wrangler.toml` mit `PDB`-Binding und `[vars] ENTWICKLUNG = "1"` in einem Testordner, dann
+`npx wrangler d1 migrations apply immocousins-plattform --local` und `npx wrangler pages dev dist --port 8788`.
+
+## Deploy
+
+`sh deploy.sh` stellt `dist/` zusammen und bricht ab, solange Entwürfe enthalten sind.
+Vorschau: `VORSCHAU=1 sh deploy.sh && npx wrangler pages deploy dist --project-name=immocousins-rechner --branch=vorschau`.
+Produktion erst nach Freigabe: `FREIGABE=1 sh deploy.sh`, Deploy, `./check-live.sh`.

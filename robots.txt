@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /konto/
+Disallow: /api/
 
 # Testseite gehoert nicht in den Index (wird zusaetzlich per 301 umgeleitet)
 Disallow: /tests.html
+
+Sitemap: https://immocousins.de/sitemap.xml

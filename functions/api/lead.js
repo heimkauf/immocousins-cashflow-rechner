@@ -43,6 +43,34 @@ function saubern(wert, grenze) {
   return raus.trim().slice(0, grenze);
 }
 
+/* Angaben aus dem Preisatlas (nur wenn der Nutzer "mitsenden" angekreuzt hat).
+   Nur bekannte Felder, alles begrenzt. */
+function objektSaubern(o) {
+  if (!o || typeof o !== 'object') return null;
+  const a = o.angaben && typeof o.angaben === 'object' ? o.angaben : {};
+  const zahl = (v, min, max) => (Number.isFinite(+v) ? Math.max(min, Math.min(max, Math.round(+v))) : null);
+  return {
+    art: o.art === 2 ? 2 : 1,
+    strasse: saubern(o.strasse, 120),
+    hausnr: saubern(o.hausnr, 12),
+    lage: saubern(o.lage, 120),
+    zone_id: saubern(String(o.zone_id || ''), 12),
+    angaben: {
+      wf: zahl(a.wf, 15, 600), bj: zahl(a.bj, 1850, 2030), fl: zahl(a.fl, 0, 3000),
+      zu: ['u', 'n', 'm'].includes(a.zu) ? a.zu : null, verm: a.verm === true,
+    },
+  };
+}
+
+function objektText(o) {
+  const a = o.angaben;
+  return [
+    (o.strasse ? o.strasse + ' ' + o.hausnr + ', ' : '') + o.lage + ' (Lage ' + o.zone_id + ')',
+    (o.art === 1 ? 'Wohnung' : 'Haus') + ', ' + a.wf + ' m2, Baujahr ' + a.bj + (o.art === 2 && a.fl ? ', Grundstueck ' + a.fl + ' m2' : '') +
+      ', Zustand ' + (a.zu || '-') + ', ' + (a.verm ? 'vermietet' : 'frei'),
+  ].join('\n');
+}
+
 function mailPlausibel(wert) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(wert);
 }
@@ -54,7 +82,7 @@ async function benachrichtigen(env, lead) {
 
   const von = env.MAIL_VON || 'immo.cousins <lead@immocousins.de>';
   const an = env.MAIL_AN || 'verwaltung@heimkauf.de';
-  const quelle = lead.quelle === 'rechner' ? 'Cashflow-Rechner' : 'Kontaktformular';
+  const quelle = { rechner: 'Cashflow-Rechner', ankauf: 'Ankauf-Formular', atlas: 'Preisatlas', konto: 'Konto' }[lead.quelle] || 'Kontaktformular';
 
   const zeilen = [
     'Neuer Lead ueber immocousins.de',
@@ -66,6 +94,7 @@ async function benachrichtigen(env, lead) {
     'Zeit:     ' + lead.erstellt,
   ];
   if (lead.nachricht) zeilen.push('', 'Nachricht:', lead.nachricht);
+  if (lead.objekt) zeilen.push('', 'Angaben aus dem Preisatlas:', objektText(lead.objekt));
 
   try {
     const antwort = await fetch('https://api.resend.com/emails', {
@@ -114,12 +143,13 @@ export async function onRequestPost(context) {
 
   const lead = {
     erstellt: new Date().toISOString(),
-    quelle: daten.quelle === 'rechner' ? 'rechner' : 'kontakt',
+    quelle: ['rechner', 'ankauf', 'atlas', 'konto'].includes(daten.quelle) ? daten.quelle : 'kontakt',
     vorname: saubern(daten.vorname, MAX.name),
     nachname: saubern(daten.nachname, MAX.name),
     email: saubern(daten.email, MAX.email),
     telefon: saubern(daten.telefon, MAX.telefon),
     nachricht: saubern(daten.nachricht, MAX.nachricht),
+    objekt: objektSaubern(daten.objekt),
   };
 
   const fehlt = [];
@@ -129,6 +159,25 @@ export async function onRequestPost(context) {
   if (daten.einwilligung !== true) fehlt.push('Datenschutzhinweis');
   if (fehlt.length) {
     return json({ ok: false, fehler: 'Bitte pruefen: ' + fehlt.join(', ') + '.' }, 400);
+  }
+
+  /* Neue Plattform-Datenbank (EU), sobald gebunden: dort mit objekt_json.
+     Sonst wie bisher in die alte Lead-Datenbank, Angaben dann im Nachrichtentext. */
+  if (env.PDB) {
+    try {
+      await env.PDB.prepare(
+        'INSERT INTO leads (erstellt, quelle, vorname, nachname, email, telefon, nachricht, objekt_json, einwilligung)' +
+          ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)'
+      )
+        .bind(lead.erstellt, lead.quelle, lead.vorname, lead.nachname, lead.email, lead.telefon, lead.nachricht,
+          lead.objekt ? JSON.stringify(lead.objekt) : null)
+        .run();
+    } catch (e) {
+      return json({ ok: false, fehler: 'Speichern fehlgeschlagen. Bitte spaeter erneut versuchen.' }, 500);
+    }
+    if (typeof waitUntil === 'function') waitUntil(benachrichtigen(env, lead));
+    else await benachrichtigen(env, lead);
+    return json({ ok: true }, 200);
   }
 
   if (!env.DB) {
@@ -147,7 +196,7 @@ export async function onRequestPost(context) {
         lead.nachname,
         lead.email,
         lead.telefon,
-        lead.nachricht
+        lead.objekt ? (lead.nachricht ? lead.nachricht + '\n\n' : '') + 'Angaben aus dem Preisatlas:\n' + objektText(lead.objekt) : lead.nachricht
       )
       .run();
   } catch (e) {

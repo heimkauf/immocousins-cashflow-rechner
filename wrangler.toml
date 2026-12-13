@@ -13,3 +13,15 @@ database_id = "5109a26d-c35b-4205-9e87-fe26523a7daf"
 #   RESEND_API_KEY   verschluesselt
 #   MAIL_VON         z. B. "immo.cousins <lead@immocousins.de>"
 #   MAIL_AN          verwaltung@heimkauf.de
+
+# Plattform (Preisatlas-Konto). Datenbank mit Jurisdiktion EU anlegen:
+#   npx wrangler d1 create immocousins-plattform --jurisdiction=eu
+#   npx wrangler d1 migrations apply immocousins-plattform --remote
+# Danach die ID unten eintragen und den Block einkommentieren. Solange er fehlt,
+# antworten die Konto-Funktionen mit "noch nicht freigeschaltet" (503).
+# Secrets im Pages-Projekt: HMAC_SCHLUESSEL (32+ Zufallszeichen), optional MAIL_VON_KONTO.
+# [[d1_databases]]
+# binding = "PDB"
+# database_name = "immocousins-plattform"
+# database_id = "<ID nach dem Anlegen>"
+# migrations_dir = "migrations"

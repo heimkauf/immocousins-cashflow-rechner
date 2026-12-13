@@ -1,0 +1,13 @@
+{
+  "name": "immocousins-website",
+  "private": true,
+  "type": "module",
+  "description": "immocousins.de: Cashflow-Rechner, Preisatlas Koeln, Nutzerkonto (Cloudflare Pages)",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "sh deploy.sh"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
