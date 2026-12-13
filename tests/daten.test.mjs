@@ -72,3 +72,16 @@ test('Lagefaktor: jede Adresse ohne eigene Lage hat fe/fh zwischen 70 und 130', 
     }
   }
 });
+
+test('Stadtteil-Seiten: 86 Stadtteile, keine Behörde genannt, Sitemap vollständig', () => {
+  const st = JSON.parse(readFileSync(new URL('../daten/koeln/2026.1/stadtteile.json', import.meta.url)));
+  assert.equal(st.length, 86);
+  const sitemap = readFileSync(new URL('../sitemap.xml', import.meta.url), 'utf8');
+  for (const s of st) {
+    assert.ok(s.wohnung > 1500 && s.wohnung < 12000 && s.haus > 1500 && s.haus < 12000, s.name);
+    const h = readFileSync(new URL(`../preisatlas/koeln/${s.slug}/index.html`, import.meta.url), 'utf8');
+    assert.ok(!/gutachter|bodenrichtwert|boris/i.test(h), s.slug + ' nennt die Quelle');
+    assert.ok(!/<script(?![^>]*application\/ld\+json)/i.test(h), s.slug + ' hat ausführbares Skript');
+    assert.ok(sitemap.includes(`/preisatlas/koeln/${s.slug}/`), s.slug + ' fehlt in sitemap.xml');
+  }
+});

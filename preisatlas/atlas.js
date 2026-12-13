@@ -154,7 +154,7 @@ function zeige() {
     $('sum').innerHTML = `<div><h1>Was kostet Köln?</h1><p>Adresse suchen oder auf die Karte tippen</p></div><div class="pr"><b>${m2t(MED[t])} €</b><small>Ø €/m² ${t === 1 ? 'Wohnung' : 'Haus'}</small></div><div class="more">Teuerste und günstigste Veedel ansehen</div>`;
     const li = a => a.map(z => `<button data-z="${z.i}"><b>${esc(z.n)}</b><span>${m2t(z.s)} €/m²</span><div class="bar"><span style="width:${z.s / mx * 100}%;background:${RAMP[z.c]}"></span></div></button>`).join('');
     $('body').innerHTML = `<h2>Die 5 teuersten Lagen</h2><div class="list">${li(zs.slice(0, 5))}</div><h2>Die 5 günstigsten Lagen</h2><div class="list">${li(zs.slice(-5).reverse())}</div>
-    <p class="note">Preis pro m² für eine ${t === 1 ? '70-m²-Wohnung' : 'Haus mit 130 m² Wohnfläche'}, Baujahr 1975, normaler Zustand. So sind alle Lagen direkt vergleichbar.</p>${fuss()}`;
+    <p class="note">Preis pro m² für eine ${t === 1 ? '70-m²-Wohnung' : 'Haus mit 130 m² Wohnfläche'}, Baujahr 1975, normaler Zustand. So sind alle Lagen direkt vergleichbar.</p><p><a href="/preisatlas/koeln/stadtteile/">Alle 86 Stadtteile im Vergleich</a></p>${fuss()}`;
     return;
   }
   const z = sel, r = rechne(z), pct = prozent(z), rt = mieteM2(z), titel = ort && ort.label ? ort.label : z.n;

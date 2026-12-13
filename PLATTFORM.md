@@ -69,3 +69,4 @@ Produktion erst nach Freigabe: `FREIGABE=1 sh deploy.sh`, Deploy, `./check-live.
 - `--brw`: Bodenrichtwerte NRW (Shape, opengeodata.nrw.de, dl-de/zero-2-0). Je Adresse ohne eigene Lage ein Lagefaktor `fe`/`fh` (70-130 %), Modell und Leave-one-out-Fehler im Kopf von `tools/build_data.py` und in `pruefbericht.json`.
 - `bewerte(z, angaben, K, {entf, lf})`: Faktor, Spanne +4 Punkte +1 je km (max. +12), Genauigkeit gut/mittel/grob (grob ab 1,5 km).
 - Migration `0003_lagefaktor.sql`: `properties.lage_faktor`.
+- `tools/build_veedel.py --brw <BRW_2026_Polygon>`: 86 Stadtteil-Seiten unter /preisatlas/koeln/<slug>/, Übersicht /preisatlas/koeln/stadtteile/, daten/.../stadtteile.json, Einträge in sitemap.xml. Statisch, ohne Skripte, FAQ- und Breadcrumb-Schema.

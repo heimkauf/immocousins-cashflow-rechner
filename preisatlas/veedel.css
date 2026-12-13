@@ -1,0 +1,46 @@
+/* Stadtteil-Seiten des Preisatlas (statisch, ohne Skripte) */
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:16px 0 8px}
+.kpi .karte{margin:0}
+.kpi .zahl{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.kpi .zahl small{font-size:15px;font-weight:500;color:var(--mut)}
+.skala{position:relative;height:10px;border-radius:99px;margin:18px 0 6px;background:linear-gradient(90deg,#fff1a8,#fdd384,#f8ac6c,#ee8059,#d85559,#b03a63,#6f2a62)}
+.skala i{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+.btn.gross{margin:18px 0 6px;min-height:52px;font-size:16px;width:100%}
+.zwei-sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 24px}
+ol.str{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.str li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);counter-increment:s}
+ol.str li::before{content:counter(s);color:var(--mut);font-size:13px;width:18px;flex:none;padding-top:2px}
+ol.str li a{flex:1;color:var(--ink);text-decoration:none;font-weight:500}
+ol.str li a:hover{text-decoration:underline}
+ol.str li b{white-space:nowrap}
+.trend svg{width:100%;height:90px;display:block;background:var(--soft);border-radius:14px;padding:10px;box-sizing:border-box}
+.trend p{margin:8px 0 0}
+.poi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.poi div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.poi b{display:block;font-size:22px}.poi span{font-size:13px;color:var(--mut)}
+.kartenbox{background:var(--soft);border-radius:18px;padding:14px;margin:10px 0}
+svg.koeln{width:100%;max-height:520px;display:block}
+svg.koeln path{stroke:#fff;stroke-width:.6;transition:opacity .15s}
+svg.koeln a:hover path{opacity:.75}
+svg.koeln path.rand{fill:none;stroke:var(--ink);stroke-width:2.2;pointer-events:none}
+.leg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:8px}
+.leg i{flex:1;height:8px;border-radius:99px;background:linear-gradient(90deg,#fff1a8,#fdd384,#f8ac6c,#ee8059,#d85559,#b03a63,#6f2a62)}
+ul.nb{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+ul.nb li{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;gap:10px;font-size:14px}
+ul.nb li span{color:var(--mut)}
+details.karte>summary{cursor:pointer}
+details.karte p{margin:10px 0 0;color:var(--mut)}
+.cta{margin-top:28px;background:var(--soft);border:0}
+.cta h2{margin-top:0}
+.tab-kopf{display:grid;grid-template-columns:1fr 90px 90px;font-size:12px;color:var(--mut);padding:0 4px;margin-top:20px}
+.tab-kopf .w{text-align:right}
+ol.rang{list-style:none;padding:0;margin:4px 0}
+ol.rang a{display:grid;grid-template-columns:28px minmax(0,1fr) 90px 90px;grid-template-areas:"n b w h" "n bar bar bar";gap:2px 8px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+ol.rang a:hover{background:var(--soft)}
+ol.rang .n{grid-area:n;color:var(--mut);font-size:13px}
+ol.rang b{grid-area:b;font-weight:600}
+ol.rang .bar{grid-area:bar;height:6px;background:var(--soft);border-radius:99px;overflow:hidden}
+ol.rang .bar i{display:block;height:100%;border-radius:99px}
+ol.rang .w{grid-area:w;text-align:right;font-weight:600;white-space:nowrap}
+ol.rang .w.h{grid-area:h;color:var(--mut);font-weight:500}
+.nb-hinweis{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:#8a5a00;background:#fff3d6;border-radius:99px;padding:2px 9px}
