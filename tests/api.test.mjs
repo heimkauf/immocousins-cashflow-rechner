@@ -82,6 +82,17 @@ test('Anmeldung per Link-Token', opt, async () => {
   assert.equal((await rufe('/api/auth/verify', { daten: { token: s.j.entwicklung.token } })).status, 400);
 });
 
+test('Anmeldung per Adresse + Code (anderer Browser), Fehlversuche zählen', opt, async () => {
+  const email = mail('e');
+  const s = await rufe('/api/auth/start', { daten: { email, einwilligungen: VERSION } });
+  const code = s.j.entwicklung.code, falsch = code === '000000' ? '111111' : '000000';
+  assert.equal((await rufe('/api/auth/verify', { daten: { email: mail('fremd'), code } })).status, 400, 'fremde Adresse');
+  assert.equal((await rufe('/api/auth/verify', { daten: { email, code: falsch } })).status, 400);
+  const v = await rufe('/api/auth/verify', { daten: { email: email.toUpperCase(), code } });
+  assert.equal(v.status, 200, JSON.stringify(v.j)); assert.ok(v.setCookie);
+  assert.equal((await rufe('/api/auth/verify', { daten: { email, code } })).status, 400, 'zweite Nutzung');
+});
+
 test('Honeypot: gleiche Antwort, aber kein echter Vorgang', opt, async () => {
   const r = await rufe('/api/auth/start', { daten: { email: mail('h'), einwilligungen: VERSION, website: 'spam' } });
   assert.equal(r.status, 200); assert.ok(r.j.vorgang); assert.equal(r.j.entwicklung, undefined);

@@ -43,7 +43,7 @@ const I = {
   bus: '<rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 10h14M8 20v-3M16 20v-3M8 14h.01M16 14h.01"/>',
 };
 const ic = (n, s = 16) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
-const sterne = (n, von = 3) => Array.from({ length: von }, (_, i) => `<svg class="st${i < n ? ' an' : ''}" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">${I.stern}</svg>`).join('');
+const sterne = (n, von = 3) => `<span class="stufen" aria-hidden="true">${Array.from({ length: von }, (_, i) => `<i${i < n ? ' class="an"' : ''}></i>`).join('')}</span>`;
 
 /* ---------- Nahversorgung ---------- */
 const KAT = [
@@ -69,6 +69,8 @@ function note(punkt, liste, q) {
   const anteil = i >= q.length - 1 ? 1 : (i + (q[i + 1] > q[i] ? (roh - q[i]) / (q[i + 1] - q[i]) : 0)) / (q.length - 1);
   return Math.round((1 + 4 * Math.max(0, Math.min(1, anteil))) * 10) / 10;
 }
+/** Note 1-5 als Balken mit Zahl (eigener Stil statt Kreisdiagramm). */
+const balken = (n, name) => `<div class="note"><span class="note-n">${n.toFixed(1).replace('.', ',')}</span><div class="note-r"><b>${esc(name)}</b><div class="note-b"><i style="width:${(n / 5 * 100).toFixed(0)}%;background:${ringFarbe(n)}"></i></div></div></div>`;
 const ringFarbe = n => (n >= 3.5 ? '#30a46c' : n >= 2.5 ? '#e5a50b' : '#e5484d');
 function ring(n, gross = 58) {
   const r = gross / 2 - 5, u = 2 * Math.PI * r, a = u * (n / 5);
@@ -168,7 +170,7 @@ export async function bericht() {
   const titel = p.bezeichnung || adresse;
   const artText = t === 1 ? 'Wohnung' : (o.zfh ? 'Zweifamilienhaus' : 'Einfamilienhaus');
   $('zurueck').href = '/konto/immobilie/?id=' + encodeURIComponent(p.id);
-  document.title = `Marktwerteinschätzung ${titel} ${datumKurz}`;
+  document.title = `Wertreport ${titel} ${datumKurz}`;
   main.innerHTML = '<p class="laden">Karten werden gezeichnet …</p>';
 
   /* Kennzahlen */
@@ -216,7 +218,8 @@ export async function bericht() {
 
   /* ---------- Seiten ---------- */
   const SEITEN = 7;
-  const kopf = '<header class="b-kopf"><span class="logo">immo<span>.</span>cousins</span><span class="b-art">Marktwerteinschätzung</span></header>';
+  const kopf = `<div class="b-ramp">${RAMP.map(c => `<span style="background:${c}"></span>`).join('')}</div><header class="b-kopf"><span class="logo">immo<span>.</span>cousins</span><span class="b-art">Wertreport · ${esc(adresse)}</span></header>`;
+  const kap = (n, text) => `<h2 class="h2"><span class="kap">${String(n).padStart(2, '0')}</span>${text}</h2>`;
   const fuss = nrS => `<footer class="b-fuss"><div>Dieser Bericht wurde am ${datumLang} erstellt · ${nr}</div><div>Schätzung auf Basis von Marktdaten aus beurkundeten Kaufpreisen, Stand 01.01.2026. Kein Gutachten im Sinne des § 194 BauGB.</div><b>${nrS} / ${SEITEN}</b></footer>`;
 
   const eck = [
@@ -252,18 +255,25 @@ export async function bericht() {
   const maxAbw = Math.max(0.2, ...b.faktoren.map(f => Math.abs(f.faktor - 1)));
   const faktZeilen = b.faktoren.map(f => { const a = f.faktor - 1, w = (Math.abs(a) / maxAbw * 50).toFixed(1); return `<tr><td>${esc(f.name)}</td><td class="achse"><div><i class="${a > 0 ? 'plus' : 'minus'}" style="width:${w}%"></i></div></td><td class="w ${a > 0 ? 'plus' : 'minus'}">${a > 0 ? '+' : '−'}${Math.abs(a * 100).toFixed(0)} %</td></tr>`; }).join('');
 
-  const nahListe = k => `<div class="nah"><div class="nah-k">${k.note != null ? ring(k.note, 44) : ''}<h3>${k.name}</h3></div><ol>${k.liste.map((x, i) => `<li><span class="nr s" style="background:${k.farbe}">${KAT.findIndex(q => q[0] === k.k) * 5 + i + 1}</span><b>${esc(x.name)}</b><em>${meter(x.d)}</em></li>`).join('') || '<li><b>Keine Einträge im Umkreis</b></li>'}</ol></div>`;
+  const nahListe = k => `<div class="nah"><div class="nah-k"><h3>${k.name}</h3>${k.note != null ? `<span class="nah-n" style="color:${ringFarbe(k.note)}">${k.note.toFixed(1).replace('.', ',')}<small> / 5</small></span>` : ''}</div><ol>${k.liste.map((x, i) => `<li><span class="nr s" style="background:${k.farbe}">${KAT.findIndex(q => q[0] === k.k) * 5 + i + 1}</span><b>${esc(x.name)}</b><em>${meter(x.d)}</em></li>`).join('') || '<li><b>Keine Einträge im Umkreis</b></li>'}</ol></div>`;
 
   main.innerHTML = `
   <section class="blatt deckblatt">
-    <header class="b-kopf ohne"><span class="logo gross">immo<span>.</span>cousins</span></header>
-    <p class="d-datum">${datumLang}</p>
-    <h1 class="d-titel">Marktwerteinschätzung</h1>
-    <div class="d-karte">${fig(deck, deck ? nadel(deck.xy(ll), true) : '')}</div>
-    <h2 class="d-unter">Ihre Immobilienbewertung</h2>
-    <p class="d-zeile">${ic(t === 1 ? 'whg' : 'haus', 14)} ${artText}</p>
-    <p class="d-zeile">${ic('pin', 14)} ${esc(adresse)}, Köln</p>
-    <div class="d-band"><div class="d-ramp">${RAMP.map(c => `<span style="background:${c}"></span>`).join('')}</div><div class="d-band-in"><b>Preisatlas Köln</b><span>immocousins.de/preisatlas</span></div></div>
+    <div class="d-bild">
+      <img class="d-luft" src="/api/immobilien/${encodeURIComponent(p.id)}/luftbild" alt="">
+      ${deck ? `<img class="d-ersatz" src="${deck.bild}" alt="">` : ''}
+      <span class="d-pin"></span>
+      <div class="d-oben"><span class="logo hell">immo<span>.</span>cousins</span><span>Wertreport</span></div>
+      <div class="d-unten"><p class="d-art">${artText} · ${esc(z.n)}</p><h1 class="d-adr">${esc(adresse)}</h1><p class="d-ort">Köln · ${datumLang}</p></div>
+    </div>
+    <div class="d-wert">
+      <div><span class="d-k">Geschätzter Marktwert</span><b class="d-v">${eur(letzt.wert)}</b><span class="d-s">Spanne ${eur(letzt.von)} bis ${eur(letzt.bis)}</span></div>
+      <div class="d-kz"><div><b>${fmt(letzt.eur_m2)} €</b><span>pro m²</span></div><div><b>${pct} %</b><span>der Lagen günstiger</span></div><div><b>${konfidenz}</b><span>Genauigkeit</span></div></div>
+    </div>
+    <ol class="d-inhalt">
+      <li><b>01</b>Bewertung</li><li><b>02</b>Deine Immobilie</li><li><b>03</b>Wert und Entwicklung</li><li><b>04</b>Lage im Vergleich</li><li><b>05</b>Nahversorgung</li><li><b>06</b>Mobilität und Rendite</li>
+    </ol>
+    <div class="d-band"><div class="d-ramp">${RAMP.map(c => `<span style="background:${c}"></span>`).join('')}</div><div class="d-band-in"><b>Preisatlas Köln</b><span>immocousins.de/preisatlas · ${nr}</span></div></div>
   </section>
 
   <section class="blatt">
@@ -272,7 +282,7 @@ export async function bericht() {
       <div class="s2-panel">
         <p class="chips">${ic(t === 1 ? 'whg' : 'haus', 14)} ${artText} <span class="chip">${o.verm ? 'vermietet' : 'frei'}</span></p>
         <p class="adr">${ic('pin', 14)} ${esc(adresse)}, Köln</p>
-        <h2 class="h2g">Ihre Immobilien&shy;bewertung</h2>
+        <h2 class="h2g"><span class="kap">01</span>Bewertung</h2>
         <div class="mw-k">Geschätzter Marktwert</div>
         <div class="mw">${eur(letzt.wert)}</div>
         <div class="mw-m">${fmt(letzt.eur_m2)} € / m²</div>
@@ -284,39 +294,39 @@ export async function bericht() {
     <h3 class="h3">Details zur Immobilie</h3>
     <div class="details">${eck.map(([icon, k, v]) => `<div>${ic(icon)}<span>${esc(k)}: <b>${esc(v)}</b></span></div>`).join('')}</div>
     <h3 class="h3">Lage</h3>
-    <div class="lage-panel">${nah.map(k => `<div>${k.note != null ? ring(k.note) : ''}<span>${k.name}</span></div>`).join('')}</div>
+    <div class="noten">${nah.filter(k => k.note != null).map(k => balken(k.note, k.name)).join('')}</div>
     <p class="fein">Die Noten von 1 bis 5 zeigen, wie gut Angebote der jeweiligen Kategorie zu Fuß erreichbar sind, im Vergleich zu allen Kölner Wohnadressen (3,0 = Kölner Mitte). Die Farben der Karte zeigen das Preisniveau der Kölner Lagen für ein typisches Vergleichsobjekt, unabhängig von dieser Immobilie.${p.zone_entf ? ` Für diese Adresse gibt es zu wenige Verkäufe direkt vor Ort, gerechnet wurde mit den nächsten Vergleichslagen (${esc(z.n)}, ca. ${(p.zone_entf / 10).toFixed(1).replace('.', ',')} km), angepasst an das Bodenpreisniveau vor Ort; die Spanne ist entsprechend breiter.` : ''}</p>
     ${fuss(2)}
   </section>
 
   <section class="blatt">
     ${kopf}
-    <h2 class="h2">Ihre Immobilie von oben</h2>
-    <figure class="luft${detZeilen.length ? '' : ' hoch'}"><img src="/api/immobilien/${encodeURIComponent(p.id)}/luftbild" alt="Luftbild der Immobilie, Adresse in der Bildmitte" width="960" height="600"><span class="pin"></span><figcaption>${esc(adresse)}, Köln · Ausschnitt ca. 96 × 60 m</figcaption></figure>
-    <h2 class="h2">Angaben des Eigentümers</h2>
+    ${kap(2, 'Deine Immobilie')}
+    <div class="luft-karte${detZeilen.length ? '' : ' hoch'}">${fig(deck, deck ? nadel(deck.xy(ll), true) : '')}</div>
+    <h3 class="h3">Angaben des Eigentümers</h3>
     ${detZeilen.length ? `<table class="qz">${detZeilen.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td></td><td>${esc(v)}</td></tr>`).join('')}</table>
     <p class="fein">Diese Angaben stammen vom Eigentümer, wurden nicht geprüft und fließen nicht in die Schätzung ein. Bei einem Ankaufsangebot berücksichtigen wir sie.</p>`
-    : '<p class="fein">Weitere Details wie Außenbereich, Stellplatz, Heizung, Energieklasse und Modernisierungen können Sie im Konto ergänzen. Sie erscheinen dann hier.</p>'}
+    : '<p class="fein">Weitere Details wie Außenbereich, Stellplatz, Heizung, Energieklasse und Modernisierungen kannst du im Konto ergänzen. Sie erscheinen dann hier.</p>'}
     ${p.kaufpreis || p.kaltmiete ? `<table class="qz">${p.kaufpreis ? `<tr><td><b>Kaufpreis${p.kaufjahr ? ' (' + p.kaufjahr + ')' : ''}</b></td><td></td><td>${eur(p.kaufpreis)}</td></tr>` : ''}${p.kaltmiete ? `<tr><td><b>Kaltmiete</b></td><td></td><td>${eur(p.kaltmiete)} pro Monat</td></tr>` : ''}</table>` : ''}
     ${fuss(3)}
   </section>
 
   <section class="blatt">
     ${kopf}
-    <h2 class="h2">Ausstattung und Zustand</h2>
+    ${kap(3, 'Wert und Entwicklung')}<h3 class="h3 erst">Ausstattung und Zustand</h3>
     <table class="qz">
       <tr><td>${ic('stern')} <b>Ausstattung</b></td><td>${sterne({ ein: 1, mit: 2, geh: 3 }[o.as] || 2)}</td><td>${{ ein: 'Einfach', mit: 'Mittel', geh: 'Gehoben' }[o.as] || 'Mittel'}</td></tr>
       <tr><td>${ic('zustand')} <b>Zustand</b></td><td>${sterne({ u: 1, n: 2, m: 3 }[o.zu] || 2)}</td><td>${{ u: 'Unrenoviert', n: 'Normal, gepflegt', m: 'Modernisiert' }[o.zu] || 'Normal'}</td></tr>
       <tr><td>${ic('jahr')} <b>Baujahr</b></td><td></td><td>${o.bj}</td></tr>
       <tr><td>${ic('schluessel')} <b>Nutzung</b></td><td></td><td>${o.verm ? 'Vermietet (Marktabschlag eingerechnet)' : 'Frei, bezugsfertig'}</td></tr>
     </table>
-    <h2 class="h2">So setzt sich der Wert zusammen</h2>
+    <h3 class="h3">So setzt sich der Wert zusammen</h3>
     <table class="fakt">
       <tr class="basis"><td>Lagewert ${esc(z.n)}</td><td class="klein">typisches Vergleichsobjekt der Lage</td><td class="w">${fmt(z.v)} €/m²</td></tr>
       ${faktZeilen || '<tr><td colspan="3" class="klein">Keine Abweichungen vom Vergleichsobjekt der Lage.</td></tr>'}
       <tr class="summe"><td>Ergebnis</td><td class="klein">${fmt(letzt.eur_m2)} €/m² × ${o.wf} m²</td><td class="w">${eur(letzt.wert)}</td></tr>
     </table>
-    <h2 class="h2">Wertentwicklung</h2>
+    <h3 class="h3">Wertentwicklung</h3>
     <div class="we">${diagramm}<div class="stats">${stat(ver3, rueck[n].wert - rueck[Math.max(0, n - 6)].wert, 'In den letzten 3 Jahren')}${stat(ver1, rueck[n].wert - rueck[Math.max(0, n - 2)].wert, 'Im letzten Jahr')}${stat(ver0, rueck[n].wert - rueck[0].wert, 'Seit ' + IDX.start)}</div></div>
     <p class="fein">Rückrechnung des heutigen Schätzwerts über den Kölner Marktindex für ${t === 1 ? 'Wohnungen' : 'Häuser'} (${z.id[0] >= '7' ? 'rechtsrheinisch' : 'linksrheinisch'}), halbjährlich bis zum Stichtag 01.01.2026. Zeigt die Marktbewegung, nicht den individuellen Verlauf dieser Immobilie. Keine Prognose.</p>
     ${fuss(4)}
@@ -324,11 +334,11 @@ export async function bericht() {
 
   <section class="blatt">
     ${kopf}
-    <h2 class="h2">Lage im Vergleich</h2>
+    ${kap(4, 'Lage im Vergleich')}
     <p class="chips2"><span>${esc(z.n)}</span><span>${t === 1 ? 'Wohnungen' : 'Häuser'}</span><span>Stand 01.01.2026</span></p>
     ${fig(lage, (lage ? nadel(lage.xy(ll)) : '') + (lage ? nachbarn.map((x, i) => (imBild(lage.xy([x.q.lx, x.q.ly])) ? nummer(lage.xy([x.q.lx, x.q.ly]), i + 1, '#1d2630') : '')).join('') : ''), 'breit')}
     <table class="vgl">
-      <tr class="eigen"><td><span class="nr s" style="background:${ACC}">${ic('haus', 11)}</span></td><td><b>${esc(z.n)}</b><small>Ihre Lage</small></td><td>–</td><td><b>${fmt(Math.round(eigenSw / 10) * 10)} €/m²</b></td><td></td></tr>
+      <tr class="eigen"><td><span class="nr s" style="background:${ACC}">${ic('haus', 11)}</span></td><td><b>${esc(z.n)}</b><small>Deine Lage</small></td><td>–</td><td><b>${fmt(Math.round(eigenSw / 10) * 10)} €/m²</b></td><td></td></tr>
       ${nachbarn.map((x, i) => { const sw = standardwert(x.q, K), d = (sw / eigenSw - 1) * 100; return `<tr><td><span class="nr s" style="background:#1d2630">${i + 1}</span></td><td><b>${esc(x.q.n)}</b><small>Nachbarlage</small></td><td>${meter(x.d)}</td><td><b>${fmt(Math.round(sw / 10) * 10)} €/m²</b></td><td class="${d >= 0 ? 'plus' : 'minus'}">${Math.abs(d) < 0.5 ? '±0 %' : pz(d, 0)}</td></tr>`; }).join('')}
     </table>
     <div class="rang"><div><b>Teurer als ${pct} % der Kölner ${t === 1 ? 'Wohnlagen' : 'Hauslagen'}</b><span>Kölner Mitte: ${fmt(Math.round(med / 10) * 10)} €/m²</span></div><div class="rang-bahn">${RAMP.map(c => `<span style="background:${c}"></span>`).join('')}<i style="left:${Math.max(1, Math.min(99, pct))}%"></i></div></div>
@@ -338,7 +348,7 @@ export async function bericht() {
 
   <section class="blatt">
     ${kopf}
-    <h2 class="h2">Nahversorgung</h2>
+    ${kap(5, 'Nahversorgung')}
     ${fig(nahKarte, (nahKarte ? nadel(nahKarte.xy(ll)) : '') + (nahKarte ? nah.flatMap((k, ki) => k.liste.map((x, i) => nummer(nahKarte.xy(x.ll), ki * 5 + i + 1, k.farbe))).join('') : '') + `<div class="legende-k klein"><b>Nahversorgung</b>${KAT.map(([, nm, f]) => `<span><i style="background:${f}"></i>${nm}</span>`).join('')}</div>`, 'breit')}
     <div class="nah-raster">${nah.map(nahListe).join('')}</div>
     <p class="fein">Luftlinie zur Adresse. Datenquelle: © OpenStreetMap-Mitwirkende (ODbL), Stand Dezember 2026. Einträge können unvollständig sein.</p>
@@ -347,30 +357,34 @@ export async function bericht() {
 
   <section class="blatt">
     ${kopf}
-    <h2 class="h2">Mobilität</h2>
+    ${kap(6, 'Mobilität und Rendite')}
     <div class="mobil">${mobil.map(m => `<div>${ic(m.icon, 22)}<span><b>${m.x ? esc(m.x.name || m.l) : '–'}</b><small>${m.l}${m.x ? ' · ' + meter(m.x.d) : ''} · ${m.um} im Umkreis von 1 km</small></span></div>`).join('')}</div>
-    ${t === 1 ? `<h2 class="h2">Miete und Rendite</h2>
+    ${t === 1 ? `<h3 class="h3">Miete und Rendite</h3>
     <div class="kz">
       <div><span>Marktmiete ca.</span><b>${eur(marktmiete)}</b><small>${fmt(Math.round(rt * 10) / 10)} €/m² kalt pro Monat</small></div>
       <div><span>Kaufpreisfaktor</span><b>${(letzt.wert / (marktmiete * 12)).toFixed(1).replace('.', ',')}-fach</b><small>Marktwert ÷ Jahresmarktmiete</small></div>
-      <div><span>Bruttorendite</span><b>${((p.kaltmiete || marktmiete) * 12 / letzt.wert * 100).toFixed(1).replace('.', ',')} %</b><small>${p.kaltmiete ? `mit Ihrer Kaltmiete ${eur(p.kaltmiete)}` : 'mit der Marktmiete gerechnet'}</small></div>
+      <div><span>Bruttorendite</span><b>${((p.kaltmiete || marktmiete) * 12 / letzt.wert * 100).toFixed(1).replace('.', ',')} %</b><small>${p.kaltmiete ? `mit deiner Kaltmiete ${eur(p.kaltmiete)}` : 'mit der Marktmiete gerechnet'}</small></div>
     </div>
     <p class="fein">Miete: ${esc(MIETHINWEIS)}</p>` : ''}
-    <h2 class="h2">So rechnen wir</h2>
+    <h3 class="h3">So rechnen wir</h3>
     <ol class="schritte">
-      <li><b>Lagewert.</b> Ausgangspunkt ist der Wert pro m² für ein typisches Vergleichsobjekt in Ihrer Lage, abgeleitet aus echten, notariell beurkundeten Kaufpreisen (Stand 01.01.2026).</li>
+      <li><b>Lagewert.</b> Ausgangspunkt ist der Wert pro m² für ein typisches Vergleichsobjekt in deiner Lage, abgeleitet aus echten, notariell beurkundeten Kaufpreisen (Stand 01.01.2026).</li>
       <li><b>Anpassung.</b> Mit den Kölner Umrechnungsfaktoren wird er an Wohnfläche, Baujahr, ${t === 1 ? 'Etage, Größe des Hauses, ' : 'Grundstück, Keller, Haustyp, '}Ausstattung und Vermietung angepasst.</li>
       <li><b>Zustand und Spanne.</b> Der Zustand fließt mit plus oder minus 8 % ein. Die Spanne zeigt, wie stark Kaufpreise in der Praxis um den Mittelwert schwanken.</li>
     </ol>
-    <div class="cta"><div><b>${o.verm ? 'Kapitalanlage im Blick?' : 'Sie überlegen zu verkaufen?'}</b><p>${o.verm ? 'Rechnen Sie den Cashflow durch oder sprechen Sie mit uns in einem kostenlosen Erstgespräch.' : 'Wir kaufen Immobilien in Köln direkt an. Ankaufsangebot in 48 Stunden, ohne Makler.'}</p></div><span>${o.verm ? 'immocousins.de/cashflowrechner' : 'immocousins.de/ankauf'}</span></div>
+    <div class="cta"><div><b>${o.verm ? 'Kapitalanlage im Blick?' : 'Du überlegst zu verkaufen?'}</b><p>${o.verm ? 'Rechne den Cashflow durch oder sprich mit uns in einem kostenlosen Erstgespräch.' : 'Wir kaufen Immobilien in Köln direkt an. Ankaufsangebot in 48 Stunden, ohne Makler.'}</p></div><span>${o.verm ? 'immocousins.de/cashflowrechner' : 'immocousins.de/ankauf'}</span></div>
     <h3 class="h3">Wichtige Hinweise</h3>
     <p class="fein">${esc(HAFTUNG)} ${esc(INTERESSENKONFLIKT)} Die Angaben zur Immobilie stammen vom Nutzer und wurden nicht geprüft. Die Konfidenz ist „Gut“, wenn für die Lage ausreichend Verkäufe vorliegen, sonst „Mittel“. Kartendaten © OpenStreetMap-Mitwirkende, Protomaps.</p>
     ${fuss(7)}
   </section>`;
   // Deckblatt hat keinen Fuss mit Seitenzahl; Seiten 2-6 schon.
   [deck, heat, lage, nahKarte].forEach(k => k && k.fertig());
-  const lb = main.querySelector('.luft img');
-  if (lb) lb.addEventListener('error', () => lb.closest('.luft').remove());
+  const lb = main.querySelector('.d-luft');
+  if (lb) {
+    lb.addEventListener('load', () => main.querySelector('.deckblatt').classList.add('mit-luft'));
+    lb.addEventListener('error', () => lb.remove());
+    if (lb.complete && lb.naturalWidth) main.querySelector('.deckblatt').classList.add('mit-luft');
+  }
   const knopf = $('pdf'); knopf.disabled = false; knopf.onclick = () => window.print();
   skaliere();
 }

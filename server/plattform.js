@@ -155,10 +155,11 @@ export async function aufraeumen(db) {
 }
 
 /* ---------- Mail (Resend) ---------- */
-export async function sendeMail(env, { an, betreff, text, antwortAn }) {
+export async function sendeMail(env, { an, betreff, text, html, antwortAn }) {
   if (!env.RESEND_API_KEY) return { ok: false, grund: 'kein Schluessel' };
   const von = env.MAIL_VON_KONTO || env.MAIL_VON || 'immo.cousins <konto@immocousins.de>';
   const mail = { from: von, to: [an], subject: betreff, text };
+  if (html) mail.html = html;
   if (antwortAn) mail.reply_to = antwortAn;
   try {
     const r = await fetch('https://api.resend.com/emails', {

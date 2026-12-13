@@ -66,12 +66,33 @@ export async function onRequestPost({ request, env }) {
     basis + '/impressum/',
   ].join('\n');
 
+  const html = anmeldeHTML({ code, link, basis });
+
   if (env.ENTWICKLUNG === '1' && !env.RESEND_API_KEY) {
     return json({ ok: true, vorgang: id, entwicklung: { code, token } });
   }
-  const m = await sendeMail(env, { an: email, betreff: `Dein Anmeldecode: ${code}`, text });
+  const m = await sendeMail(env, { an: email, betreff: `Dein Anmeldecode: ${code}`, text, html });
   if (!m.ok) return fehler('Die Mail konnte gerade nicht verschickt werden. Bitte gleich noch einmal versuchen.', 502);
   return json({ ok: true, vorgang: id });
+}
+
+/* Schlichte HTML-Mail: grosser Code + echter Knopf. Nur Tabellen und
+ * Inline-Styles, damit Outlook, Gmail und Apple Mail sie gleich zeigen. */
+function anmeldeHTML({ code, link, basis }) {
+  const f = "font-family:Arial,Helvetica,sans-serif";
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;padding:0;background:#f4f1ea">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ea"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:14px">
+<tr><td style="padding:28px 28px 0;${f};font-size:15px;font-weight:bold;color:#12161b">immo.cousins</td></tr>
+<tr><td style="padding:18px 28px 0;${f};font-size:15px;line-height:22px;color:#333">Hier ist dein Anmeldecode:</td></tr>
+<tr><td style="padding:14px 28px 0"><div style="${f};font-size:34px;letter-spacing:8px;font-weight:bold;color:#12161b;background:#f4f1ea;border-radius:10px;padding:14px 0;text-align:center">${code}</div></td></tr>
+<tr><td style="padding:22px 28px 0;${f};font-size:15px;line-height:22px;color:#333">Oder melde dich direkt mit einem Tipp an:</td></tr>
+<tr><td style="padding:14px 28px 0"><a href="${link}" style="display:block;${f};font-size:16px;font-weight:bold;color:#ffffff;background:#12161b;border-radius:10px;padding:14px 0;text-align:center;text-decoration:none">Jetzt anmelden</a></td></tr>
+<tr><td style="padding:22px 28px 28px;${f};font-size:13px;line-height:19px;color:#777">Code und Knopf gelten ${TOKEN_MINUTEN} Minuten und nur einmal. Du hast das nicht angefordert? Dann ignoriere diese Mail einfach. Ohne Bestätigung passiert nichts.</td></tr>
+</table>
+<p style="${f};font-size:12px;color:#999;margin:16px 0 0"><a href="${basis}/impressum/" style="color:#999">Impressum</a></p>
+</td></tr></table></body></html>`;
 }
 
 export const onRequest = () => fehler('Methode nicht erlaubt.', 405);

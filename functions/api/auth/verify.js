@@ -1,10 +1,10 @@
 /**
- * POST /api/auth/verify  {token} (aus dem Link) oder {vorgang, code}
+ * POST /api/auth/verify  {token} (aus dem Link), {vorgang, code} oder {email, code}
  * Legt das Konto an, falls neu, protokolliert Einwilligungen, uebernimmt die
  * vorgemerkte Immobilie und setzt die Sitzung.
  */
 import {
-  json, fehler, leseJSON, sha256, gleich, jetzt, neueId, neueSitzung, sitzungsCookie, protokolliere,
+  json, fehler, leseJSON, normMail, mailPlausibel, sha256, gleich, jetzt, neueId, neueSitzung, sitzungsCookie, protokolliere,
   anzahlImmobilien, legeAn, MAX_FEHLVERSUCHE, MAX_IMMOBILIEN,
 } from '../../../server/plattform.js';
 
@@ -19,8 +19,15 @@ export async function onRequestPost({ request, env }) {
   if (typeof d.token === 'string' && d.token.length >= 20 && d.token.length <= 100) {
     t = await db.prepare('SELECT * FROM login_tokens WHERE token_hash = ?').bind(await sha256(d.token)).first();
     if (!t || t.benutzt || t.laeuft_ab < n) return fehler(abgelaufen, 400);
-  } else if (typeof d.vorgang === 'string' && /^[0-9a-f-]{36}$/.test(d.vorgang) && /^\d{6}$/.test(String(d.code || ''))) {
-    t = await db.prepare('SELECT * FROM login_tokens WHERE id = ?').bind(d.vorgang).first();
+  } else if (/^\d{6}$/.test(String(d.code || '')) && ((typeof d.vorgang === 'string' && /^[0-9a-f-]{36}$/.test(d.vorgang)) || typeof d.email === 'string')) {
+    if (typeof d.vorgang === 'string' && /^[0-9a-f-]{36}$/.test(d.vorgang)) {
+      t = await db.prepare('SELECT * FROM login_tokens WHERE id = ?').bind(d.vorgang).first();
+    } else {
+      // Code in einem anderen Browser als dem, in dem er angefordert wurde: Adresse + Code.
+      const email = normMail(d.email);
+      if (!mailPlausibel(email)) return fehler('Bitte deine E-Mail-Adresse eingeben.');
+      t = await db.prepare('SELECT * FROM login_tokens WHERE email = ? AND benutzt IS NULL AND laeuft_ab >= ? ORDER BY erstellt DESC LIMIT 1').bind(email, n).first();
+    }
     if (!t || t.benutzt || t.laeuft_ab < n) return fehler(abgelaufen, 400);
     if (t.fehlversuche >= MAX_FEHLVERSUCHE) return fehler('Zu viele Fehlversuche. Bitte einen neuen Code anfordern.', 429);
     if (!gleich(await sha256(String(d.code) + t.id), t.code_hash)) {

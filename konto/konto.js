@@ -2,7 +2,7 @@
  * Konto: Uebersicht, Anmeldung, Bestaetigung, Immobilie anlegen, Detail, Einstellungen.
  * Jede Seite setzt <body data-seite="...">. Kein Framework, kein Tracking.
  */
-import { api, anmeldeFormular } from '/shared/anmeldung.js';
+import { api, anmeldeFormular, vergissVorgang } from '/shared/anmeldung.js';
 import { bewerte, runde, pruefe } from '/shared/wert.js';
 import { neueSuche, ortAusAdresse, schoen, lageVon } from '/shared/suche.js';
 import { verlaufSVG } from '/shared/verlauf.js';
@@ -285,12 +285,17 @@ const SEITEN = {
   async bestaetigen() {
     const m = location.hash.match(/^#t=([A-Za-z0-9_-]{20,100})$/);
     history.replaceState(null, '', location.pathname);
-    if (!m) { main.innerHTML = '<h1>Link unvollständig</h1><p class="lead">Bitte öffne den Link aus der Mail noch einmal oder gib den Code ein.</p><a class="btn p" href="/konto/anmelden/">Zur Anmeldung</a>'; return; }
+    if (!m) {
+      // Ohne Link-Token: Code-Feld zeigen (mit offenem Vorgang oder per Adresse + Code).
+      main.innerHTML = '<div class="karte" id="af-box"></div>';
+      anmeldeFormular($('af-box'), { nurCode: true });
+      return;
+    }
     main.innerHTML = '<h1>Fast geschafft</h1><p class="lead">Tipp auf den Button, um dich anzumelden.</p><button class="btn p" id="los">Jetzt anmelden</button><p class="fehler" id="fe" hidden></p>';
     $('los').onclick = async () => {
       $('los').disabled = true;
       const r = await api('/api/auth/verify', { token: m[1] });
-      if (r.ok) { try { sessionStorage.removeItem('ic_vormerkung'); } catch (e) { /* egal */ } location.replace(r.weiter || '/konto/'); return; }
+      if (r.ok) { vergissVorgang(); try { sessionStorage.removeItem('ic_vormerkung'); sessionStorage.setItem('ic_konto', '1'); } catch (e) { /* egal */ } location.replace(r.weiter || '/konto/'); return; }
       $('fe').textContent = r.fehler || 'Das hat nicht geklappt.'; $('fe').hidden = false;
       main.insertAdjacentHTML('beforeend', '<div class="btns"><a class="btn" href="/konto/anmelden/">Neuen Code anfordern</a></div>');
     };
