@@ -76,3 +76,21 @@ details.karte>summary{cursor:pointer;list-style:none}details.karte>summary::-web
 .kopfzeile nav a{white-space:nowrap}
 @media (max-width:400px){.kopfzeile{padding:14px 16px}.kopfzeile nav{gap:12px;font-size:13px}}
 main table{max-width:100%;word-break:break-word}
+
+/* Freischalt-Moment */
+.enthuellt .lbild img{animation:ic-flug 1.8s cubic-bezier(.2,.7,.1,1) both}
+.enthuellt .lbild .pin{animation:ic-pin .5s 1.5s cubic-bezier(.3,1.6,.5,1) both}
+.enthuellt .lbild .pin::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid #fff;opacity:0;animation:ic-puls 1.4s 1.9s ease-out 2}
+.enthuellt .frei{animation:ic-auf .5s .2s both}
+.enthuellt .lbild .lwert b{color:#fff}
+.lbild .lwert{display:flex;flex-direction:column;gap:2px;left:14px;bottom:12px;padding:8px 12px 9px;border-radius:12px;background:rgba(18,22,27,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lbild .lwert span{font-size:11px;font-weight:500;opacity:.85;letter-spacing:.02em}
+.lbild .lwert b{font-size:22px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.wartet .lbild .pin,.wartet .lbild .lwert{opacity:0}
+.enthuellt .lbild .lwert{animation:ic-auf .5s .3s both}
+.lbild.glanz .lwert{animation:ic-glanz .9s ease-out}
+@keyframes ic-glanz{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+@keyframes ic-flug{from{transform:scale(3.2);filter:blur(6px) saturate(.6)}to{transform:none;filter:none}}
+@keyframes ic-pin{from{transform:scale(0)}to{transform:none}}
+@keyframes ic-puls{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+@keyframes ic-auf{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}

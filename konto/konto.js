@@ -90,6 +90,32 @@ const bilderAbsichern = () => main.addEventListener('error', e => {
   const i = e.target; if (!(i instanceof HTMLImageElement)) return;
   const f = i.closest('.lbild'); if (f) f.remove(); else i.classList.add('leer');
 }, true);
+/* Freischalt-Moment nach der Anmeldung: Luftbild fliegt auf das Haus,
+ * der Wert zaehlt hoch. Nur einmal (neu=1 wird aus der Adresse entfernt),
+ * ohne Animation bei "Bewegung reduzieren". */
+function enthuellen(wert) {
+  const q = new URLSearchParams(location.search); q.delete('neu');
+  history.replaceState(null, '', location.pathname + '?' + q);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = $('wz'), img = main.querySelector('.lbild img');
+  if (!el) return;
+  el.textContent = eur(0);
+  main.classList.add('wartet');
+  let gestartet = false;
+  const los = () => {
+    if (gestartet) return; gestartet = true;
+    main.classList.remove('wartet'); main.classList.add('enthuellt');
+    const dauer = 1600, start = performance.now() + (img && img.isConnected ? 450 : 0);
+    const schritt = t => {
+      const x = Math.min(1, Math.max(0, (t - start) / dauer));
+      el.textContent = eur(x < 1 ? Math.round(wert * (1 - Math.pow(1 - x, 4)) / 1000) * 1000 : wert);
+      if (x < 1) requestAnimationFrame(schritt); else el.closest('.lbild').classList.add('glanz');
+    };
+    requestAnimationFrame(schritt);
+  };
+  if (!img || img.complete) los();
+  else { img.addEventListener('load', los, { once: true }); img.addEventListener('error', los, { once: true }); setTimeout(los, 2500); }
+}
 const fuerArt = (def, art) => !def.art || def.art === art;
 /** Kurze Liste der Details, z. B. "Balkon · Aufzug · Tiefgarage" */
 function detailListe(p) {
@@ -383,15 +409,15 @@ const SEITEN = {
     const fakt = b.faktoren.map(f => `<li><span>${esc(f.name)}</span><b class="${f.faktor > 1 ? 'plus' : 'minus'}">${f.faktor > 1 ? '+' : '−'}${Math.abs((f.faktor - 1) * 100).toFixed(0)} %</b></li>`).join('');
     document.title = titel(p) + ' | Mein Konto';
     main.innerHTML = `
-    ${neu ? '<p class="ok" role="status">Gespeichert. Ab jetzt siehst du hier, wie sich der geschätzte Wert entwickelt.</p>' : ''}
+    ${neu ? '<p class="ok frei" role="status"><b>Freigeschaltet.</b> Ab jetzt siehst du hier, wie sich der Wert deiner Immobilie entwickelt.</p>' : ''}
     <p class="klein"><a href="/konto/">← Alle Immobilien</a></p>
-    <figure class="lbild"><img src="${luftbild(p)}" alt="Luftbild: deine Immobilie von oben, in der Bildmitte markiert" width="960" height="600"><span class="pin" aria-hidden="true"></span><figcaption>Luftbild</figcaption></figure>
+    <figure class="lbild"><img src="${luftbild(p)}" alt="Luftbild: deine Immobilie von oben, in der Bildmitte markiert" width="960" height="600"><span class="pin" aria-hidden="true"></span><figcaption class="lwert"><span>Geschätzter Marktwert</span><b id="wz">${eur(letzt.wert)}</b></figcaption></figure>
     <h1>${esc(titel(p))}</h1>
     <p class="lead">${esc(p.lage)} · ${p.art === 1 ? 'Wohnung' : 'Haus'} · ${p.angaben.wf} m² · Baujahr ${p.angaben.bj} · ${p.angaben.verm ? 'vermietet' : 'frei'}</p>
     <div class="tags" id="dl-tags" hidden></div>
     <div class="btns" style="margin:0 0 8px"><a class="btn p" href="/konto/bericht/?id=${encodeURIComponent(p.id)}">Wertbericht als PDF</a></div>
     <div class="raster">
-     <div class="karte"><div class="klein">Geschätzter Marktwert</div><div class="zahl">${eur(letzt.wert)}</div><div class="klein">Spanne ${eur(letzt.von)} bis ${eur(letzt.bis)}</div></div>
+     <div class="karte wkarte"><div class="klein">Geschätzter Marktwert</div><div class="zahl">${eur(letzt.wert)}</div><div class="klein">Spanne ${eur(letzt.von)} bis ${eur(letzt.bis)}</div></div>
      <div class="karte"><div class="klein">Pro m²</div><div class="zahl">${fmt(letzt.eur_m2)} €</div><div class="klein">Stand ${datum(letzt.erstellt)}</div></div>
      ${p.kaufpreis ? `<div class="karte"><div class="klein">Zum Kaufpreis ${p.kaufjahr || ''}</div><div class="zahl ${klasse(letzt.wert, p.kaufpreis)}">${prozent(letzt.wert, p.kaufpreis)}</div><div class="klein">ohne Kaufnebenkosten</div></div>` : ''}
     </div>
@@ -410,6 +436,7 @@ const SEITEN = {
     <div class="btns"><button class="btn rot" id="del">Immobilie löschen</button></div>`;
     vorhabenBinden(p);
     detailsBinden(p); zeigeDetails(p); bilderAbsichern();
+    if (neu) enthuellen(letzt.wert);
     const zustand = { ...p.angaben };
     const ang = $('ang'); ang.innerHTML = angabenHTML(p.art, zustand); angabenBinden(ang, zustand);
     $('ef').addEventListener('submit', async e => {
