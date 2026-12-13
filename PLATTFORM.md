@@ -70,3 +70,8 @@ Produktion erst nach Freigabe: `FREIGABE=1 sh deploy.sh`, Deploy, `./check-live.
 - `bewerte(z, angaben, K, {entf, lf})`: Faktor, Spanne +4 Punkte +1 je km (max. +12), Genauigkeit gut/mittel/grob (grob ab 1,5 km).
 - Migration `0003_lagefaktor.sql`: `properties.lage_faktor`.
 - `tools/build_veedel.py --brw <BRW_2026_Polygon>`: 86 Stadtteil-Seiten unter /preisatlas/koeln/<slug>/, Übersicht /preisatlas/koeln/stadtteile/, daten/.../stadtteile.json, Einträge in sitemap.xml. Statisch, ohne Skripte, FAQ- und Breadcrumb-Schema.
+
+## Luftbild und Detailangaben
+- `GET /api/immobilien/:id/luftbild[?g=k]`: Luftbild 96 × 60 m um die Immobilie (Digitale Orthophotos NRW, WMS, dl-de/zero-2-0). Nur Eigentümer; Server holt das Bild (nur Koordinaten gehen an den Dienst), Cloudflare-Cache 30 Tage, Browser `private`. Im Konto (Übersicht klein, Detailseite groß) und im Wertbericht (Seite 3).
+- Detailangaben (`properties.details_json`, Migration 0004): Außenbereich, Aufzug, Kellerraum (nur Wohnung), Stellplatz, Heizung, Energieklasse, Modernisierungsjahre. Definition in `shared/texte.js` (DETAILS, MODERNISIERT), Prüfung `pruefeDetails`. Fließen nicht in die Schätzung ein, nur in Konto, Bericht und Lead-Mail.
+- Foto- und Dokumenten-Upload ("Verkaufsmappe") erst nach dem Start (R2 EU, verschlüsselt, Freigabe durch Nutzer, Anwalt).

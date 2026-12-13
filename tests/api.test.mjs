@@ -228,3 +228,37 @@ test('Lagefaktor: nur bei Nachbarlage, begrenzt, fließt in den Schnappschuss', 
   assert.ok(Math.abs(wn.wert / we.wert - 1.3) < 0.01, `${wn.wert} vs ${we.wert}`);
   assert.ok((wn.bis - wn.von) / wn.wert > (we.bis - we.von) / we.wert + 0.10, 'Spanne breiter');
 });
+
+test('Details: nur bekannte Werte, kein neuer Schnappschuss, bleiben bei anderen Änderungen erhalten', opt, async () => {
+  const a = await konto(mail('dt'));
+  const neu = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), details: { aufzug: 'ja', heizung: 'quatsch' } } });
+  const id = neu.j.id;
+  let g = (await rufe('/api/immobilien/' + id, { cookie: a.cookie })).j;
+  assert.deepEqual(g.immobilie.details, { aufzug: 'ja' });
+  const r = await rufe('/api/immobilien/' + id, { methode: 'PUT', cookie: a.cookie, daten: { details: { aussen: ['garten', 'balkon', 'balkon', 'x'], stellplatz: 'tief', energie: 'C', keller: 'ja', mod: { dach: 2019, bad: '1800', fenster: 'abc', unbekannt: 2020 }, fremd: 1 } } });
+  assert.equal(r.status, 200, JSON.stringify(r.j));
+  assert.deepEqual(r.j.immobilie.details, { aussen: ['balkon', 'garten'], keller: 'ja', stellplatz: 'tief', energie: 'C', mod: { dach: 2019 } });
+  assert.equal(r.j.schnappschuesse.length, 1, 'Details aendern den Wert nicht');
+  const r2 = await rufe('/api/immobilien/' + id, { methode: 'PUT', cookie: a.cookie, daten: { kaltmiete: 900 } });
+  assert.equal(r2.j.immobilie.details.stellplatz, 'tief');
+  const r3 = await rufe('/api/immobilien/' + id, { methode: 'PUT', cookie: a.cookie, daten: { details: {} } });
+  assert.equal(r3.j.immobilie.details, null);
+  const haus = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, art: 2, zone_id: String((await (await fetch(BASIS + '/daten/koeln/2026.1/zonenwerte.json')).json()).find(x => x.t === 2).id), angaben: { wf: 130, bj: 1975, zu: 'n', verm: false, fl: 400, keller: true, zfh: false, as: 'mit' }, details: { aufzug: 'ja', keller: 'ja', heizung: 'wp' } } });
+  const gh = (await rufe('/api/immobilien/' + haus.j.id, { cookie: a.cookie })).j;
+  assert.deepEqual(gh.immobilie.details, { heizung: 'wp' }, 'Aufzug/Kellerraum nur bei Wohnungen');
+});
+
+test('Luftbild: nur fuer den Eigentuemer, liefert JPEG', opt, async () => {
+  const a = await konto(mail('lb')), b = await konto(mail('lb2'));
+  const neu = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone() } });
+  const url = BASIS + '/api/immobilien/' + neu.j.id + '/luftbild?g=k';
+  assert.equal((await fetch(url)).status, 401);
+  assert.equal((await fetch(url, { headers: { cookie: b.cookie } })).status, 404);
+  const r = await fetch(url, { headers: { cookie: a.cookie } });
+  if (r.status === 502) return; // Kartendienst nicht erreichbar: kein Fehler der Plattform
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'image/jpeg');
+  assert.match(r.headers.get('cache-control'), /private/);
+  const buf = new Uint8Array(await r.arrayBuffer());
+  assert.ok(buf[0] === 0xff && buf[1] === 0xd8 && buf.length > 5000);
+});

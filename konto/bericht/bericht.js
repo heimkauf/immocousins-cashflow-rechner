@@ -6,7 +6,7 @@
 import { api } from '/shared/anmeldung.js';
 import { bewerte, verteilung, rang, miete, standardwert, rueckrechnung } from '/shared/wert.js';
 import { schoen } from '/shared/suche.js';
-import { HAFTUNG, INTERESSENKONFLIKT, MIETHINWEIS } from '/shared/texte.js';
+import { HAFTUNG, INTERESSENKONFLIKT, MIETHINWEIS, DETAILS, MODERNISIERT } from '/shared/texte.js';
 
 const BASIS = '/daten/koeln/2026.1/';
 const KACHELN = '/karten/koeln/v1/';
@@ -215,7 +215,7 @@ export async function bericht() {
   const fig = (k, inhalt, klasse = '') => (k ? `<div class="karte ${klasse}"><img src="${k.bild}" alt="">${inhalt}<span class="osm">© OpenStreetMap</span></div>` : kartenFallback);
 
   /* ---------- Seiten ---------- */
-  const SEITEN = 6;
+  const SEITEN = 7;
   const kopf = '<header class="b-kopf"><span class="logo">immo<span>.</span>cousins</span><span class="b-art">Marktwerteinschätzung</span></header>';
   const fuss = nrS => `<footer class="b-fuss"><div>Dieser Bericht wurde am ${datumLang} erstellt · ${nr}</div><div>Schätzung auf Basis von Marktdaten aus beurkundeten Kaufpreisen, Stand 01.01.2026. Kein Gutachten im Sinne des § 194 BauGB.</div><b>${nrS} / ${SEITEN}</b></footer>`;
 
@@ -227,7 +227,13 @@ export async function bericht() {
       : [['grund', 'Grundstück', fmt(o.fl) + ' m²'], ['keller', 'Keller', o.keller ? 'Ja' : 'Nein'], ['haus', 'Haustyp', artText]]),
   ];
 
-  /* Seite 3: Diagramm Wertentwicklung im Stil Linie + Punkte, Jahresbaender */
+  /* Seite 3: Luftbild und Detailangaben des Eigentuemers */
+  const det = p.details || {};
+  const detZeilen = Object.entries(DETAILS).filter(([k, d]) => det[k] && (!d.art || d.art === t))
+    .map(([k, d]) => [d.titel, Array.isArray(det[k]) ? det[k].map(w => d.werte[w]).join(', ') : d.werte[det[k]]]);
+  if (det.mod) detZeilen.push(...Object.entries(det.mod).map(([k, j]) => ['Modernisiert: ' + MODERNISIERT[k], String(j)]));
+
+  /* Seite 4: Diagramm Wertentwicklung im Stil Linie + Punkte, Jahresbaender */
   const pts = rueck.map(q => ({ t: q.t, w: q.wert }));
   const x0 = Math.floor(pts[0].t), x1 = Math.ceil(pts[n].t) + 0.15;
   const ymin = Math.min(...pts.map(q => q.w)) * 0.9, ymax = Math.max(...pts.map(q => q.w)) * 1.06;
@@ -285,6 +291,18 @@ export async function bericht() {
 
   <section class="blatt">
     ${kopf}
+    <h2 class="h2">Ihre Immobilie von oben</h2>
+    <figure class="luft${detZeilen.length ? '' : ' hoch'}"><img src="/api/immobilien/${encodeURIComponent(p.id)}/luftbild" alt="Luftbild der Immobilie, Adresse in der Bildmitte" width="960" height="600"><span class="pin"></span><figcaption>${esc(adresse)}, Köln · Ausschnitt ca. 96 × 60 m</figcaption></figure>
+    <h2 class="h2">Angaben des Eigentümers</h2>
+    ${detZeilen.length ? `<table class="qz">${detZeilen.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td></td><td>${esc(v)}</td></tr>`).join('')}</table>
+    <p class="fein">Diese Angaben stammen vom Eigentümer, wurden nicht geprüft und fließen nicht in die Schätzung ein. Bei einem Ankaufsangebot berücksichtigen wir sie.</p>`
+    : '<p class="fein">Weitere Details wie Außenbereich, Stellplatz, Heizung, Energieklasse und Modernisierungen können Sie im Konto ergänzen. Sie erscheinen dann hier.</p>'}
+    ${p.kaufpreis || p.kaltmiete ? `<table class="qz">${p.kaufpreis ? `<tr><td><b>Kaufpreis${p.kaufjahr ? ' (' + p.kaufjahr + ')' : ''}</b></td><td></td><td>${eur(p.kaufpreis)}</td></tr>` : ''}${p.kaltmiete ? `<tr><td><b>Kaltmiete</b></td><td></td><td>${eur(p.kaltmiete)} pro Monat</td></tr>` : ''}</table>` : ''}
+    ${fuss(3)}
+  </section>
+
+  <section class="blatt">
+    ${kopf}
     <h2 class="h2">Ausstattung und Zustand</h2>
     <table class="qz">
       <tr><td>${ic('stern')} <b>Ausstattung</b></td><td>${sterne({ ein: 1, mit: 2, geh: 3 }[o.as] || 2)}</td><td>${{ ein: 'Einfach', mit: 'Mittel', geh: 'Gehoben' }[o.as] || 'Mittel'}</td></tr>
@@ -301,7 +319,7 @@ export async function bericht() {
     <h2 class="h2">Wertentwicklung</h2>
     <div class="we">${diagramm}<div class="stats">${stat(ver3, rueck[n].wert - rueck[Math.max(0, n - 6)].wert, 'In den letzten 3 Jahren')}${stat(ver1, rueck[n].wert - rueck[Math.max(0, n - 2)].wert, 'Im letzten Jahr')}${stat(ver0, rueck[n].wert - rueck[0].wert, 'Seit ' + IDX.start)}</div></div>
     <p class="fein">Rückrechnung des heutigen Schätzwerts über den Kölner Marktindex für ${t === 1 ? 'Wohnungen' : 'Häuser'} (${z.id[0] >= '7' ? 'rechtsrheinisch' : 'linksrheinisch'}), halbjährlich bis zum Stichtag 01.01.2026. Zeigt die Marktbewegung, nicht den individuellen Verlauf dieser Immobilie. Keine Prognose.</p>
-    ${fuss(3)}
+    ${fuss(4)}
   </section>
 
   <section class="blatt">
@@ -315,7 +333,7 @@ export async function bericht() {
     </table>
     <div class="rang"><div><b>Teurer als ${pct} % der Kölner ${t === 1 ? 'Wohnlagen' : 'Hauslagen'}</b><span>Kölner Mitte: ${fmt(Math.round(med / 10) * 10)} €/m²</span></div><div class="rang-bahn">${RAMP.map(c => `<span style="background:${c}"></span>`).join('')}<i style="left:${Math.max(1, Math.min(99, pct))}%"></i></div></div>
     <p class="fein">Preise pro m² für ein typisches Vergleichsobjekt (${t === 1 ? 'Wohnung 70 m², Baujahr 1975' : 'Haus 130 m², Baujahr 1975'}), abgeleitet aus notariell beurkundeten Kaufpreisen. So sind die Lagen direkt vergleichbar. Entfernung zum Mittelpunkt der jeweiligen Lage.</p>
-    ${fuss(4)}
+    ${fuss(5)}
   </section>
 
   <section class="blatt">
@@ -324,7 +342,7 @@ export async function bericht() {
     ${fig(nahKarte, (nahKarte ? nadel(nahKarte.xy(ll)) : '') + (nahKarte ? nah.flatMap((k, ki) => k.liste.map((x, i) => nummer(nahKarte.xy(x.ll), ki * 5 + i + 1, k.farbe))).join('') : '') + `<div class="legende-k klein"><b>Nahversorgung</b>${KAT.map(([, nm, f]) => `<span><i style="background:${f}"></i>${nm}</span>`).join('')}</div>`, 'breit')}
     <div class="nah-raster">${nah.map(nahListe).join('')}</div>
     <p class="fein">Luftlinie zur Adresse. Datenquelle: © OpenStreetMap-Mitwirkende (ODbL), Stand Dezember 2026. Einträge können unvollständig sein.</p>
-    ${fuss(5)}
+    ${fuss(6)}
   </section>
 
   <section class="blatt">
@@ -347,10 +365,12 @@ export async function bericht() {
     <div class="cta"><div><b>${o.verm ? 'Kapitalanlage im Blick?' : 'Sie überlegen zu verkaufen?'}</b><p>${o.verm ? 'Rechnen Sie den Cashflow durch oder sprechen Sie mit uns in einem kostenlosen Erstgespräch.' : 'Wir kaufen Immobilien in Köln direkt an. Ankaufsangebot in 48 Stunden, ohne Makler.'}</p></div><span>${o.verm ? 'immocousins.de/cashflowrechner' : 'immocousins.de/ankauf'}</span></div>
     <h3 class="h3">Wichtige Hinweise</h3>
     <p class="fein">${esc(HAFTUNG)} ${esc(INTERESSENKONFLIKT)} Die Angaben zur Immobilie stammen vom Nutzer und wurden nicht geprüft. Die Konfidenz ist „Gut“, wenn für die Lage ausreichend Verkäufe vorliegen, sonst „Mittel“. Kartendaten © OpenStreetMap-Mitwirkende, Protomaps.</p>
-    ${fuss(6)}
+    ${fuss(7)}
   </section>`;
   // Deckblatt hat keinen Fuss mit Seitenzahl; Seiten 2-6 schon.
   [deck, heat, lage, nahKarte].forEach(k => k && k.fertig());
+  const lb = main.querySelector('.luft img');
+  if (lb) lb.addEventListener('error', () => lb.closest('.luft').remove());
   const knopf = $('pdf'); knopf.disabled = false; knopf.onclick = () => window.print();
   skaliere();
 }

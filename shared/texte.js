@@ -36,3 +36,18 @@ export const HAFTUNG = 'Schätzung auf Basis von Marktdaten, Stand 01.01.2026. K
 export const INTERESSENKONFLIKT = 'Wir kaufen selbst Immobilien an. Die Schätzung wird unabhängig davon berechnet. Ein Ankaufsangebot kann vom Schätzwert abweichen.';
 export const MIETHINWEIS = 'Grobe Orientierung, keine Mietspiegel-Auskunft.';
 export const RUECKRECHNUNG = 'Rückrechnung über den Marktindex. Zeigt die Marktbewegung, nicht deinen individuellen Verlauf.';
+
+/*
+ * Freiwillige Detailangaben zur Immobilie (Server und Browser). Fliessen nicht
+ * in die Schaetzung ein, nur in Bericht und Ankaufsanfrage. art: nur fuer 1 Wohnung / 2 Haus.
+ */
+export const DETAILS = {
+  aussen: { titel: 'Außenbereich', mehrfach: true, werte: { balkon: 'Balkon', loggia: 'Loggia', terrasse: 'Terrasse', garten: 'Garten' } },
+  aufzug: { titel: 'Aufzug', art: 1, werte: { ja: 'Ja', nein: 'Nein' } },
+  keller: { titel: 'Kellerraum', art: 1, werte: { ja: 'Ja', nein: 'Nein' } },
+  stellplatz: { titel: 'Stellplatz', werte: { keiner: 'Keiner', aussen: 'Außenstellplatz', garage: 'Garage', tief: 'Tiefgarage' } },
+  heizung: { titel: 'Heizung', werte: { gas: 'Gas', oel: 'Öl', fern: 'Fernwärme', wp: 'Wärmepumpe', holz: 'Pellets/Holz', strom: 'Strom', andere: 'Andere' } },
+  energie: { titel: 'Energieklasse', auswahl: true, werte: { 'A+': 'A+', A: 'A', B: 'B', C: 'C', D: 'D', E: 'E', F: 'F', G: 'G', H: 'H', unbekannt: 'Weiß ich nicht' } },
+};
+/* Jahr der letzten Modernisierung */
+export const MODERNISIERT = { dach: 'Dach', fenster: 'Fenster', heizung: 'Heizung', bad: 'Bad', elektrik: 'Elektrik' };

@@ -6,7 +6,7 @@
  * es wird keine Mail verschickt).
  */
 import { ENGINE, bewerte, runde, pruefe } from '../shared/wert.js';
-import { EINWILLIGUNG, VORHABEN, ZEITRAUM, KAUF_ART, KAUF_ZWECK } from '../shared/texte.js';
+import { EINWILLIGUNG, VORHABEN, ZEITRAUM, KAUF_ART, KAUF_ZWECK, DETAILS, MODERNISIERT } from '../shared/texte.js';
 import ZONEN from '../daten/koeln/2026.1/zonenwerte.json';
 import K from '../daten/koeln/2026.1/koeff.json';
 
@@ -218,6 +218,8 @@ export function pruefeImmobilie(d, teilweise = null) {
   if (d.kaufjahr !== undefined) v.kaufjahr = zahl(d.kaufjahr, 1900, new Date().getUTCFullYear());
   if (d.kaufpreis !== undefined) v.kaufpreis = zahl(d.kaufpreis, 1000, 100000000);
   if (d.kaltmiete !== undefined) v.kaltmiete = zahl(d.kaltmiete, 0, 1000000);
+  if (d.details !== undefined) v.details = pruefeDetails(d.details, art);
+  else if (v.details && art !== teilweise?.art) v.details = pruefeDetails(v.details, art);
   if (!teilweise && d.ziel === 'bericht') v.ziel = 'bericht';
   if (d.vorhaben !== undefined) {
     if (!Object.hasOwn(VORHABEN, d.vorhaben)) return { fehler: 'Bitte auswählen, was du vorhast.' };
@@ -227,6 +229,45 @@ export function pruefeImmobilie(d, teilweise = null) {
   if (d.kontakt !== undefined) v.kontakt = d.kontakt === true;
   if (!v.vorhaben || v.vorhaben === 'beobachten') { v.vorhaben = 'beobachten'; v.verkauf_zeitraum = null; v.kontakt = false; }
   return { werte: v };
+}
+
+/**
+ * Freiwillige Detailangaben: nur bekannte Schluessel und Werte, Jahre
+ * plausibel. Liefert null, wenn nichts angegeben ist.
+ */
+export function pruefeDetails(d, art) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  const o = {};
+  for (const [k, def] of Object.entries(DETAILS)) {
+    if (def.art && def.art !== art) continue;
+    const x = d[k];
+    if (def.mehrfach) {
+      const l = Array.isArray(x) ? [...new Set(x.filter(w => Object.hasOwn(def.werte, w)))] : [];
+      if (l.length) o[k] = Object.keys(def.werte).filter(w => l.includes(w));
+    } else if (typeof x === 'string' && Object.hasOwn(def.werte, x)) o[k] = x;
+  }
+  const jahrBis = new Date().getUTCFullYear();
+  const m = {};
+  if (d.mod && typeof d.mod === 'object') {
+    for (const k of Object.keys(MODERNISIERT)) {
+      const j = parseInt(d.mod[k], 10);
+      if (j >= 1950 && j <= jahrBis) m[k] = j;
+    }
+  }
+  if (Object.keys(m).length) o.mod = m;
+  return Object.keys(o).length ? o : null;
+}
+
+/** Detailangaben als lesbare Zeile, z. B. fuer die Lead-Mail */
+export function detailsText(det) {
+  if (!det) return '';
+  const teile = [];
+  for (const [k, def] of Object.entries(DETAILS)) {
+    const x = det[k]; if (!x) continue;
+    teile.push(def.titel + ': ' + (Array.isArray(x) ? x.map(w => def.werte[w]).join(', ') : def.werte[x]));
+  }
+  if (det.mod) teile.push('Modernisiert: ' + Object.entries(det.mod).map(([k, j]) => MODERNISIERT[k] + ' ' + j).join(', '));
+  return teile.join(' · ');
 }
 
 /* ---------- Vorhaben, Kaufsuche, Leads ---------- */
@@ -294,6 +335,7 @@ export function immobilieText(p) {
     w ? 'Schätzwert: ' + w.wert.toLocaleString('de-DE') + ' € (' + w.von.toLocaleString('de-DE') + ' bis ' + w.bis.toLocaleString('de-DE') + ' €)' : '',
     p.kaufpreis ? 'Kaufpreis laut Eigentümer: ' + p.kaufpreis.toLocaleString('de-DE') + ' €' + (p.kaufjahr ? ' (' + p.kaufjahr + ')' : '') : '',
     p.kaltmiete ? 'Kaltmiete laut Eigentümer: ' + p.kaltmiete.toLocaleString('de-DE') + ' €/Monat' : '',
+    p.details ? 'Details: ' + detailsText(p.details) : '',
   ].filter(Boolean).join('\n');
 }
 
@@ -332,9 +374,9 @@ export async function anzahlImmobilien(db, userId) {
 /** Legt eine geprüfte Immobilie samt erstem Schnappschuss an. */
 export async function legeAn(db, userId, w) {
   const id = neueId(), t = jetzt();
-  const ins = db.prepare('INSERT INTO properties (id, user_id, bezeichnung, region, strasse, hausnr, plz, ort, lon, lat, art, zone_id, zone_entf, angaben_json, kaufjahr, kaufpreis, kaltmiete, erstellt, geaendert, vorhaben, verkauf_zeitraum, kontakt, vorhaben_geaendert, lage_faktor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+  const ins = db.prepare('INSERT INTO properties (id, user_id, bezeichnung, region, strasse, hausnr, plz, ort, lon, lat, art, zone_id, zone_entf, angaben_json, kaufjahr, kaufpreis, kaltmiete, erstellt, geaendert, vorhaben, verkauf_zeitraum, kontakt, vorhaben_geaendert, lage_faktor, details_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(id, userId, w.bezeichnung ?? null, 'koeln', w.strasse, w.hausnr ?? null, null, 'Köln', w.lon, w.lat, w.art, w.zone_id, w.zone_entf || 0, JSON.stringify(w.angaben), w.kaufjahr ?? null, w.kaufpreis ?? null, w.kaltmiete ?? null, t, t,
-      w.vorhaben || 'beobachten', w.verkauf_zeitraum ?? null, w.kontakt ? 1 : 0, w.vorhaben && w.vorhaben !== 'beobachten' ? t : null, w.lage_faktor || 100);
+      w.vorhaben || 'beobachten', w.verkauf_zeitraum ?? null, w.kontakt ? 1 : 0, w.vorhaben && w.vorhaben !== 'beobachten' ? t : null, w.lage_faktor || 100, w.details ? JSON.stringify(w.details) : null);
   const s = schnappschuss(db, id, w.art, w.zone_id, w.angaben, 'anlage', lageAus(w));
   await db.batch([ins, s.stmt]);
   return id;
@@ -348,5 +390,6 @@ export function immobilieAus(r) {
     lage: (zone(r.zone_id, r.art) || {}).n || '', angaben: JSON.parse(r.angaben_json),
     kaufjahr: r.kaufjahr, kaufpreis: r.kaufpreis, kaltmiete: r.kaltmiete, erstellt: r.erstellt, geaendert: r.geaendert,
     vorhaben: r.vorhaben || 'beobachten', verkauf_zeitraum: r.verkauf_zeitraum ?? null, kontakt: !!r.kontakt, vorhaben_geaendert: r.vorhaben_geaendert ?? null,
+    details: r.details_json ? JSON.parse(r.details_json) : null,
   };
 }

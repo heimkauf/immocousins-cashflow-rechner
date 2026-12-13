@@ -6,7 +6,7 @@ import { api, anmeldeFormular } from '/shared/anmeldung.js';
 import { bewerte, runde, pruefe } from '/shared/wert.js';
 import { neueSuche, ortAusAdresse, schoen, lageVon } from '/shared/suche.js';
 import { verlaufSVG } from '/shared/verlauf.js';
-import { HAFTUNG, INTERESSENKONFLIKT, EINWILLIGUNG, VORHABEN, ZEITRAUM, KAUF_ART, KAUF_ZWECK } from '/shared/texte.js';
+import { HAFTUNG, INTERESSENKONFLIKT, EINWILLIGUNG, VORHABEN, ZEITRAUM, KAUF_ART, KAUF_ZWECK, DETAILS, MODERNISIERT } from '/shared/texte.js';
 
 const BASIS = '/daten/koeln/2026.1/';
 const $ = id => document.getElementById(id);
@@ -82,6 +82,82 @@ const zusatzHTML = p => `
 const zahlOderNull = v => { const n = parseInt(String(v).replace(/\D/g, ''), 10); return Number.isFinite(n) ? n : null; };
 const zusatzLesen = () => ({ bezeichnung: $('f-bez').value, kaufjahr: zahlOderNull($('f-kj').value), kaufpreis: zahlOderNull($('f-kp').value), kaltmiete: zahlOderNull($('f-km').value) });
 
+
+/* ---------- Luftbild und Detailangaben ---------- */
+const luftbild = (p, klein) => `/api/immobilien/${encodeURIComponent(p.id)}/luftbild${klein ? '?g=k' : ''}`;
+/** Bilder, die nicht laden, verschwinden still (Kartendienst kurz weg). */
+const bilderAbsichern = () => main.addEventListener('error', e => {
+  const i = e.target; if (!(i instanceof HTMLImageElement)) return;
+  const f = i.closest('.lbild'); if (f) f.remove(); else i.classList.add('leer');
+}, true);
+const fuerArt = (def, art) => !def.art || def.art === art;
+/** Kurze Liste der Details, z. B. "Balkon · Aufzug · Tiefgarage" */
+function detailListe(p) {
+  const d = p.details; if (!d) return [];
+  const l = [];
+  for (const [k, def] of Object.entries(DETAILS)) {
+    const x = d[k]; if (!x || !fuerArt(def, p.art)) continue;
+    if (Array.isArray(x)) l.push(...x.map(w => def.werte[w]));
+    else if (k === 'aufzug' || k === 'keller') { if (x === 'ja') l.push(def.titel === 'Aufzug' ? 'Aufzug' : 'Kellerraum'); }
+    else if (k === 'stellplatz') { if (x !== 'keiner') l.push(def.werte[x]); }
+    else if (k === 'energie') { if (x !== 'unbekannt') l.push('Energieklasse ' + x); }
+    else l.push(def.werte[x]);
+  }
+  if (d.mod) l.push(...Object.entries(d.mod).map(([k, j]) => MODERNISIERT[k] + ' ' + j));
+  return l;
+}
+function detailsHTML(p) {
+  const d = p.details || {}, m = d.mod || {};
+  const gruppen = Object.entries(DETAILS).filter(([, def]) => fuerArt(def, p.art) && !def.auswahl).map(([k, def]) =>
+    `<span class="lb">${esc(def.titel)}${def.mehrfach ? ' <small>(mehrere möglich)</small>' : ''}</span><div class="chips" data-d="${k}"${def.mehrfach ? ' data-m="1"' : ''}>${chipsAus(def.werte, k, d[k] || (def.mehrfach ? [] : ''))}</div>`).join('');
+  const en = DETAILS.energie;
+  const anzahl = detailListe(p).length;
+  return `<details class="karte" id="dt"${anzahl ? '' : ' open'}><summary><b>Details zur Immobilie</b> <span class="klein">${anzahl ? anzahl + ' angegeben' : 'freiwillig'}</span></summary>
+    <p class="klein">Fließt nicht in die Schätzung ein. Steht im Wertbericht und hilft bei einem genauen Angebot.</p>
+    ${gruppen}
+    <label class="lb" for="dt-en">${esc(en.titel)}</label><select class="feld" id="dt-en"><option value="">Keine Angabe</option>${Object.entries(en.werte).map(([v, l]) => `<option value="${esc(v)}"${d.energie === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+    <span class="lb">Zuletzt modernisiert (Jahr)</span>
+    <div class="jahre">${Object.entries(MODERNISIERT).map(([k, l]) => `<label><span>${esc(l)}</span><input class="feld" data-mod="${k}" inputmode="numeric" maxlength="4" placeholder="Jahr" value="${esc(m[k] ?? '')}"></label>`).join('')}</div>
+    <p class="ok" id="dt-ok" role="status" hidden></p><p class="fehler" id="dt-fe" hidden></p>
+    <div class="btns"><button class="btn p" type="button" id="dt-s">Details speichern</button></div>
+  </details>`;
+}
+function detailsBinden(p) {
+  const box = $('dt');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.chips[data-d] button[data-v]'); if (!b) return;
+    const g = b.parentElement, an = b.getAttribute('aria-pressed') === 'true';
+    if (!g.dataset.m) g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', String(!an)); // nochmal tippen = abwaehlen
+  });
+  $('dt-s').onclick = async () => {
+    const details = { mod: {} };
+    box.querySelectorAll('.chips[data-d]').forEach(g => {
+      const l = gewaehlt(g); if (!l.length) return;
+      details[g.dataset.d] = g.dataset.m ? l : l[0];
+    });
+    if ($('dt-en').value) details.energie = $('dt-en').value;
+    let falsch = false;
+    box.querySelectorAll('[data-mod]').forEach(i => {
+      const v = i.value.trim(); if (!v) return;
+      const j = parseInt(v, 10);
+      if (!(j >= 1950 && j <= new Date().getFullYear())) { falsch = true; return; }
+      details.mod[i.dataset.mod] = j;
+    });
+    if (falsch) { $('dt-fe').textContent = 'Bitte ein Jahr zwischen 1950 und heute eintragen.'; $('dt-fe').hidden = false; return; }
+    $('dt-s').disabled = true;
+    const r = await api('/api/immobilien/' + p.id, { details }, 'PUT');
+    $('dt-s').disabled = false;
+    $('dt-fe').hidden = r.ok; $('dt-fe').textContent = r.ok ? '' : r.fehler || 'Speichern hat nicht geklappt.';
+    if (r.ok) { p.details = r.immobilie.details; zeigeDetails(p); $('dt-ok').textContent = 'Gespeichert.'; $('dt-ok').hidden = false; }
+  };
+}
+function zeigeDetails(p) {
+  const l = detailListe(p), box = $('dl-tags');
+  box.innerHTML = l.map(t => `<span class="tag hell">${esc(t)}</span>`).join('');
+  box.hidden = !l.length;
+  const s = $('dt').querySelector('summary .klein'); if (s) s.textContent = l.length ? l.length + ' angegeben' : 'freiwillig';
+}
 
 /* ---------- Vorhaben (verkaufen?) und Kaufsuche ---------- */
 /** Einfach- oder Mehrfachauswahl in einer Chip-Gruppe. */
@@ -184,12 +260,13 @@ const SEITEN = {
     <div class="liste">${l.map(p => {
       const v = p.letzter, a = p.erster;
       const vgl = p.kaufpreis ? `<span class="${klasse(v.wert, p.kaufpreis)}">${prozent(v.wert, p.kaufpreis)} zum Kaufpreis</span>` : a && a.erstellt !== v.erstellt ? `<span class="${klasse(v.wert, a.wert)}">${prozent(v.wert, a.wert)} seit ${datum(a.erstellt)}</span>` : 'seit ' + datum(p.erstellt) + ' gespeichert';
-      return `<a class="obj" href="/konto/immobilie/?id=${p.id}"><div><b>${esc(titel(p))}</b><div class="klein">${esc(p.lage)} · ${p.art === 1 ? 'Wohnung' : 'Haus'} · ${p.angaben.wf} m²</div>${vorhabenTag(p)}</div><div class="w">${eur(v.wert)}<div class="klein">${eur(v.von)} bis ${eur(v.bis)}</div></div><div class="klein" style="grid-column:1/-1">${vgl}</div></a>`;
+      return `<a class="obj" href="/konto/immobilie/?id=${p.id}"><img class="th" src="${luftbild(p, true)}" alt="" loading="lazy" width="96" height="60"><div><b>${esc(titel(p))}</b><div class="klein">${esc(p.lage)} · ${p.art === 1 ? 'Wohnung' : 'Haus'} · ${p.angaben.wf} m²</div>${vorhabenTag(p)}</div><div class="w">${eur(v.wert)}<div class="klein">${eur(v.von)} bis ${eur(v.bis)}</div></div><div class="klein" style="grid-column:1/-1">${vgl}</div></a>`;
     }).join('')}</div>` : `<div class="karte"><b>Noch keine Immobilie gespeichert.</b><p class="klein">Lege deine Wohnung oder dein Haus an und behalte den geschätzten Wert im Blick.</p></div>`}
     <div class="btns">${l.length < r.max ? '<a class="btn p" href="/konto/neu/">Immobilie hinzufügen</a>' : ''}<a class="btn" href="/preisatlas/koeln/">Zum Preisatlas</a><a class="btn" href="/konto/einstellungen/">Einstellungen</a></div>
     ${me.ok ? kaufsucheHTML(me.kaufsuche, me.telefon) : ''}
     <p class="hinweis">${esc(HAFTUNG)}</p>`;
     if (me.ok) kaufsucheBinden();
+    bilderAbsichern();
   },
 
   async anmelden() {
@@ -294,8 +371,10 @@ const SEITEN = {
     main.innerHTML = `
     ${neu ? '<p class="ok" role="status">Gespeichert. Ab jetzt siehst du hier, wie sich der geschätzte Wert entwickelt.</p>' : ''}
     <p class="klein"><a href="/konto/">← Alle Immobilien</a></p>
+    <figure class="lbild"><img src="${luftbild(p)}" alt="Luftbild: deine Immobilie von oben, in der Bildmitte markiert" width="960" height="600"><span class="pin" aria-hidden="true"></span><figcaption>Luftbild</figcaption></figure>
     <h1>${esc(titel(p))}</h1>
     <p class="lead">${esc(p.lage)} · ${p.art === 1 ? 'Wohnung' : 'Haus'} · ${p.angaben.wf} m² · Baujahr ${p.angaben.bj} · ${p.angaben.verm ? 'vermietet' : 'frei'}</p>
+    <div class="tags" id="dl-tags" hidden></div>
     <div class="btns" style="margin:0 0 8px"><a class="btn p" href="/konto/bericht/?id=${encodeURIComponent(p.id)}">Wertbericht als PDF</a></div>
     <div class="raster">
      <div class="karte"><div class="klein">Geschätzter Marktwert</div><div class="zahl">${eur(letzt.wert)}</div><div class="klein">Spanne ${eur(letzt.von)} bis ${eur(letzt.bis)}</div></div>
@@ -309,12 +388,14 @@ const SEITEN = {
     <h2>So setzt sich der Wert zusammen</h2>
     <p class="klein">Lagewert ${esc(p.lage)}: ${fmt(z.v)} €/m² für das Vergleichsobjekt der Lage. Abweichungen deiner Immobilie:</p>
     <ul class="faktoren">${fakt || '<li><span>Keine, deine Immobilie entspricht dem Vergleichsobjekt.</span></li>'}</ul>
+    ${detailsHTML(p)}
     <details class="karte" id="ae"><summary><b>Angaben ändern</b></summary><form id="ef" novalidate><div id="ang"></div>${zusatzHTML(p)}<p class="fehler" id="fe" hidden></p><div class="btns"><button class="btn p" type="submit">Speichern</button></div></form></details>
     <h2>Nächste Schritte</h2>
     <p><a href="/ankauf/?von=konto">Ankaufsangebot anfragen</a> · <a href="/cashflowrechner/">Cashflow durchrechnen</a></p>
     <p class="hinweis">${esc(INTERESSENKONFLIKT)} ${esc(HAFTUNG)}</p>
     <div class="btns"><button class="btn rot" id="del">Immobilie löschen</button></div>`;
     vorhabenBinden(p);
+    detailsBinden(p); zeigeDetails(p); bilderAbsichern();
     const zustand = { ...p.angaben };
     const ang = $('ang'); ang.innerHTML = angabenHTML(p.art, zustand); angabenBinden(ang, zustand);
     $('ef').addEventListener('submit', async e => {
