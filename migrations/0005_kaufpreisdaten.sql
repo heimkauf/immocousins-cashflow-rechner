@@ -1,4 +1,6 @@
--- Freiwillige Einwilligung: Kaufpreis anonym fuer bessere Bewertungen nutzen.
+-- Kaufpreisdaten: urspruenglich Einwilligung je Immobilie. Seit 13.12.2026 berechtigtes
+-- Interesse mit Widerspruch je Konto (consents, zweck 'kaufpreisdaten', erteilt = 0).
+-- properties.kaufpreis_freigabe wird nicht mehr genutzt.
 -- consents: neuer Zweck 'kaufpreisdaten'. CHECK laesst sich nur per Neuaufbau aendern.
 CREATE TABLE consents_neu (
   id          TEXT PRIMARY KEY,

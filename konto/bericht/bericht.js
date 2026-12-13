@@ -6,7 +6,7 @@
 import { api } from '/shared/anmeldung.js';
 import { bewerte, verteilung, rang, miete, standardwert, rueckrechnung, lageVonImmobilie } from '/shared/wert.js';
 import { schoen } from '/shared/suche.js';
-import { HAFTUNG, INTERESSENKONFLIKT, MIETHINWEIS, DETAILS, MODERNISIERT } from '/shared/texte.js';
+import { HAFTUNG, INTERESSENKONFLIKT, MIETHINWEIS, DETAILS, MODERNISIERT, mietKommentar } from '/shared/texte.js';
 
 const BASIS = '/daten/koeln/2026.1/';
 const KACHELN = '/karten/koeln/v1/';
@@ -179,10 +179,9 @@ export async function bericht() {
   const marktmiete = rt ? Math.round(rt * o.wf / 10) * 10 : null;
   const mf = b.faktoren.find(f => f.name.startsWith('Miete '));
   const mietSatz = o.verm && p.kaltmiete && marktmiete ? (() => {
-    const abw = (p.kaltmiete / marktmiete - 1) * 100;
-    const lageText = Math.abs(abw) < 10 ? 'liegt im üblichen Rahmen der Marktmiete' : `liegt ${Math.abs(abw).toFixed(0)} % ${abw < 0 ? 'unter' : 'über'} der Marktmiete`;
-    const wirkung = mf ? ` Im Marktwert ist das mit ${mf.faktor < 1 ? '−' : '+'}${Math.abs((mf.faktor - 1) * 100).toFixed(0)} % eingerechnet${mf.faktor < 1 ? ', weil eine niedrige Miete nur schrittweise angehoben werden darf (höchstens 15 % in drei Jahren)' : ''}.` : '';
-    return `<p class="lesen">Deine Kaltmiete von ${eur(p.kaltmiete)} ${lageText}.${wirkung}</p>`;
+    const k = mietKommentar(p.kaltmiete, marktmiete);
+    const wirkung = mf ? ` Im Marktwert ist deine Miete mit ${mf.faktor < 1 ? '−' : '+'}${Math.abs((mf.faktor - 1) * 100).toFixed(0)} % eingerechnet.` : '';
+    return `<p class="lesen"><b>Deine Kaltmiete: ${eur(p.kaltmiete)}.</b> ${esc(k.text)}${wirkung}</p>`;
   })() : '';
   const spLo = letzt.von * 0.94, spHi = letzt.bis * 1.06, spPos = v => ((v - spLo) / (spHi - spLo) * 100).toFixed(1);
 

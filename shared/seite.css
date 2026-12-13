@@ -102,3 +102,6 @@ main table{max-width:100%;word-break:break-word}
 .dz-erg b{font-size:22px;letter-spacing:-.01em}
 .dz-erg.leer{display:block;color:var(--ink);font-size:14px}
 .dz-wirk{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;margin:6px 0 0}
+.dz-kom{margin:0 0 6px;font-weight:600;color:var(--ink)}
+.dz-wirk.hoch{background:#e8f5ee}.dz-wirk.luft{background:#fdf6e3}.dz-wirk.tief{background:#fdeeee}
+.dz-wirk .btns{margin:10px 0 0}

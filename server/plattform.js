@@ -179,6 +179,11 @@ export async function protokolliere(db, { userId, email, zweck, erteilt, weg }) 
   await db.prepare('INSERT INTO consents (id, user_id, email_hash, zweck, erteilt, textversion, wortlaut, weg, zeitpunkt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(neueId(), userId, await sha256(email), zweck, erteilt ? 1 : 0, e.version, e.text, weg, jetzt()).run();
 }
+/** Marktdaten-Nutzung erlaubt, solange kein Widerspruch protokolliert ist. */
+export async function marktdatenErlaubt(db, userId) {
+  const r = await db.prepare("SELECT erteilt FROM consents WHERE user_id = ? AND zweck = 'kaufpreisdaten' ORDER BY zeitpunkt DESC, rowid DESC LIMIT 1").bind(userId).first();
+  return !r || !!r.erteilt;
+}
 export async function werbungAktiv(db, userId) {
   const r = await db.prepare("SELECT erteilt FROM consents WHERE user_id = ? AND zweck = 'werbung' ORDER BY zeitpunkt DESC, rowid DESC LIMIT 1").bind(userId).first();
   return !!(r && r.erteilt);
@@ -229,7 +234,6 @@ export function pruefeImmobilie(d, teilweise = null) {
   }
   if (d.verkauf_zeitraum !== undefined) v.verkauf_zeitraum = Object.hasOwn(ZEITRAUM, d.verkauf_zeitraum) ? d.verkauf_zeitraum : null;
   if (d.kontakt !== undefined) v.kontakt = d.kontakt === true;
-  if (d.kaufpreis_freigabe !== undefined) v.kaufpreis_freigabe = d.kaufpreis_freigabe === true;
   if (!v.vorhaben || v.vorhaben === 'beobachten') { v.vorhaben = 'beobachten'; v.verkauf_zeitraum = null; v.kontakt = false; }
   return { werte: v };
 }
@@ -394,6 +398,5 @@ export function immobilieAus(r) {
     kaufjahr: r.kaufjahr, kaufpreis: r.kaufpreis, kaltmiete: r.kaltmiete, erstellt: r.erstellt, geaendert: r.geaendert,
     vorhaben: r.vorhaben || 'beobachten', verkauf_zeitraum: r.verkauf_zeitraum ?? null, kontakt: !!r.kontakt, vorhaben_geaendert: r.vorhaben_geaendert ?? null,
     details: r.details_json ? JSON.parse(r.details_json) : null,
-    kaufpreis_freigabe: !!r.kaufpreis_freigabe,
   };
 }

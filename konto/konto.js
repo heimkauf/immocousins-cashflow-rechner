@@ -6,7 +6,7 @@ import { api, anmeldeFormular, vergissVorgang } from '/shared/anmeldung.js';
 import { bewerte, runde, pruefe, lageVonImmobilie, marktmieteM2 } from '/shared/wert.js';
 import { neueSuche, ortAusAdresse, schoen, lageVon } from '/shared/suche.js';
 import { verlaufSVG } from '/shared/verlauf.js';
-import { HAFTUNG, INTERESSENKONFLIKT, EINWILLIGUNG, VORHABEN, ZEITRAUM, KAUF_ART, KAUF_ZWECK, DETAILS, MODERNISIERT } from '/shared/texte.js';
+import { HAFTUNG, INTERESSENKONFLIKT, EINWILLIGUNG, MARKTDATEN_HINWEIS, mietKommentar, VORHABEN, ZEITRAUM, KAUF_ART, KAUF_ZWECK, DETAILS, MODERNISIERT } from '/shared/texte.js';
 
 const BASIS = '/daten/koeln/2026.1/';
 const $ = id => document.getElementById(id);
@@ -80,7 +80,7 @@ const zusatzHTML = (p, mitZahlen = true) => `
    <div><label class="lb" for="f-kj">Kaufjahr</label><input class="feld" id="f-kj" inputmode="numeric" value="${esc(p.kaufjahr ?? '')}"></div>
   </div>
   <div id="f-km-box" hidden><label class="lb" for="f-km">Kaltmiete pro Monat (€)</label><input class="feld" id="f-km" inputmode="numeric" value="${esc(p.kaltmiete ?? '')}"><p class="klein" id="f-km-markt"></p></div>
-  <p class="hinweis">Bitte keine Namen von Mietern oder Eigentümern eintragen.</p>` : ''}`;
+  <p class="hinweis">Bitte keine Namen von Mietern oder Eigentümern eintragen. ${esc(MARKTDATEN_HINWEIS)}</p>` : ''}`;
 const zahlOderNull = v => { const n = parseInt(String(v).replace(/\D/g, ''), 10); return Number.isFinite(n) ? n : null; };
 const zusatzLesen = () => {
   const o = { bezeichnung: $('f-bez').value };
@@ -92,8 +92,7 @@ const zusatzLesen = () => {
 const marktmieteEur = (z, wf) => { const m = z && z.t === 1 ? marktmieteM2(z, ZW, K) : null; return m ? { m2: m, eur: Math.round(m * wf / 10) * 10 } : null; };
 const mietVergleich = (ist, mm) => {
   if (!mm || !ist) return mm ? `Marktübliche Kaltmiete hier ca. ${eur(mm.eur)} (${(Math.round(mm.m2 * 10) / 10).toLocaleString('de-DE')} €/m²).` : '';
-  const abw = (ist / mm.eur - 1) * 100;
-  return `Marktüblich ca. ${eur(mm.eur)}. Deine Miete ${Math.abs(abw) < 10 ? 'liegt im üblichen Rahmen' : `liegt ${Math.abs(abw).toFixed(0)} % ${abw < 0 ? 'darunter' : 'darüber'}`}.`;
+  return `Marktüblich ca. ${eur(mm.eur)} laut unserer Schätzung.`;
 };
 
 /* Karte "Deine Zahlen" auf der Detailseite: Kaufpreis, Kaufjahr, Miete und die
@@ -104,7 +103,7 @@ function zahlenHTML(p, wert) {
   const seit = p.kaufpreis ? wert - p.kaufpreis : null;
   return `<section class="karte dz" id="dz" aria-labelledby="dz-h">
     <h2 id="dz-h">Deine Zahlen</h2>
-    <p class="klein">Mit deinen echten Zahlen wird die Bewertung genauer. Nur du siehst sie.</p>
+    <p class="klein">Mit deinen echten Zahlen wird die Bewertung genauer. Name, E-Mail-Adresse und Hausnummer sieht niemand.</p>
     ${seit != null ? `<p class="dz-erg"><span>Seit dem Kauf${p.kaufjahr ? ' ' + p.kaufjahr : ''}</span><b class="${klasse(wert, p.kaufpreis)}">${seit >= 0 ? '+' : '−'}${eur(Math.abs(seit))}</b></p>` : '<p class="dz-erg leer">Wie viel ist deine Immobilie seit dem Kauf gestiegen? Trag deinen Kaufpreis ein.</p>'}
     <div class="zwei">
      <div><label class="lb" for="z-kp">Kaufpreis ohne Nebenkosten (€)</label><input class="feld" id="z-kp" inputmode="numeric" value="${esc(p.kaufpreis ?? '')}" placeholder="z. B. 320000"></div>
@@ -112,7 +111,7 @@ function zahlenHTML(p, wert) {
     </div>
     ${verm ? `<label class="lb" for="z-km">Kaltmiete pro Monat (€)</label><input class="feld" id="z-km" inputmode="numeric" value="${esc(p.kaltmiete ?? '')}" placeholder="laut Mietvertrag">
     <p class="klein" id="z-mv"></p><p class="dz-wirk" id="z-wirk" hidden></p>` : ''}
-    <label class="chk"><input type="checkbox" id="z-fg"${p.kaufpreis_freigabe ? ' checked' : ''}> <span>${esc(EINWILLIGUNG.kaufpreisdaten.text)}</span></label>
+    <p class="hinweis">${esc(MARKTDATEN_HINWEIS.split('. ')[0])}. <a href="/konto/einstellungen/#marktdaten">Widerspruch in den Einstellungen</a>.</p>
     <p class="fehler" id="z-fe" role="alert" hidden></p>
     <div class="btns"><button class="btn p" id="z-sp" type="button">Zahlen speichern</button></div>
   </section>`;
@@ -130,11 +129,13 @@ function zahlenBinden(p, z) {
     const ohne = runde(bewerte(z, p.angaben, K, lageVonImmobilie({ ...p, kaltmiete: null }, z, ZW, K)));
     const d = b.wert - ohne.wert;
     w.hidden = false;
-    w.innerHTML = `Wert mit dieser Miete: <b>${eur(b.wert)}</b>${Math.abs(d) >= 1000 ? ` <span class="${d > 0 ? 'plus' : 'minus'}">(${d > 0 ? '+' : '−'}${eur(Math.abs(d))} durch die Miete)</span>` : ''}${ist < mm.eur * 0.97 ? `<br><span class="klein">Mietpotenzial bis ca. ${eur(mm.eur - ist)} im Monat. Erhöhen geht schrittweise bis zur ortsüblichen Miete, höchstens 15&nbsp;% in drei Jahren.</span>` : ''}`;
+    const k = mietKommentar(ist, mm.eur);
+    w.className = 'dz-wirk ' + k.stufe;
+    w.innerHTML = `<p class="dz-kom">${esc(k.text)}</p>Wert mit dieser Miete: <b>${eur(b.wert)}</b>${Math.abs(d) >= 1000 ? ` <span class="${d > 0 ? 'plus' : 'minus'}">(${d > 0 ? '+' : '−'}${eur(Math.abs(d))} durch die Miete)</span>` : ''}${k.stufe === 'tief' ? '<div class="btns"><a class="btn" href="/ankauf/?von=miete">Ankaufsangebot anfragen</a></div>' : ''}`;
   };
   if (km) { km.addEventListener('input', neu); neu(); }
   $('z-sp').onclick = async () => {
-    const d = { kaufpreis: zahlOderNull($('z-kp').value), kaufjahr: zahlOderNull($('z-kj').value), kaufpreis_freigabe: $('z-fg').checked };
+    const d = { kaufpreis: zahlOderNull($('z-kp').value), kaufjahr: zahlOderNull($('z-kj').value) };
     if (km) d.kaltmiete = zahlOderNull(km.value);
     const fe = $('z-fe');
     if (d.kaufpreis != null && d.kaufpreis < 10000) { fe.textContent = 'Bitte den ganzen Kaufpreis in Euro eintragen, z. B. 320000.'; fe.hidden = false; return; }
@@ -533,6 +534,9 @@ const SEITEN = {
     <h2>E-Mails</h2>
     <label class="chk"><input type="checkbox" id="eb"${r.benachrichtigen ? ' checked' : ''}> <span>${esc(EINWILLIGUNG.benachrichtigung.text)}</span></label>
     <label class="chk"><input type="checkbox" id="ew"${r.werbung ? ' checked' : ''}> <span>${esc(EINWILLIGUNG.werbung.text)}</span></label>
+    <h2 id="marktdaten">Marktdaten</h2>
+    <p class="klein">${esc(EINWILLIGUNG.kaufpreisdaten.text)}</p>
+    <label class="chk"><input type="checkbox" id="em"${r.marktdaten === false ? ' checked' : ''}> <span>Meine Kaufpreise und Mieten nicht für Marktdaten nutzen</span></label>
     <p class="ok" id="es" role="status" hidden>Gespeichert.</p>
     <h2>Telefon</h2>
     <p class="klein">Nur für Rückrufe, wenn du bei einer Immobilie oder deiner Suche um Kontakt gebeten hast. Leer lassen, um sie zu löschen.</p>
@@ -552,6 +556,7 @@ const SEITEN = {
     };
     $('eb').onchange = e => setze('benachrichtigen', e.target.checked);
     $('ew').onchange = e => setze('werbung', e.target.checked);
+    $('em').onchange = e => setze('marktdaten', !e.target.checked);
     $('ets').onclick = async () => {
       const x = await api('/api/me', { telefon: $('et').value }, 'PATCH');
       $('etf').hidden = x.ok; $('etf').textContent = x.ok ? '' : x.fehler || 'Speichern hat nicht geklappt.';

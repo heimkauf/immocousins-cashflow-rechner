@@ -21,8 +21,9 @@ export const EINWILLIGUNG = {
     text: 'Ja, meldet euch mit einem Angebot für diese Immobilie. Ihr dürft mich dazu per E-Mail und, falls angegeben, telefonisch kontaktieren. Jederzeit widerrufbar.',
   },
   kaufpreisdaten: {
-    version: 'kaufpreisdaten-2026-12-entwurf',
-    text: 'Ihr dürft meinen Kaufpreis, das Kaufjahr und die Angaben zur Immobilie ohne Namen, E-Mail-Adresse und Hausnummer nutzen, um die Bewertungen zu verbessern und zusammengefasste Statistiken für Stadtteile zu zeigen (erst ab 5 Fällen je Gebiet). Jederzeit widerrufbar.',
+    // Keine Einwilligung, sondern berechtigtes Interesse mit Widerspruch: erteilt = 0 heisst Widerspruch.
+    version: 'kaufpreisdaten-2026-12-entwurf-widerspruch',
+    text: 'Kaufpreise, Mieten und Angaben zu meinen Immobilien fließen ohne Namen, E-Mail-Adresse und Hausnummer in die Marktdaten ein (Bewertungen verbessern, Statistiken nur zusammengefasst ab 5 Fällen je Gebiet).',
   },
   kaufsuche: {
     version: 'kaufsuche-2026-12-entwurf',
@@ -55,3 +56,19 @@ export const DETAILS = {
 };
 /* Jahr der letzten Modernisierung */
 export const MODERNISIERT = { dach: 'Dach', fenster: 'Fenster', heizung: 'Heizung', bad: 'Bad', elektrik: 'Elektrik' };
+
+export const MARKTDATEN_HINWEIS = 'Fließt anonym in unsere Marktdaten ein. Widerspruch jederzeit in den Einstellungen.';
+
+/**
+ * Kommentar zur eigenen Kaltmiete im Vergleich zur geschaetzten Marktmiete der Lage.
+ * Nie eine konkrete Erhoehungsempfehlung, nur Einordnung und Potenzial.
+ * @returns {{stufe: 'hoch'|'markt'|'luft'|'tief', text: string}}
+ */
+export function mietKommentar(ist, markt) {
+  const abw = (ist / markt - 1) * 100, p = Math.round(Math.abs(abw));
+  const e = n => Math.round(n / 10) * 10 + ' €';
+  if (abw > 5) return { stufe: 'hoch', text: `Glückwunsch, deine Wohnung ist stark vermietet: rund ${p} % über dem Schnitt der Lage (laut unserer Schätzung). Das stützt den Wert für Anleger.` };
+  if (abw >= -10) return { stufe: 'markt', text: 'Sauber vermietet. Deine Miete liegt im üblichen Rahmen für die Lage (laut unserer Schätzung).' };
+  if (abw >= -25) return { stufe: 'luft', text: `Da ist Luft nach oben: rund ${e(markt - ist)} im Monat unter dem Schnitt der Lage (laut unserer Schätzung). Mieterhöhungen sind gesetzlich begrenzt, bei einer Neuvermietung zeigt sich das Potenzial.` };
+  return { stufe: 'tief', text: `Deine Miete liegt deutlich unter dem Schnitt der Lage, rund ${p} % (laut unserer Schätzung). Für Anleger drückt das den Wert, das Potenzial ist aber groß. Übrigens: Wir kaufen auch vermietete Wohnungen.` };
+}

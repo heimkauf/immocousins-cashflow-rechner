@@ -1,10 +1,10 @@
 /**
  * GET    /api/me   Konto, Einwilligungen, Zahl der Immobilien, Telefon, Kaufsuche
- * PATCH  /api/me   {benachrichtigen?, werbung?, telefon?, kaufsuche?}  (jede Aenderung einer Einwilligung wird protokolliert)
+ * PATCH  /api/me   {benachrichtigen?, werbung?, marktdaten?, telefon?, kaufsuche?}  (jede Aenderung einer Einwilligung wird protokolliert)
  * DELETE /api/me   {email} zur Bestaetigung. Loescht sofort und endgueltig.
  */
 import {
-  json, fehler, leseJSON, nutzer, normMail, protokolliere, werbungAktiv, anzahlImmobilien, cookieLoeschen, sendeMail,
+  json, fehler, leseJSON, nutzer, normMail, protokolliere, werbungAktiv, marktdatenErlaubt, anzahlImmobilien, cookieLoeschen, sendeMail,
   telefon, pruefeKaufsuche, meldeLead, kaufText, jetzt,
 } from '../../../server/plattform.js';
 
@@ -14,7 +14,7 @@ export async function onRequestGet({ request, env }) {
   const x = await env.PDB.prepare('SELECT telefon, kaufsuche_json FROM users WHERE id = ?').bind(u.id).first();
   return json({
     ok: true, email: u.email, erstellt: u.erstellt, benachrichtigen: u.benachrichtigen,
-    werbung: await werbungAktiv(env.PDB, u.id), immobilien: await anzahlImmobilien(env.PDB, u.id),
+    werbung: await werbungAktiv(env.PDB, u.id), marktdaten: await marktdatenErlaubt(env.PDB, u.id), immobilien: await anzahlImmobilien(env.PDB, u.id),
     telefon: (x && x.telefon) || '', kaufsuche: x && x.kaufsuche_json ? JSON.parse(x.kaufsuche_json) : null,
   });
 }
@@ -31,6 +31,9 @@ export async function onRequestPatch({ request, env }) {
   }
   if (typeof d.werbung === 'boolean' && d.werbung !== (await werbungAktiv(db, u.id))) {
     await protokolliere(db, { userId: u.id, email: u.email, zweck: 'werbung', erteilt: d.werbung, weg: 'einstellungen' });
+  }
+  if (typeof d.marktdaten === 'boolean' && d.marktdaten !== (await marktdatenErlaubt(db, u.id))) {
+    await protokolliere(db, { userId: u.id, email: u.email, zweck: 'kaufpreisdaten', erteilt: d.marktdaten, weg: 'einstellungen' });
   }
   if (d.telefon !== undefined) {
     const t = telefon(d.telefon);

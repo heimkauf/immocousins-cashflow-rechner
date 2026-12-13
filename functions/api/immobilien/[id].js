@@ -5,7 +5,7 @@
  * Jede Abfrage enthaelt user_id: fremde Immobilien sind fuer alle anderen "nicht gefunden".
  */
 import {
-  json, fehler, leseJSON, nutzer, pruefeImmobilie, immobilieAus, schnappschuss, jetzt, DATENSTAND, telefon, vorhabenFolgen, lageAus, protokolliere,
+  json, fehler, leseJSON, nutzer, pruefeImmobilie, immobilieAus, schnappschuss, jetzt, DATENSTAND, telefon, vorhabenFolgen, lageAus,
 } from '../../../server/plattform.js';
 import { mitOrt } from '../../../server/ort.js';
 
@@ -51,10 +51,7 @@ export async function onRequestPut({ request, env, params }) {
   const bewertungGeaendert = (w.kaltmiete ?? null) !== (vorher.kaltmiete ?? null) || w.art !== vorher.art || w.zone_id !== vorher.zone_id || w.zone_entf !== vorher.zone_entf || w.lage_faktor !== vorher.lage_faktor || JSON.stringify(w.angaben) !== JSON.stringify(vorher.angaben);
   if (bewertungGeaendert) stmts.push(schnappschuss(db, alt.id, w.art, w.zone_id, w.angaben, 'angaben', lageAus(w)).stmt);
   if (tel) stmts.push(db.prepare('UPDATE users SET telefon = ? WHERE id = ?').bind(tel.wert, u.id));
-  const freigabe = !!w.kaufpreis_freigabe;
-  if (freigabe !== !!vorher.kaufpreis_freigabe) stmts.push(db.prepare('UPDATE properties SET kaufpreis_freigabe = ? WHERE id = ? AND user_id = ?').bind(freigabe ? 1 : 0, alt.id, u.id));
   await db.batch(stmts);
-  if (freigabe !== !!vorher.kaufpreis_freigabe) await protokolliere(db, { userId: u.id, email: u.email, zweck: 'kaufpreisdaten', erteilt: freigabe, weg: 'immobilie:' + alt.id });
   await vorhabenFolgen(env, request, u, { ...w, id: alt.id }, vorher);
   return onRequestGet({ request, env, params });
 }
