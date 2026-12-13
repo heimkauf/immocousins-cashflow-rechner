@@ -4,7 +4,7 @@
  * Druckdialog. Keine Daten an Dritte. Karten aus den eigenen Kacheln.
  */
 import { api } from '/shared/anmeldung.js';
-import { bewerte, verteilung, rang, miete, standardwert, rueckrechnung } from '/shared/wert.js';
+import { bewerte, verteilung, rang, miete, standardwert, rueckrechnung, lageVonImmobilie } from '/shared/wert.js';
 import { schoen } from '/shared/suche.js';
 import { HAFTUNG, INTERESSENKONFLIKT, MIETHINWEIS, DETAILS, MODERNISIERT } from '/shared/texte.js';
 
@@ -158,7 +158,7 @@ export async function bericht() {
 
   const p = r.immobilie, s = r.schnappschuesse, letzt = s[s.length - 1], o = p.angaben, t = p.art;
   const z = ZW.find(q => String(q.id) === String(p.zone_id) && q.t === t);
-  const b = bewerte(z, o, K, { entf: p.zone_entf, lf: p.lage_faktor });
+  const b = bewerte(z, o, K, lageVonImmobilie(p, z, ZW, K));
   const werte = verteilung(ZW, t, K), med = werte[Math.floor(werte.length / 2)];
   const pct = rang(z, werte, K);
   const heute = new Date();
@@ -177,6 +177,13 @@ export async function bericht() {
   const konfidenz = { gut: 'Gut', mittel: 'Mittel', grob: 'Gering' }[b.konfidenz];
   const rt = t === 1 ? miete(z, med, K) : null;
   const marktmiete = rt ? Math.round(rt * o.wf / 10) * 10 : null;
+  const mf = b.faktoren.find(f => f.name.startsWith('Miete '));
+  const mietSatz = o.verm && p.kaltmiete && marktmiete ? (() => {
+    const abw = (p.kaltmiete / marktmiete - 1) * 100;
+    const lageText = Math.abs(abw) < 10 ? 'liegt im üblichen Rahmen der Marktmiete' : `liegt ${Math.abs(abw).toFixed(0)} % ${abw < 0 ? 'unter' : 'über'} der Marktmiete`;
+    const wirkung = mf ? ` Im Marktwert ist das mit ${mf.faktor < 1 ? '−' : '+'}${Math.abs((mf.faktor - 1) * 100).toFixed(0)} % eingerechnet${mf.faktor < 1 ? ', weil eine niedrige Miete nur schrittweise angehoben werden darf (höchstens 15 % in drei Jahren)' : ''}.` : '';
+    return `<p class="lesen">Deine Kaltmiete von ${eur(p.kaltmiete)} ${lageText}.${wirkung}</p>`;
+  })() : '';
   const spLo = letzt.von * 0.94, spHi = letzt.bis * 1.06, spPos = v => ((v - spLo) / (spHi - spLo) * 100).toFixed(1);
 
   /* Wertentwicklung: Rueckrechnung ueber den Marktindex bis zum Stichtag, dann heutiger Schaetzwert */
@@ -366,6 +373,7 @@ export async function bericht() {
       <div><span>Kaufpreisfaktor</span><b>${(letzt.wert / (marktmiete * 12)).toFixed(1).replace('.', ',')}-fach</b><small>Marktwert ÷ Jahresmarktmiete</small></div>
       <div><span>Bruttorendite</span><b>${((p.kaltmiete || marktmiete) * 12 / letzt.wert * 100).toFixed(1).replace('.', ',')} %</b><small>${p.kaltmiete ? `mit deiner Kaltmiete ${eur(p.kaltmiete)}` : 'mit der Marktmiete gerechnet'}</small></div>
     </div>
+    ${mietSatz}
     <p class="fein">Miete: ${esc(MIETHINWEIS)}</p>` : ''}
     <h3 class="h3">So rechnen wir</h3>
     <ol class="schritte">

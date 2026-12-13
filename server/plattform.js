@@ -5,7 +5,7 @@
  * Nur in lokaler Entwicklung: ENTWICKLUNG=1 (Code steht dann in der Antwort,
  * es wird keine Mail verschickt).
  */
-import { ENGINE, bewerte, runde, pruefe } from '../shared/wert.js';
+import { ENGINE, bewerte, runde, pruefe, lageVonImmobilie } from '../shared/wert.js';
 import { EINWILLIGUNG, VORHABEN, ZEITRAUM, KAUF_ART, KAUF_ZWECK, DETAILS, MODERNISIERT } from '../shared/texte.js';
 import ZONEN from '../daten/koeln/2026.1/zonenwerte.json';
 import K from '../daten/koeln/2026.1/koeff.json';
@@ -229,6 +229,7 @@ export function pruefeImmobilie(d, teilweise = null) {
   }
   if (d.verkauf_zeitraum !== undefined) v.verkauf_zeitraum = Object.hasOwn(ZEITRAUM, d.verkauf_zeitraum) ? d.verkauf_zeitraum : null;
   if (d.kontakt !== undefined) v.kontakt = d.kontakt === true;
+  if (d.kaufpreis_freigabe !== undefined) v.kaufpreis_freigabe = d.kaufpreis_freigabe === true;
   if (!v.vorhaben || v.vorhaben === 'beobachten') { v.vorhaben = 'beobachten'; v.verkauf_zeitraum = null; v.kontakt = false; }
   return { werte: v };
 }
@@ -358,7 +359,7 @@ export async function vorhabenFolgen(env, request, u, nachher, vorher = null) {
 }
 
 /** Rechnet mit dem eigenen Modul und schreibt einen Schnappschuss. */
-export const lageAus = w => ({ entf: w.zone_entf || 0, lf: w.lage_faktor || 100 });
+export const lageAus = w => lageVonImmobilie(w, zone(w.zone_id, w.art), ZONEN, K);
 
 export function schnappschuss(db, propertyId, art, zoneId, angaben, anlass, lage) {
   const z = zone(zoneId, art);
@@ -393,5 +394,6 @@ export function immobilieAus(r) {
     kaufjahr: r.kaufjahr, kaufpreis: r.kaufpreis, kaltmiete: r.kaltmiete, erstellt: r.erstellt, geaendert: r.geaendert,
     vorhaben: r.vorhaben || 'beobachten', verkauf_zeitraum: r.verkauf_zeitraum ?? null, kontakt: !!r.kontakt, vorhaben_geaendert: r.vorhaben_geaendert ?? null,
     details: r.details_json ? JSON.parse(r.details_json) : null,
+    kaufpreis_freigabe: !!r.kaufpreis_freigabe,
   };
 }

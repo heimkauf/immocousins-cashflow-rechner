@@ -283,6 +283,29 @@ test('Details: nur bekannte Werte, kein neuer Schnappschuss, bleiben bei anderen
   assert.deepEqual(gh.immobilie.details, { heizung: 'wp' }, 'Aufzug/Kellerraum nur bei Wohnungen');
 });
 
+test('Miete: niedrige Kaltmiete senkt den Wert einer vermieteten Wohnung, Kaufpreis-Freigabe protokolliert', opt, async () => {
+  const a = await konto(mail('mi'));
+  const neu = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), angaben: { ...VORMERKUNG.angaben, verm: true } } });
+  const id = neu.j.id;
+  const w0 = (await rufe('/api/immobilien/' + id, { cookie: a.cookie })).j.schnappschuesse[0].wert;
+  const tief = await rufe('/api/immobilien/' + id, { methode: 'PUT', cookie: a.cookie, daten: { kaltmiete: 300 } });
+  assert.equal(tief.j.schnappschuesse.length, 2, 'Miete ändert die Bewertung');
+  assert.ok(tief.j.schnappschuesse[1].wert < w0 * 0.95, `${tief.j.schnappschuesse[1].wert} < ${w0}`);
+  assert.ok(tief.j.schnappschuesse[1].wert >= w0 * 0.84, 'Wirkung begrenzt');
+  const kp = await rufe('/api/immobilien/' + id, { methode: 'PUT', cookie: a.cookie, daten: { kaufpreis: 210000, kaufjahr: 2018, kaufpreis_freigabe: true } });
+  assert.equal(kp.j.immobilie.kaufpreis_freigabe, true); assert.equal(kp.j.immobilie.kaufpreis, 210000);
+  assert.equal(kp.j.schnappschuesse.length, 2, 'Kaufpreis ändert den Wert nicht');
+  await rufe('/api/immobilien/' + id, { methode: 'PUT', cookie: a.cookie, daten: { kaufpreis_freigabe: false } });
+  await rufe('/api/immobilien/' + id, { methode: 'PUT', cookie: a.cookie, daten: { bezeichnung: 'x' } });
+  const ex = await rufe('/api/me/export', { cookie: a.cookie });
+  assert.deepEqual(ex.j.einwilligungen.filter(e => e.zweck === 'kaufpreisdaten').map(e => e.erteilt), [1, 0]);
+  /* frei: Miete hat keine Wirkung */
+  const frei = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), kaltmiete: 300 } });
+  const f = (await rufe('/api/immobilien/' + frei.j.id, { cookie: a.cookie })).j.schnappschuesse[0].wert;
+  const fOhne = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone() } });
+  assert.equal(f, (await rufe('/api/immobilien/' + fOhne.j.id, { cookie: a.cookie })).j.schnappschuesse[0].wert);
+});
+
 test('Luftbild: nur fuer den Eigentuemer, liefert JPEG', opt, async () => {
   const a = await konto(mail('lb')), b = await konto(mail('lb2'));
   const neu = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone() } });

@@ -20,6 +20,10 @@ export const EINWILLIGUNG = {
     version: 'kontakt-2026-12-entwurf',
     text: 'Ja, meldet euch mit einem Angebot für diese Immobilie. Ihr dürft mich dazu per E-Mail und, falls angegeben, telefonisch kontaktieren. Jederzeit widerrufbar.',
   },
+  kaufpreisdaten: {
+    version: 'kaufpreisdaten-2026-12-entwurf',
+    text: 'Ihr dürft meinen Kaufpreis, das Kaufjahr und die Angaben zur Immobilie ohne Namen, E-Mail-Adresse und Hausnummer nutzen, um die Bewertungen zu verbessern und zusammengefasste Statistiken für Stadtteile zu zeigen (erst ab 5 Fällen je Gebiet). Jederzeit widerrufbar.',
+  },
   kaufsuche: {
     version: 'kaufsuche-2026-12-entwurf',
     text: 'Ja, schickt mir passende Immobilien und meldet euch dazu per E-Mail und, falls angegeben, telefonisch. Jederzeit widerrufbar.',

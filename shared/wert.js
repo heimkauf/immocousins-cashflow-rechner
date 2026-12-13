@@ -10,7 +10,7 @@
  *   K            Inhalt von koeff.json
  */
 
-export const ENGINE = '1.1.0';
+export const ENGINE = '1.2.0';
 
 const stufe = (v, t) => { for (const [m, f] of t) if (v <= m) return f; return t[t.length - 1][1]; };
 const glSchluessel = g => g === 0 ? 'eg' : g <= 2 ? '12' : g <= 5 ? '35' : '6';
@@ -95,10 +95,61 @@ export function bewerte(z, angaben, K, lage) {
   if (zu.f !== 1) faktoren.push({ name: 'Zustand ' + zu.l, faktor: zu.f });
   const lg = lagegenauigkeit(lage);
   if (Math.abs(lg.faktor - 1) > 1e-9) faktoren.push({ name: 'Lage vor Ort', faktor: lg.faktor });
-  const eurM2 = lagewert(z, o, K) * zu.f * lg.faktor;
+  let eurM2 = lagewert(z, o, K) * zu.f * lg.faktor;
+  const mw = o.verm && lage && lage.ist > 0 && lage.marktM2 > 0 ? mietwirkung(lage.ist, lage.marktM2, o.wf, eurM2 * o.wf) : null;
+  if (mw && Math.abs(mw.faktor - 1) > 1e-9) { faktoren.push({ name: mw.faktor < 1 ? 'Miete unter Marktniveau' : 'Miete über Bestandsniveau', faktor: mw.faktor }); eurM2 *= mw.faktor; }
   const wert = eurM2 * o.wf;
   const sp = (o.zu === 'n' ? K.spanne.normal : K.spanne.sonst) + lg.zuschlag;
   return { eurM2, wert, von: wert * (1 - sp), bis: wert * (1 + sp), konfidenz: lg.konfidenz, faktoren };
+}
+
+/**
+ * Wirkung der tatsaechlichen Kaltmiete auf den Wert einer vermieteten Wohnung.
+ * Der amtliche Abschlag "vermietet" bildet eine typische Bestandsmiete ab
+ * (hier 90 % der Marktmiete). Liegt die Miete darunter, zieht ein Anleger die
+ * entgangene Miete ab, bis sie erhoeht werden darf (Kappungsgrenze Koeln:
+ * hoechstens 15 % in 3 Jahren), abgezinst mit 3 %. Liegt sie darueber, zaehlt
+ * nur ein kleiner Zuschlag fuer 3 Jahre und hoechstens bis 110 % der Marktmiete,
+ * weil eine hohe Miete auch ein Risiko ist. Dazu die Sicht "Vielfaches der
+ * heutigen Miete" (halber Mietrueckstand), beides gemittelt. Wirkung begrenzt
+ * auf -15 % / +5 %.
+ * @param ist Kaltmiete €/Monat  @param marktM2 Marktmiete €/m²  @param basiswert Wert ohne Mietwirkung
+ */
+export function mietwirkung(ist, marktM2, wf, basiswert) {
+  const markt = marktM2 * wf, ref = 0.9 * markt;
+  let summe = 0;
+  if (ist < ref) {
+    let cur = ist;
+    for (let j = 1; j <= 15 && cur < ref; j++) {
+      if (j > 1 && (j - 1) % 3 === 0) cur = Math.min(ref, cur * 1.15);
+      summe -= (ref - cur) * 12 / 1.03 ** j;
+    }
+  } else {
+    const ueber = Math.min(ist, 1.1 * markt) - ref;
+    for (let j = 1; j <= 3; j++) summe += ueber * 12 / 1.03 ** j;
+  }
+  // Anleger rechnen zusaetzlich mit dem Vielfachen der heutigen Miete: halber Mietrueckstand als Abschlag.
+  // Beide Sichten zu gleichen Teilen.
+  const dcf = 1 + summe / basiswert;
+  const vielfach = ist < ref ? 1 - 0.5 * (ref - ist) / ref : dcf;
+  const faktor = Math.max(0.85, Math.min(1.05, (dcf + vielfach) / 2));
+  return { faktor, betrag: basiswert * (faktor - 1), markt, ref };
+}
+
+/** Marktmiete €/m² fuer eine Lage (Wohnung), Median der Lagen zwischengespeichert. */
+const medianCache = new WeakMap();
+export function marktmieteM2(z, zonen, K) {
+  if (z.t !== 1) return null;
+  let m = medianCache.get(zonen);
+  if (m == null) { const v = verteilung(zonen, 1, K); m = v[Math.floor(v.length / 2)]; medianCache.set(zonen, m); }
+  return miete(z, m, K);
+}
+
+/** Lage-Angaben fuer bewerte() aus einer gespeicherten Immobilie (inkl. Miete). */
+export function lageVonImmobilie(p, z, zonen, K) {
+  const l = { entf: p.zone_entf || 0, lf: p.lage_faktor || 100 };
+  if (p.kaltmiete > 0 && z && z.t === 1) { l.ist = p.kaltmiete; l.marktM2 = marktmieteM2(z, zonen, K); }
+  return l;
 }
 
 /** Rundung wie auf der Seite: Werte auf 1.000 €, €/m² auf 10 €. */

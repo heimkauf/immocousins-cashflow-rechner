@@ -3,7 +3,7 @@
  * Jede Seite setzt <body data-seite="...">. Kein Framework, kein Tracking.
  */
 import { api, anmeldeFormular, vergissVorgang } from '/shared/anmeldung.js';
-import { bewerte, runde, pruefe } from '/shared/wert.js';
+import { bewerte, runde, pruefe, lageVonImmobilie, marktmieteM2 } from '/shared/wert.js';
 import { neueSuche, ortAusAdresse, schoen, lageVon } from '/shared/suche.js';
 import { verlaufSVG } from '/shared/verlauf.js';
 import { HAFTUNG, INTERESSENKONFLIKT, EINWILLIGUNG, VORHABEN, ZEITRAUM, KAUF_ART, KAUF_ZWECK, DETAILS, MODERNISIERT } from '/shared/texte.js';
@@ -70,17 +70,79 @@ function angabenLesen(box, t, zustand) {
   const v = id => { const e = box.querySelector('#' + id); return e ? e.value : undefined; };
   return pruefe({ ...zustand, wf: v('f-wf'), bj: v('f-bj'), gl: v('f-gl'), wa: v('f-wa'), fl: v('f-fl') }, t, K);
 }
-const zusatzHTML = p => `
+/* Optionale Felder. Auf der Detailseite stehen Kaufpreis, Kaufjahr und Miete
+ * in der Karte "Deine Zahlen", im Formular "Angaben ändern" nur die Bezeichnung. */
+const zusatzHTML = (p, mitZahlen = true) => `
   <h2>Optional</h2>
   <label class="lb" for="f-bez">Bezeichnung (nur für dich)</label><input class="feld" id="f-bez" maxlength="80" value="${esc(p.bezeichnung || '')}" placeholder="z. B. Wohnung Ehrenfeld">
-  <div class="zwei">
+  ${mitZahlen ? `<div class="zwei">
+   <div><label class="lb" for="f-kp">Kaufpreis ohne Nebenkosten (€)</label><input class="feld" id="f-kp" inputmode="numeric" value="${esc(p.kaufpreis ?? '')}"></div>
    <div><label class="lb" for="f-kj">Kaufjahr</label><input class="feld" id="f-kj" inputmode="numeric" value="${esc(p.kaufjahr ?? '')}"></div>
-   <div><label class="lb" for="f-kp">Kaufpreis (€)</label><input class="feld" id="f-kp" inputmode="numeric" value="${esc(p.kaufpreis ?? '')}"></div>
   </div>
-  <label class="lb" for="f-km">Kaltmiete pro Monat (€, falls vermietet)</label><input class="feld" id="f-km" inputmode="numeric" value="${esc(p.kaltmiete ?? '')}">
-  <p class="hinweis">Bitte keine Namen von Mietern oder Eigentümern eintragen.</p>`;
+  <div id="f-km-box" hidden><label class="lb" for="f-km">Kaltmiete pro Monat (€)</label><input class="feld" id="f-km" inputmode="numeric" value="${esc(p.kaltmiete ?? '')}"><p class="klein" id="f-km-markt"></p></div>
+  <p class="hinweis">Bitte keine Namen von Mietern oder Eigentümern eintragen.</p>` : ''}`;
 const zahlOderNull = v => { const n = parseInt(String(v).replace(/\D/g, ''), 10); return Number.isFinite(n) ? n : null; };
-const zusatzLesen = () => ({ bezeichnung: $('f-bez').value, kaufjahr: zahlOderNull($('f-kj').value), kaufpreis: zahlOderNull($('f-kp').value), kaltmiete: zahlOderNull($('f-km').value) });
+const zusatzLesen = () => {
+  const o = { bezeichnung: $('f-bez').value };
+  if ($('f-kp')) { o.kaufpreis = zahlOderNull($('f-kp').value); o.kaufjahr = zahlOderNull($('f-kj').value); }
+  if ($('f-km-box')) o.kaltmiete = $('f-km-box').hidden ? null : zahlOderNull($('f-km').value);
+  return o;
+};
+/** Marktmiete fuer die Lage (nur Wohnungen), gerundet auf 10 €. */
+const marktmieteEur = (z, wf) => { const m = z && z.t === 1 ? marktmieteM2(z, ZW, K) : null; return m ? { m2: m, eur: Math.round(m * wf / 10) * 10 } : null; };
+const mietVergleich = (ist, mm) => {
+  if (!mm || !ist) return mm ? `Marktübliche Kaltmiete hier ca. ${eur(mm.eur)} (${(Math.round(mm.m2 * 10) / 10).toLocaleString('de-DE')} €/m²).` : '';
+  const abw = (ist / mm.eur - 1) * 100;
+  return `Marktüblich ca. ${eur(mm.eur)}. Deine Miete ${Math.abs(abw) < 10 ? 'liegt im üblichen Rahmen' : `liegt ${Math.abs(abw).toFixed(0)} % ${abw < 0 ? 'darunter' : 'darüber'}`}.`;
+};
+
+/* Karte "Deine Zahlen" auf der Detailseite: Kaufpreis, Kaufjahr, Miete und die
+ * freiwillige Freigabe der Kaufpreisdaten. Der Wert mit der eingetippten Miete
+ * wird sofort neu gerechnet. */
+function zahlenHTML(p, wert) {
+  const verm = !!p.angaben.verm;
+  const seit = p.kaufpreis ? wert - p.kaufpreis : null;
+  return `<section class="karte dz" id="dz" aria-labelledby="dz-h">
+    <h2 id="dz-h">Deine Zahlen</h2>
+    <p class="klein">Mit deinen echten Zahlen wird die Bewertung genauer. Nur du siehst sie.</p>
+    ${seit != null ? `<p class="dz-erg"><span>Seit dem Kauf${p.kaufjahr ? ' ' + p.kaufjahr : ''}</span><b class="${klasse(wert, p.kaufpreis)}">${seit >= 0 ? '+' : '−'}${eur(Math.abs(seit))}</b></p>` : '<p class="dz-erg leer">Wie viel ist deine Immobilie seit dem Kauf gestiegen? Trag deinen Kaufpreis ein.</p>'}
+    <div class="zwei">
+     <div><label class="lb" for="z-kp">Kaufpreis ohne Nebenkosten (€)</label><input class="feld" id="z-kp" inputmode="numeric" value="${esc(p.kaufpreis ?? '')}" placeholder="z. B. 320000"></div>
+     <div><label class="lb" for="z-kj">Kaufjahr</label><input class="feld" id="z-kj" inputmode="numeric" maxlength="4" value="${esc(p.kaufjahr ?? '')}" placeholder="z. B. 2019"></div>
+    </div>
+    ${verm ? `<label class="lb" for="z-km">Kaltmiete pro Monat (€)</label><input class="feld" id="z-km" inputmode="numeric" value="${esc(p.kaltmiete ?? '')}" placeholder="laut Mietvertrag">
+    <p class="klein" id="z-mv"></p><p class="dz-wirk" id="z-wirk" hidden></p>` : ''}
+    <label class="chk"><input type="checkbox" id="z-fg"${p.kaufpreis_freigabe ? ' checked' : ''}> <span>${esc(EINWILLIGUNG.kaufpreisdaten.text)}</span></label>
+    <p class="fehler" id="z-fe" role="alert" hidden></p>
+    <div class="btns"><button class="btn p" id="z-sp" type="button">Zahlen speichern</button></div>
+  </section>`;
+}
+function zahlenBinden(p, z) {
+  const mm = marktmieteEur(z, p.angaben.wf);
+  const km = $('z-km');
+  const neu = () => {
+    if (!km) return;
+    const ist = zahlOderNull(km.value);
+    $('z-mv').textContent = mietVergleich(ist, mm);
+    const w = $('z-wirk');
+    if (!ist || !mm) { w.hidden = true; return; }
+    const b = runde(bewerte(z, p.angaben, K, lageVonImmobilie({ ...p, kaltmiete: ist }, z, ZW, K)));
+    const ohne = runde(bewerte(z, p.angaben, K, lageVonImmobilie({ ...p, kaltmiete: null }, z, ZW, K)));
+    const d = b.wert - ohne.wert;
+    w.hidden = false;
+    w.innerHTML = `Wert mit dieser Miete: <b>${eur(b.wert)}</b>${Math.abs(d) >= 1000 ? ` <span class="${d > 0 ? 'plus' : 'minus'}">(${d > 0 ? '+' : '−'}${eur(Math.abs(d))} durch die Miete)</span>` : ''}${ist < mm.eur * 0.97 ? `<br><span class="klein">Mietpotenzial bis ca. ${eur(mm.eur - ist)} im Monat. Erhöhen geht schrittweise bis zur ortsüblichen Miete, höchstens 15&nbsp;% in drei Jahren.</span>` : ''}`;
+  };
+  if (km) { km.addEventListener('input', neu); neu(); }
+  $('z-sp').onclick = async () => {
+    const d = { kaufpreis: zahlOderNull($('z-kp').value), kaufjahr: zahlOderNull($('z-kj').value), kaufpreis_freigabe: $('z-fg').checked };
+    if (km) d.kaltmiete = zahlOderNull(km.value);
+    const fe = $('z-fe');
+    if (d.kaufpreis != null && d.kaufpreis < 10000) { fe.textContent = 'Bitte den ganzen Kaufpreis in Euro eintragen, z. B. 320000.'; fe.hidden = false; return; }
+    const r = await api('/api/immobilien/' + p.id, d, 'PUT');
+    if (!r.ok) { fe.textContent = r.fehler || 'Speichern hat nicht geklappt.'; fe.hidden = false; return; }
+    location.reload();
+  };
+}
 
 
 /* ---------- Luftbild und Detailangaben ---------- */
@@ -348,14 +410,21 @@ const SEITEN = {
      <div class="btns"><button class="btn p" type="submit">Speichern</button><a class="btn" href="/konto/">Abbrechen</a></div>
     </form>`;
     const ang = $('ang');
-    const zeigeAngaben = () => { ang.innerHTML = angabenHTML(t, zustand[t]); vorschau(); };
+    const mietfeld = () => { $('f-km-box').hidden = !zustand[t].verm; };
+    const zeigeAngaben = () => { ang.innerHTML = angabenHTML(t, zustand[t]); mietfeld(); vorschau(); };
+    $('f-km').addEventListener('input', () => vorschau());
     angabenBinden(ang, new Proxy({}, { set: (o, k, v) => { zustand[t][k] = v; return true; } }));
-    ang.addEventListener('angaben', vorschau);
+    ang.addEventListener('angaben', () => { mietfeld(); vorschau(); });
     function zoneJetzt() { return ort ? ZW[ort.zz[t - 1]] : null; }
     function vorschau() {
       const z = zoneJetzt(), box = $('vorschau');
       if (!z) { box.hidden = true; return; }
-      const r = runde(bewerte(z, angabenLesen(ang, t, zustand[t]), K, lageVon(ort, t)));
+      const a = angabenLesen(ang, t, zustand[t]);
+      const l = lageVon(ort, t), ist = $('f-km-box').hidden ? 0 : zahlOderNull($('f-km').value) || 0;
+      const mm = marktmieteEur(z, a.wf);
+      if (ist && mm) { l.ist = ist; l.marktM2 = mm.m2; }
+      $('f-km-markt').textContent = mietVergleich(ist, mm);
+      const r = runde(bewerte(z, a, K, l));
       box.hidden = false;
       box.innerHTML = `<div class="klein">Geschätzter Marktwert</div><div class="zahl">${eur(r.wert)}</div><div class="klein">Spanne ${eur(r.von)} bis ${eur(r.bis)} · ${fmt(r.eurM2)} €/m²</div>`;
       $('lage').textContent = `Lage: ${z.n}${ort.d[t - 1] ? ` (nächste Vergleichslage, ca. ${(ort.d[t - 1] / 10).toFixed(1).replace('.', ',')} km)` : ''}`;
@@ -405,7 +474,7 @@ const SEITEN = {
     if (await brauchtLogin(r)) return;
     const p = r.immobilie, s = r.schnappschuesse, letzt = s[s.length - 1];
     const z = zoneVon(p.zone_id, p.art);
-    const b = bewerte(z, p.angaben, K, { entf: p.zone_entf, lf: p.lage_faktor });
+    const b = bewerte(z, p.angaben, K, lageVonImmobilie(p, z, ZW, K));
     const fakt = b.faktoren.map(f => `<li><span>${esc(f.name)}</span><b class="${f.faktor > 1 ? 'plus' : 'minus'}">${f.faktor > 1 ? '+' : '−'}${Math.abs((f.faktor - 1) * 100).toFixed(0)} %</b></li>`).join('');
     document.title = titel(p) + ' | Mein Konto';
     main.innerHTML = `
@@ -421,6 +490,7 @@ const SEITEN = {
      <div class="karte"><div class="klein">Pro m²</div><div class="zahl">${fmt(letzt.eur_m2)} €</div><div class="klein">Stand ${datum(letzt.erstellt)}</div></div>
      ${p.kaufpreis ? `<div class="karte"><div class="klein">Zum Kaufpreis ${p.kaufjahr || ''}</div><div class="zahl ${klasse(letzt.wert, p.kaufpreis)}">${prozent(letzt.wert, p.kaufpreis)}</div><div class="klein">ohne Kaufnebenkosten</div></div>` : ''}
     </div>
+    ${zahlenHTML(p, letzt.wert)}
     ${vorhabenHTML(p, me.ok ? me.telefon : '')}
     ${p.zone_entf ? `<p class="hinweis">${b.konfidenz === 'grob' ? '<b>Grobe Schätzung.</b> ' : ''}Für diese Adresse gibt es zu wenige Verkäufe direkt vor Ort. Gerechnet mit den nächsten Vergleichslagen (${esc(p.lage)}, ca. ${(p.zone_entf / 10).toFixed(1).replace('.', ',')} km entfernt) und angepasst an das Bodenpreisniveau vor Ort. Deshalb ist die Spanne breiter.${b.konfidenz === 'grob' ? ' Für eine genaue Bewertung wähle unten „Verkauf überlegen“ und setz das Häkchen.' : ''}</p>` : ''}
     <h2>Wertverlauf</h2>
@@ -429,12 +499,13 @@ const SEITEN = {
     <p class="klein">Lagewert ${esc(p.lage)}: ${fmt(z.v)} €/m² für das Vergleichsobjekt der Lage. Abweichungen deiner Immobilie:</p>
     <ul class="faktoren">${fakt || '<li><span>Keine, deine Immobilie entspricht dem Vergleichsobjekt.</span></li>'}</ul>
     ${detailsHTML(p)}
-    <details class="karte" id="ae"><summary><b>Angaben ändern</b></summary><form id="ef" novalidate><div id="ang"></div>${zusatzHTML(p)}<p class="fehler" id="fe" hidden></p><div class="btns"><button class="btn p" type="submit">Speichern</button></div></form></details>
+    <details class="karte" id="ae"><summary><b>Angaben ändern</b></summary><form id="ef" novalidate><div id="ang"></div>${zusatzHTML(p, false)}<p class="fehler" id="fe" hidden></p><div class="btns"><button class="btn p" type="submit">Speichern</button></div></form></details>
     <h2>Nächste Schritte</h2>
     <p><a href="/ankauf/?von=konto">Ankaufsangebot anfragen</a> · <a href="/cashflowrechner/">Cashflow durchrechnen</a></p>
     <p class="hinweis">${esc(INTERESSENKONFLIKT)} ${esc(HAFTUNG)}</p>
     <div class="btns"><button class="btn rot" id="del">Immobilie löschen</button></div>`;
     vorhabenBinden(p);
+    zahlenBinden(p, z);
     detailsBinden(p); zeigeDetails(p); bilderAbsichern();
     if (neu) enthuellen(letzt.wert);
     const zustand = { ...p.angaben };
