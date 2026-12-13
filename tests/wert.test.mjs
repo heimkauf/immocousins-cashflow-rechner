@@ -116,3 +116,23 @@ test('Lage für Punkt: innerhalb und Nachbarlage', () => {
   const weit = zoneFuerPunkt(6.75, 51.08, 1, Z);
   assert.ok(weit.zone && weit.entf > 0);
 });
+
+/* ---------- Adressen ohne eigene Lage (ENGINE 1.1) ---------- */
+import { lagegenauigkeit } from '../shared/wert.js';
+test('Lagegenauigkeit: eigene Lage unverändert, Nachbarlage breiter, ab 1,5 km grob', () => {
+  const z = ZW.find(x => x.t === 1), o = { ...K.standard[1], zu: 'n' };
+  const ohne = bewerte(z, o, K), gleich = bewerte(z, o, K, { entf: 0, lf: 120 });
+  assert.equal(ohne.wert, gleich.wert, 'eigene Lage: Faktor wird ignoriert');
+  assert.equal(ohne.konfidenz, 'gut');
+  const nah = bewerte(z, o, K, { entf: 5, lf: 90 });
+  assert.equal(nah.konfidenz, 'mittel');
+  assert.ok(Math.abs(nah.wert / ohne.wert - 0.9) < 1e-9);
+  assert.ok(Math.abs((nah.bis / nah.wert - 1) - (K.spanne.normal + 0.045)) < 1e-9);
+  assert.ok(nah.faktoren.some(f => f.name === 'Lage vor Ort'));
+  const weit = bewerte(z, o, K, { entf: 300, lf: 200 });
+  assert.equal(weit.konfidenz, 'grob');
+  assert.ok(Math.abs(weit.wert / ohne.wert - 1.3) < 1e-9, 'Faktor auf 130 % begrenzt');
+  assert.ok(Math.abs((weit.bis / weit.wert - 1) - (K.spanne.normal + 0.12)) < 1e-9, 'Zuschlag höchstens 12 Punkte');
+  assert.equal(lagegenauigkeit({ entf: 14 }).konfidenz, 'mittel');
+  assert.equal(lagegenauigkeit({ entf: 15 }).konfidenz, 'grob');
+});

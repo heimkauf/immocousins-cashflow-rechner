@@ -216,3 +216,15 @@ test('Kaufsuche: speichern, Kontakt, beenden; Lead-Liste zeigt nur aktive', opt,
   assert.deepEqual(ex.j.einwilligungen.filter(e => e.zweck === 'kaufsuche').map(e => e.erteilt), [1, 0]);
   if (ADMIN) assert.ok(!(await admin()).j.kauf.some(x2 => x2.email === k.email));
 });
+
+test('Lagefaktor: nur bei Nachbarlage, begrenzt, fließt in den Schnappschuss', opt, async () => {
+  const a = await konto(mail('lf'));
+  const eigen = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), lage_faktor: 120 } });
+  const nb = await rufe('/api/immobilien', { cookie: a.cookie, daten: { ...VORMERKUNG, zone_id: await zone(), zone_entf: 20, lage_faktor: 250 } });
+  const e = (await rufe('/api/immobilien/' + eigen.j.id, { cookie: a.cookie })).j, n = (await rufe('/api/immobilien/' + nb.j.id, { cookie: a.cookie })).j;
+  assert.equal(e.immobilie.lage_faktor, 100);
+  assert.equal(n.immobilie.lage_faktor, 130);
+  const we = e.schnappschuesse[0], wn = n.schnappschuesse[0];
+  assert.ok(Math.abs(wn.wert / we.wert - 1.3) < 0.01, `${wn.wert} vs ${we.wert}`);
+  assert.ok((wn.bis - wn.von) / wn.wert > (we.bis - we.von) / we.wert + 0.10, 'Spanne breiter');
+});

@@ -6,7 +6,7 @@
  * erscheinen nur als anonyme Marktinfo (Lage, Art, Groesse, Schaetzwert).
  */
 import {
-  json, fehler, gleich, ipKennung, zuViel, jetzt, zone, K,
+  json, fehler, gleich, ipKennung, zuViel, jetzt, zone, K, lageAus,
 } from '../../../server/plattform.js';
 import { bewerte, runde } from '../../../shared/wert.js';
 
@@ -23,16 +23,16 @@ export async function onRequestGet({ request, env }) {
 
   const alle = async (sql, ...p) => (await db.prepare(sql).bind(...p).all()).results || [];
   const verkauf = (await alle(`
-    SELECT p.id, p.strasse, p.hausnr, p.art, p.zone_id, p.zone_entf, p.angaben_json, p.kaufjahr, p.kaufpreis, p.kaltmiete,
+    SELECT p.id, p.strasse, p.hausnr, p.art, p.zone_id, p.zone_entf, p.lage_faktor, p.angaben_json, p.kaufjahr, p.kaufpreis, p.kaltmiete,
            p.vorhaben, p.verkauf_zeitraum, p.kontakt, p.vorhaben_geaendert, p.erstellt, u.email, u.telefon
       FROM properties p JOIN users u ON u.id = p.user_id
      WHERE p.vorhaben <> 'beobachten'
      ORDER BY p.kontakt DESC, p.vorhaben_geaendert DESC LIMIT 2000`)).map(p => {
     const a = JSON.parse(p.angaben_json), z = zone(p.zone_id, p.art);
-    const w = z ? runde(bewerte(z, a, K)) : null;
+    const b = z ? bewerte(z, a, K, lageAus(p)) : null, w = b ? runde(b) : null;
     const basis = {
       lage: z ? z.n : '', art: p.art === 1 ? 'Wohnung' : 'Haus', wf: a.wf, bj: a.bj, zustand: a.zu, vermietet: !!a.verm,
-      wert: w ? w.wert : null, von: w ? w.von : null, bis: w ? w.bis : null,
+      genauigkeit: b ? b.konfidenz : null, wert: w ? w.wert : null, von: w ? w.von : null, bis: w ? w.bis : null,
       vorhaben: p.vorhaben, zeitraum: p.verkauf_zeitraum, kontakt: !!p.kontakt, seit: p.vorhaben_geaendert || p.erstellt,
     };
     if (!p.kontakt) return basis;

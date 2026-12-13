@@ -34,7 +34,7 @@ export function neueSuche(basis) {
     async lade() {
       if (strassen) return;
       laedt = laedt || holeJSON(basis + 'strassen.json').then(d => {
-        strassen = (d || []).map(([name, datei, dx, dy, e, h, de, dh, bb]) => ({ name, k: norm(name), datei, mitte: [dx, dy, e, h, de, dh], bb }));
+        strassen = (d || []).map(([name, datei, dx, dy, e, h, de, dh, bb, fe, fh]) => ({ name, k: norm(name), datei, mitte: [dx, dy, e, h, de, dh, fe || 100, fh || 100], bb }));
       });
       await laedt;
     },
@@ -91,7 +91,9 @@ export function neueSuche(basis) {
   return s;
 }
 
-/** Ort-Objekt aus einem Adress-Eintrag [nr, dx, dy, etw, haus, de, dh]. */
+/** Ort-Objekt aus einem Adress-Eintrag [nr, dx, dy, etw, haus, de, dh, fe, fh]. */
 export function ortAusAdresse(label, a, strasse) {
-  return { label, strasse, hausnr: a[0], ll: lonlat(a[1], a[2]), zz: [a[3], a[4]], d: [a[5] || 0, a[6] || 0] };
+  return { label, strasse, hausnr: a[0], ll: lonlat(a[1], a[2]), zz: [a[3], a[4]], d: [a[5] || 0, a[6] || 0], lf: [a[7] || 100, a[8] || 100] };
 }
+/** Lage-Angabe fuer bewerte() aus einem Ort und der Art (1 Wohnung, 2 Haus). */
+export const lageVon = (ort, t) => (ort && ort.d ? { entf: ort.d[t - 1] || 0, lf: ort.lf ? ort.lf[t - 1] : 100 } : undefined);

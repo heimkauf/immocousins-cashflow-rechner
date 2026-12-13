@@ -4,7 +4,7 @@
  */
 import { api, anmeldeFormular } from '/shared/anmeldung.js';
 import { bewerte, runde, pruefe } from '/shared/wert.js';
-import { neueSuche, ortAusAdresse, schoen } from '/shared/suche.js';
+import { neueSuche, ortAusAdresse, schoen, lageVon } from '/shared/suche.js';
 import { verlaufSVG } from '/shared/verlauf.js';
 import { HAFTUNG, INTERESSENKONFLIKT, EINWILLIGUNG, VORHABEN, ZEITRAUM, KAUF_ART, KAUF_ZWECK } from '/shared/texte.js';
 
@@ -247,7 +247,7 @@ const SEITEN = {
     function vorschau() {
       const z = zoneJetzt(), box = $('vorschau');
       if (!z) { box.hidden = true; return; }
-      const r = runde(bewerte(z, angabenLesen(ang, t, zustand[t]), K));
+      const r = runde(bewerte(z, angabenLesen(ang, t, zustand[t]), K, lageVon(ort, t)));
       box.hidden = false;
       box.innerHTML = `<div class="klein">Geschätzter Marktwert</div><div class="zahl">${eur(r.wert)}</div><div class="klein">Spanne ${eur(r.von)} bis ${eur(r.bis)} · ${fmt(r.eurM2)} €/m²</div>`;
       $('lage').textContent = `Lage: ${z.n}${ort.d[t - 1] ? ` (nächste Vergleichslage, ca. ${(ort.d[t - 1] / 10).toFixed(1).replace('.', ',')} km)` : ''}`;
@@ -274,7 +274,7 @@ const SEITEN = {
       const fe = x => { $('fe').textContent = x; $('fe').hidden = !x; };
       if (!ort) return fe('Bitte eine Adresse aus der Liste wählen.');
       const z = zoneJetzt();
-      const r = await api('/api/immobilien', { art: t, zone_id: String(z.id), zone_entf: ort.d[t - 1] || 0, strasse: ort.strasse, hausnr: ort.hausnr, lon: ort.ll[0], lat: ort.ll[1], angaben: angabenLesen(ang, t, zustand[t]), ...zusatzLesen() });
+      const r = await api('/api/immobilien', { art: t, zone_id: String(z.id), zone_entf: ort.d[t - 1] || 0, lage_faktor: ort.lf[t - 1], strasse: ort.strasse, hausnr: ort.hausnr, lon: ort.ll[0], lat: ort.ll[1], angaben: angabenLesen(ang, t, zustand[t]), ...zusatzLesen() });
       if (!r.ok) return fe(r.fehler || 'Speichern hat nicht geklappt.');
       location.href = '/konto/immobilie/?id=' + r.id + '&neu=1';
     });
@@ -288,7 +288,7 @@ const SEITEN = {
     if (await brauchtLogin(r)) return;
     const p = r.immobilie, s = r.schnappschuesse, letzt = s[s.length - 1];
     const z = zoneVon(p.zone_id, p.art);
-    const b = bewerte(z, p.angaben, K);
+    const b = bewerte(z, p.angaben, K, { entf: p.zone_entf, lf: p.lage_faktor });
     const fakt = b.faktoren.map(f => `<li><span>${esc(f.name)}</span><b class="${f.faktor > 1 ? 'plus' : 'minus'}">${f.faktor > 1 ? '+' : '−'}${Math.abs((f.faktor - 1) * 100).toFixed(0)} %</b></li>`).join('');
     document.title = titel(p) + ' | Mein Konto';
     main.innerHTML = `
@@ -303,7 +303,7 @@ const SEITEN = {
      ${p.kaufpreis ? `<div class="karte"><div class="klein">Zum Kaufpreis ${p.kaufjahr || ''}</div><div class="zahl ${klasse(letzt.wert, p.kaufpreis)}">${prozent(letzt.wert, p.kaufpreis)}</div><div class="klein">ohne Kaufnebenkosten</div></div>` : ''}
     </div>
     ${vorhabenHTML(p, me.ok ? me.telefon : '')}
-    ${p.zone_entf ? `<p class="hinweis">Für diese Adresse gibt es zu wenige Verkäufe direkt vor Ort. Gerechnet mit der nächsten Vergleichslage ${esc(p.lage)} (ca. ${(p.zone_entf / 10).toFixed(1).replace('.', ',')} km entfernt).</p>` : ''}
+    ${p.zone_entf ? `<p class="hinweis">${b.konfidenz === 'grob' ? '<b>Grobe Schätzung.</b> ' : ''}Für diese Adresse gibt es zu wenige Verkäufe direkt vor Ort. Gerechnet mit den nächsten Vergleichslagen (${esc(p.lage)}, ca. ${(p.zone_entf / 10).toFixed(1).replace('.', ',')} km entfernt) und angepasst an das Bodenpreisniveau vor Ort. Deshalb ist die Spanne breiter.${b.konfidenz === 'grob' ? ' Für eine genaue Bewertung wähle unten „Verkauf überlegen“ und setz das Häkchen.' : ''}</p>` : ''}
     <h2>Wertverlauf</h2>
     ${verlaufSVG(z, s, IDX, { jahr: p.kaufjahr, preis: p.kaufpreis })}
     <h2>So setzt sich der Wert zusammen</h2>

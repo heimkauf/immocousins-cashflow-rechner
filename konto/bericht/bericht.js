@@ -156,7 +156,7 @@ export async function bericht() {
 
   const p = r.immobilie, s = r.schnappschuesse, letzt = s[s.length - 1], o = p.angaben, t = p.art;
   const z = ZW.find(q => String(q.id) === String(p.zone_id) && q.t === t);
-  const b = bewerte(z, o, K);
+  const b = bewerte(z, o, K, { entf: p.zone_entf, lf: p.lage_faktor });
   const werte = verteilung(ZW, t, K), med = werte[Math.floor(werte.length / 2)];
   const pct = rang(z, werte, K);
   const heute = new Date();
@@ -172,7 +172,7 @@ export async function bericht() {
   main.innerHTML = '<p class="laden">Karten werden gezeichnet …</p>';
 
   /* Kennzahlen */
-  const konfidenz = p.zone_entf ? 'Mittel' : o.zu === 'n' ? 'Gut' : 'Gut';
+  const konfidenz = { gut: 'Gut', mittel: 'Mittel', grob: 'Gering' }[b.konfidenz];
   const rt = t === 1 ? miete(z, med, K) : null;
   const marktmiete = rt ? Math.round(rt * o.wf / 10) * 10 : null;
   const spLo = letzt.von * 0.94, spHi = letzt.bis * 1.06, spPos = v => ((v - spLo) / (spHi - spLo) * 100).toFixed(1);
@@ -279,7 +279,7 @@ export async function bericht() {
     <div class="details">${eck.map(([icon, k, v]) => `<div>${ic(icon)}<span>${esc(k)}: <b>${esc(v)}</b></span></div>`).join('')}</div>
     <h3 class="h3">Lage</h3>
     <div class="lage-panel">${nah.map(k => `<div>${k.note != null ? ring(k.note) : ''}<span>${k.name}</span></div>`).join('')}</div>
-    <p class="fein">Die Noten von 1 bis 5 zeigen, wie gut Angebote der jeweiligen Kategorie zu Fuß erreichbar sind, im Vergleich zu allen Kölner Wohnadressen (3,0 = Kölner Mitte). Die Farben der Karte zeigen das Preisniveau der Kölner Lagen für ein typisches Vergleichsobjekt, unabhängig von dieser Immobilie.${p.zone_entf ? ` Für diese Adresse gibt es zu wenige Verkäufe direkt vor Ort, gerechnet wurde mit der nächsten Vergleichslage ${esc(z.n)} (ca. ${(p.zone_entf / 10).toFixed(1).replace('.', ',')} km).` : ''}</p>
+    <p class="fein">Die Noten von 1 bis 5 zeigen, wie gut Angebote der jeweiligen Kategorie zu Fuß erreichbar sind, im Vergleich zu allen Kölner Wohnadressen (3,0 = Kölner Mitte). Die Farben der Karte zeigen das Preisniveau der Kölner Lagen für ein typisches Vergleichsobjekt, unabhängig von dieser Immobilie.${p.zone_entf ? ` Für diese Adresse gibt es zu wenige Verkäufe direkt vor Ort, gerechnet wurde mit den nächsten Vergleichslagen (${esc(z.n)}, ca. ${(p.zone_entf / 10).toFixed(1).replace('.', ',')} km), angepasst an das Bodenpreisniveau vor Ort; die Spanne ist entsprechend breiter.` : ''}</p>
     ${fuss(2)}
   </section>
 

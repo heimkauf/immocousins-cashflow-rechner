@@ -65,6 +65,9 @@ select{height:44px;border:1px solid var(--line);border-radius:12px;background:va
 .scale i{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:var(--ink);transform:translateX(-50%);box-shadow:0 0 0 2px var(--bg)}
 .scale+p{margin:0;font-size:14px}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.genau{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.genau b{display:block;font-size:14px}.genau p{margin:4px 0 0;color:var(--mut);font-size:13px;line-height:1.5}
+.genau.grob{border-color:#e5a00b;background:#fff8e6}.genau .btn{margin-top:10px}
 .btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 16px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
 .btn.p{background:var(--acc);border-color:var(--acc);color:var(--accInk)}

@@ -32,7 +32,7 @@ Live nur zusammen, nach Anwaltsprüfung und Freigabe (siehe `SICHERHEIT.md`).
 ```
 python3 -I tools/build_tiles.py <entpackte-kacheln> karten/koeln/v1
 python3 tools/build_pois.py <entpackte-kacheln>/15 daten/koeln/2026.1/strassen.json daten/koeln/2026.1/nahversorgung.json   # Nahversorgung fuer den Wertbericht (braucht mapbox-vector-tile)
-python3 -I tools/build_data.py --jahr 2026 --irw <IRW_2026_Polygon> --gebref <koeln.txt> --plz <DE.txt>
+python3 -I tools/build_data.py --jahr 2026 --irw <IRW_2026_Polygon> --gebref <koeln.txt> --plz <DE.txt> --brw <BRW_2026_Polygon>
 ```
 
 Offen: Herkunft des Marktindex (`index.json`) belegen; Stichtagswerte 2022–2025 (Phase 2).
@@ -63,3 +63,9 @@ Produktion erst nach Freigabe: `FREIGABE=1 sh deploy.sh`, Deploy, `./check-live.
 - Mit Kontakt-Haekchen geht eine Mail an `MAIL_AN` (Standard verwaltung@heimkauf.de), Antwort-an = Nutzer.
 - Interne Liste: `/intern/leads/` (noindex, kein Link von aussen), Daten ueber `GET /api/intern/leads` mit `Authorization: Bearer <ADMIN_TOKEN>`. CSV-Export im Browser.
 - Tests: `ADMIN_TOKEN=... API_BASIS=... node --test tests/api.test.mjs`.
+
+## Adressen ohne eigene Lage (ENGINE 1.1)
+
+- `--brw`: Bodenrichtwerte NRW (Shape, opengeodata.nrw.de, dl-de/zero-2-0). Je Adresse ohne eigene Lage ein Lagefaktor `fe`/`fh` (70-130 %), Modell und Leave-one-out-Fehler im Kopf von `tools/build_data.py` und in `pruefbericht.json`.
+- `bewerte(z, angaben, K, {entf, lf})`: Faktor, Spanne +4 Punkte +1 je km (max. +12), Genauigkeit gut/mittel/grob (grob ab 1,5 km).
+- Migration `0003_lagefaktor.sql`: `properties.lage_faktor`.

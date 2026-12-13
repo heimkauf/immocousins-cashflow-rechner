@@ -60,3 +60,15 @@ test('Koeffizienten und Index vollständig', () => {
   for (const f of ['bj', 'fl', 'wf']) assert.ok(K.h[f].length > 2);
   for (const t of ['1', '2']) for (const s of ['l', 'r']) assert.equal(I.werte[t][s].length, 12);
 });
+
+test('Lagefaktor: jede Adresse ohne eigene Lage hat fe/fh zwischen 70 und 130', () => {
+  const D2 = new URL('../daten/koeln/2026.1/', import.meta.url);
+  for (const f of readdirSync(new URL('hausnr/', D2))) {
+    const d = JSON.parse(readFileSync(new URL('hausnr/' + f, D2)));
+    for (const liste of Object.values(d)) for (const a of liste) {
+      if (a.length <= 5) continue;
+      assert.equal(a.length, 9, JSON.stringify(a));
+      assert.ok(a[7] >= 70 && a[7] <= 130 && a[8] >= 70 && a[8] <= 130, JSON.stringify(a));
+    }
+  }
+});

@@ -5,7 +5,7 @@
  * Aufbau und Verhalten wie im abgenommenen Prototyp (Artefakt 12.12.2026).
  */
 import { bewerte, runde, standardwert, verteilung, rang, miete, seite, zoneFuerPunkt, imPolygon } from '/shared/wert.js';
-import { neueSuche, ortAusAdresse, lonlat, norm } from '/shared/suche.js';
+import { neueSuche, ortAusAdresse, lonlat, norm, lageVon } from '/shared/suche.js';
 import { anmeldeFormular, api } from '/shared/anmeldung.js';
 import { HAFTUNG, INTERESSENKONFLIKT, MIETHINWEIS, RUECKRECHNUNG } from '/shared/texte.js';
 
@@ -136,7 +136,7 @@ const nadelWeg = () => { if (marker) marker.remove(); };
 const fliege = (o) => { if (map) map.flyTo({ ...o, padding: rand() }); };
 
 /* ---------- Rechnen ---------- */
-const rechne = z => bewerte(z, S.o[z.t], K);
+const rechne = z => bewerte(z, S.o[z.t], K, z === sel ? lageVon(ort, z.t) : undefined);
 const mieteM2 = z => miete(z, MED[1], K);
 const prozent = z => rang(z, ZB[z.t], K);
 
@@ -158,7 +158,7 @@ function zeige() {
     return;
   }
   const z = sel, r = rechne(z), pct = prozent(z), rt = mieteM2(z), titel = ort && ort.label ? ort.label : z.n;
-  $('sum').innerHTML = `<div><h1>${esc(titel)}</h1><p>${ort && ort.label ? esc(z.n) + ' · ' : ''}${t === 1 ? 'Kaufpreis Wohnung' : 'Kaufpreis Haus'}</p></div><div class="pr"><b>${m2t(r.eurM2)} €/m²</b><small>${o.wf} m² · Bj. ${o.bj}${o.verm ? ' · vermietet' : ''}</small></div><div class="more">Deinen Wert berechnen</div>`;
+  $('sum').innerHTML = `<div><h1>${esc(titel)}</h1><p>${ort && ort.label ? (ort.d && ort.d[t - 1] ? 'nahe ' : '') + esc(z.n) + ' · ' : ''}${t === 1 ? 'Kaufpreis Wohnung' : 'Kaufpreis Haus'}</p></div><div class="pr"><b>${m2t(r.eurM2)} €/m²</b><small>${o.wf} m² · Bj. ${o.bj}${o.verm ? ' · vermietet' : ''}</small></div><div class="more">Deinen Wert berechnen</div>`;
   const weit = ort && ort.d && ort.d[t - 1] ? ort.d[t - 1] : 0;
   $('body').innerHTML = `
   <h2>Deine ${t === 1 ? 'Wohnung' : 'Immobilie'}</h2>
@@ -179,13 +179,14 @@ function zeige() {
   <div class="res" aria-live="polite">
    <div class="k">Geschätzter Marktwert</div>
    <div class="v">${eur(r.wert)}</div>
-   <div class="rg">Spanne ${eur(r.von)} bis ${eur(r.bis)}</div>
+   <div class="rg">Spanne ${eur(r.von)} bis ${eur(r.bis)} · Genauigkeit <b>${{ gut: 'gut', mittel: 'mittel', grob: 'grob' }[r.konfidenz]}</b></div>
    <div class="meta"><span><b>${m2t(r.eurM2)} €</b>pro m²</span>${rt ? `<span><b>ca. ${m2t(rt * o.wf)} €</b>Kaltmiete/Monat</span><span><b>${(r.wert / (rt * o.wf * 12)).toFixed(1).replace('.', ',')}-fach</b>Jahresmiete</span>` : ''}</div>
    ${rt ? `<p class="hinweis">Miete: ${esc(MIETHINWEIS)}</p>` : ''}
    <div class="scale" aria-hidden="true"><i style="left:${Math.max(1, Math.min(99, pct))}%"></i></div>
    <p>Teurer als <b>${pct} %</b> der Kölner ${t === 1 ? 'Wohnlagen' : 'Hauslagen'}.</p>
    ${o.verm ? `<p class="note">Vermietet: ${t === 1 ? '6' : '5'} % Abschlag gegenüber frei eingerechnet, wie es der Markt in Köln zeigt.</p>` : ''}
-   ${weit ? `<p class="note">Für diese Adresse gibt es zu wenige ${t === 1 ? 'Wohnungs' : 'Haus'}verkäufe direkt vor Ort. Gerechnet mit der nächsten Vergleichslage ${esc(z.n)} (ca. ${(weit / 10).toFixed(1).replace('.', ',')} km entfernt).</p>` : ''}
+   ${weit ? `<div class="genau ${r.konfidenz}"><b>${r.konfidenz === 'grob' ? 'Grobe Schätzung' : 'Schätzung mit Nachbarlagen'}</b><p>Direkt an dieser Adresse gibt es zu wenige ${t === 1 ? 'Wohnungs' : 'Haus'}verkäufe. Gerechnet mit den nächsten Vergleichslagen (${esc(z.n)}, ca. ${(weit / 10).toFixed(1).replace('.', ',')} km entfernt) und angepasst an das Bodenpreisniveau vor Ort. Deshalb ist die Spanne breiter.</p>${r.konfidenz === 'grob' ? '<a class="btn" id="genau" href="/ankauf/?von=atlas-genau">Genaue Bewertung anfragen</a>' : ''}</div>` : ''}
+   ${ort && ort.mitte ? '<p class="note">Ohne Hausnummer rechnen wir mit der Mitte der Straße. Mit Hausnummer wird es genauer.</p>' : ''}
    <p class="hinweis">${esc(HAFTUNG)}</p>
    <div class="btns"><button class="btn p" id="share">Ergebnis teilen</button><button class="btn" id="copy">Kopieren</button></div>
   </div>
@@ -211,7 +212,7 @@ function vormerkung() {
   if (!sel) return null;
   const ll = ort && ort.ll ? ort.ll : [sel.lx, sel.ly];
   return {
-    art: S.t, zone_id: String(sel.id), zone_entf: ort && ort.d ? ort.d[S.t - 1] || 0 : 0,
+    art: S.t, zone_id: String(sel.id), zone_entf: ort && ort.d ? ort.d[S.t - 1] || 0 : 0, lage_faktor: ort && ort.lf ? ort.lf[S.t - 1] : 100,
     strasse: ort && ort.strasse ? ort.strasse : '', hausnr: ort && ort.hausnr ? ort.hausnr : '',
     lon: Math.round(ll[0] * 1e5) / 1e5, lat: Math.round(ll[1] * 1e5) / 1e5,
     lage: sel.n, angaben: S.o[S.t],
@@ -224,6 +225,7 @@ const body = $('body');
 body.addEventListener('click', e => {
   const zb = e.target.closest('[data-z]');
   if (zb) { ort = null; waehle(Z[+zb.dataset.z], { fly: true }); nadelWeg(); return; }
+  if (e.target.id === 'genau') merkeVor();
   if (e.target.id === 'share') return teilen();
   if (e.target.id === 'copy') return kopiere(e.target);
   if (e.target.id === 'save') return anmelden();
@@ -375,7 +377,7 @@ async function nimm(it) {
     const st = it.st, [dx, dy, e, h, de, dh] = st.mitte, bb = st.bb;
     q.value = it.label + ' '; q.focus();
     if (map) map.fitBounds([lonlat(bb[0], bb[1]), lonlat(bb[2], bb[3])], { padding: rand(), maxZoom: 16, duration: 900 });
-    ort = { label: it.label, strasse: st.name, hausnr: '', ll: lonlat(dx, dy), zz: [e, h], d: [de, dh] };
+    ort = { label: it.label, strasse: st.name, hausnr: '', ll: lonlat(dx, dy), zz: [e, h], d: [de, dh], lf: [st.mitte[6], st.mitte[7]], mitte: true };
     nadel(ort.ll); waehle(Z[S.t === 1 ? e : h]);
     suche.nummern(st).then(() => vorschlagen());
   } else if (it.ty === 'plz') {

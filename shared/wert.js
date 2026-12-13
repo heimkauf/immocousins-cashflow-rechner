@@ -10,7 +10,7 @@
  *   K            Inhalt von koeff.json
  */
 
-export const ENGINE = '1.0.0';
+export const ENGINE = '1.1.0';
 
 const stufe = (v, t) => { for (const [m, f] of t) if (v <= m) return f; return t[t.length - 1][1]; };
 const glSchluessel = g => g === 0 ? 'eg' : g <= 2 ? '12' : g <= 5 ? '35' : '6';
@@ -62,11 +62,27 @@ export function standardwert(z, K) {
 }
 
 /**
+ * Lage ausserhalb einer eigenen Lage (Adresse liegt in keiner):
+ *   entf  Entfernung zur naechsten Lage in 100 m (0 = eigene Lage)
+ *   lf    Lagefaktor in Prozent aus dem Bodenpreisniveau vor Ort (tools/build_data.py), 100 = keiner
+ * Liefert Faktor, Zuschlag zur Spanne und Konfidenz ('gut' | 'mittel' | 'grob').
+ * Zuschlag: 4 Prozentpunkte plus 1 je km, hoechstens 12. Grob ab 1,5 km.
+ */
+export function lagegenauigkeit(lage = {}) {
+  const entf = Math.max(0, +lage.entf || 0);
+  const lf = Math.max(70, Math.min(130, +lage.lf || 100));
+  if (!entf) return { faktor: 1, zuschlag: 0, konfidenz: 'gut', km: 0 };
+  const km = entf / 10;
+  return { faktor: lf / 100, zuschlag: Math.min(0.12, 0.04 + 0.01 * km), konfidenz: km >= 1.5 ? 'grob' : 'mittel', km };
+}
+
+/**
  * Schaetzung fuer eine Immobilie.
- * @returns {{eurM2:number, wert:number, von:number, bis:number, faktoren:{name:string, faktor:number}[]}}
+ * @param lage optional {entf, lf}, siehe lagegenauigkeit()
+ * @returns {{eurM2:number, wert:number, von:number, bis:number, konfidenz:string, faktoren:{name:string, faktor:number}[]}}
  *   ungerundet; zum Anzeigen und Speichern runde().
  */
-export function bewerte(z, angaben, K) {
+export function bewerte(z, angaben, K, lage) {
   const o = angaben;
   const norm = faktorliste(z.t, normobjekt(z), K);
   const eigen = faktorliste(z.t, o, K);
@@ -77,10 +93,12 @@ export function bewerte(z, angaben, K) {
   });
   const zu = K.zustand[o.zu] || K.zustand.n;
   if (zu.f !== 1) faktoren.push({ name: 'Zustand ' + zu.l, faktor: zu.f });
-  const eurM2 = lagewert(z, o, K) * zu.f;
+  const lg = lagegenauigkeit(lage);
+  if (Math.abs(lg.faktor - 1) > 1e-9) faktoren.push({ name: 'Lage vor Ort', faktor: lg.faktor });
+  const eurM2 = lagewert(z, o, K) * zu.f * lg.faktor;
   const wert = eurM2 * o.wf;
-  const sp = o.zu === 'n' ? K.spanne.normal : K.spanne.sonst;
-  return { eurM2, wert, von: wert * (1 - sp), bis: wert * (1 + sp), faktoren };
+  const sp = (o.zu === 'n' ? K.spanne.normal : K.spanne.sonst) + lg.zuschlag;
+  return { eurM2, wert, von: wert * (1 - sp), bis: wert * (1 + sp), konfidenz: lg.konfidenz, faktoren };
 }
 
 /** Rundung wie auf der Seite: Werte auf 1.000 €, €/m² auf 10 €. */

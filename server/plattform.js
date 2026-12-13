@@ -202,6 +202,7 @@ export function pruefeImmobilie(d, teilweise = null) {
     if (!z) return { fehler: 'Lage nicht gefunden. Bitte Adresse erneut suchen.' };
     v.zone_id = String(z.id);
     v.zone_entf = Math.max(0, Math.min(500, parseInt(d.zone_entf, 10) || 0));
+    v.lage_faktor = v.zone_entf ? Math.max(70, Math.min(130, parseInt(d.lage_faktor, 10) || 100)) : 100;
   }
   if (d.lon !== undefined || !teilweise) {
     const lon = +d.lon, lat = +d.lat;
@@ -285,7 +286,7 @@ export async function meldeLead(env, request, u, { art, text }) {
 /** Text einer Immobilie fuer die Lead-Mail */
 export function immobilieText(p) {
   const a = p.angaben, z = zone(p.zone_id, p.art);
-  const w = z ? runde(bewerte(z, a, K)) : null;
+  const w = z ? runde(bewerte(z, a, K, lageAus(p))) : null;
   return [
     'Vorhaben: ' + verkaufText(p),
     'Adresse: ' + [p.strasse, p.hausnr].filter(Boolean).join(' ') + ', Köln (' + (z ? z.n : 'Lage ' + p.zone_id) + ')',
@@ -313,9 +314,11 @@ export async function vorhabenFolgen(env, request, u, nachher, vorher = null) {
 }
 
 /** Rechnet mit dem eigenen Modul und schreibt einen Schnappschuss. */
-export function schnappschuss(db, propertyId, art, zoneId, angaben, anlass) {
+export const lageAus = w => ({ entf: w.zone_entf || 0, lf: w.lage_faktor || 100 });
+
+export function schnappschuss(db, propertyId, art, zoneId, angaben, anlass, lage) {
   const z = zone(zoneId, art);
-  const r = runde(bewerte(z, angaben, K));
+  const r = runde(bewerte(z, angaben, K, lage));
   const stmt = db.prepare('INSERT INTO valuations (id, property_id, erstellt, anlass, datenstand, engine, angaben_json, zone_id, eur_m2, wert, von, bis) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(neueId(), propertyId, jetzt(), anlass, DATENSTAND, ENGINE, JSON.stringify(angaben), String(zoneId), r.eurM2, r.wert, r.von, r.bis);
   return { stmt, ergebnis: r };
@@ -329,10 +332,10 @@ export async function anzahlImmobilien(db, userId) {
 /** Legt eine geprüfte Immobilie samt erstem Schnappschuss an. */
 export async function legeAn(db, userId, w) {
   const id = neueId(), t = jetzt();
-  const ins = db.prepare('INSERT INTO properties (id, user_id, bezeichnung, region, strasse, hausnr, plz, ort, lon, lat, art, zone_id, zone_entf, angaben_json, kaufjahr, kaufpreis, kaltmiete, erstellt, geaendert, vorhaben, verkauf_zeitraum, kontakt, vorhaben_geaendert) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+  const ins = db.prepare('INSERT INTO properties (id, user_id, bezeichnung, region, strasse, hausnr, plz, ort, lon, lat, art, zone_id, zone_entf, angaben_json, kaufjahr, kaufpreis, kaltmiete, erstellt, geaendert, vorhaben, verkauf_zeitraum, kontakt, vorhaben_geaendert, lage_faktor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(id, userId, w.bezeichnung ?? null, 'koeln', w.strasse, w.hausnr ?? null, null, 'Köln', w.lon, w.lat, w.art, w.zone_id, w.zone_entf || 0, JSON.stringify(w.angaben), w.kaufjahr ?? null, w.kaufpreis ?? null, w.kaltmiete ?? null, t, t,
-      w.vorhaben || 'beobachten', w.verkauf_zeitraum ?? null, w.kontakt ? 1 : 0, w.vorhaben && w.vorhaben !== 'beobachten' ? t : null);
-  const s = schnappschuss(db, id, w.art, w.zone_id, w.angaben, 'anlage');
+      w.vorhaben || 'beobachten', w.verkauf_zeitraum ?? null, w.kontakt ? 1 : 0, w.vorhaben && w.vorhaben !== 'beobachten' ? t : null, w.lage_faktor || 100);
+  const s = schnappschuss(db, id, w.art, w.zone_id, w.angaben, 'anlage', lageAus(w));
   await db.batch([ins, s.stmt]);
   return id;
 }
@@ -341,7 +344,7 @@ export async function legeAn(db, userId, w) {
 export function immobilieAus(r) {
   return {
     id: r.id, bezeichnung: r.bezeichnung, strasse: r.strasse, hausnr: r.hausnr, ort: r.ort,
-    lon: r.lon, lat: r.lat, art: r.art, zone_id: r.zone_id, zone_entf: r.zone_entf,
+    lon: r.lon, lat: r.lat, art: r.art, zone_id: r.zone_id, zone_entf: r.zone_entf, lage_faktor: r.lage_faktor ?? 100,
     lage: (zone(r.zone_id, r.art) || {}).n || '', angaben: JSON.parse(r.angaben_json),
     kaufjahr: r.kaufjahr, kaufpreis: r.kaufpreis, kaltmiete: r.kaltmiete, erstellt: r.erstellt, geaendert: r.geaendert,
     vorhaben: r.vorhaben || 'beobachten', verkauf_zeitraum: r.verkauf_zeitraum ?? null, kontakt: !!r.kontakt, vorhaben_geaendert: r.vorhaben_geaendert ?? null,

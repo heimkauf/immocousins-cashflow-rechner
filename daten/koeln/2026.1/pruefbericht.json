@@ -7,5 +7,25 @@
  "adressen_ohne_wohnlage": 84173,
  "adressen_ohne_hauslage": 72691,
  "median_wert_wohnung": 3950,
- "median_wert_haus": 4100
+ "median_wert_haus": 4100,
+ "bodenwert_modell": {
+  "1": {
+   "beta": 0.492,
+   "lagen": 59,
+   "loo_rmse_naechste_lage": 0.11,
+   "loo_rmse_modell": 0.084,
+   "faktor_p10": 87,
+   "faktor_median": 98,
+   "faktor_p90": 106
+  },
+  "2": {
+   "beta": 0.712,
+   "lagen": 69,
+   "loo_rmse_naechste_lage": 0.149,
+   "loo_rmse_modell": 0.1,
+   "faktor_p10": 86,
+   "faktor_median": 102,
+   "faktor_p90": 127
+  }
+ }
 }
