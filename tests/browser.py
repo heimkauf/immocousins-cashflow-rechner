@@ -61,8 +61,8 @@ with sync_playwright() as p:
     pg.wait_for_timeout(800)
     lp = pg.inner_text('.res .v')
     pruefe(lp.endswith('€/m²'), f'Ohne Konto nur Lagepreis pro m²: {lp}')
-    pruefe(pg.locator('#body button[data-k="wf"]').count() == 0 and pg.locator('#iwf').count() == 0, 'Ohne Konto keine Eingabe von Wohnfläche, Baujahr usw.')
-    pruefe(pg.locator('#rechnen').count() == 1, 'Knopf "Kostenlos Wert berechnen" da')
+    pruefe(pg.locator('.res').count() == 1 and pg.locator('.maske').count() == 1, 'Ohne Konto: eigener Wert nur verschwommen')
+    pruefe(pg.locator('#freischalten').count() == 1 and pg.locator('#iwf').count() == 1, 'Angaben eintragbar, Knopf "Wert kostenlos freischalten" da')
     pg.screenshot(path=f'{AUS}/4-lagepreis.png', full_page=False)
     pg.evaluate("document.querySelector('.gate').scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
     pg.screenshot(path=f'{AUS}/4b-gate.png')
@@ -76,8 +76,12 @@ with sync_playwright() as p:
 
     pruefe(pg.evaluate("localStorage.getItem('ic_atlas')") is None, 'Ohne Häkchen nichts im localStorage')
     pruefe(pg.evaluate("sessionStorage.getItem('ic_atlas')") is not None, 'Eingaben nur im sessionStorage')
+    pruefe(pg.locator('#merk').count() == 0, 'Ohne Konto kein Merken-Häkchen')
 
-    pg.click('#rechnen')
+    pg.fill('#iwf', '82'); pg.press('#iwf', 'Tab'); pg.wait_for_timeout(300)
+    pg.fill('#ibj', '1962'); pg.press('#ibj', 'Tab'); pg.wait_for_timeout(300)
+    pruefe('82 m²' in pg.inner_text('.zu-wert'), 'Angaben fließen in die Vorschau')
+    pg.click('#freischalten')
     pg.wait_for_selector('#am')
     email = f'browser-{int(time.time())}@beispiel.de'
     pg.fill('#am', email)
@@ -88,15 +92,9 @@ with sync_playwright() as p:
     code = codes['start']['entwicklung']['code']
     pg.fill('#cc', code)
     pg.click('#cf button[type=submit]')
-    pg.wait_for_url('**/konto/neu/**', timeout=15000)
-    pg.wait_for_selector('#vorschau:not([hidden])', timeout=15000)
-    pruefe('Venloer Straße 1' in pg.input_value('#q'), 'Nach Anmeldung: Adresse aus dem Atlas vorbelegt')
-    pg.fill('#f-wf', '82'); pg.fill('#f-bj', '1962'); pg.wait_for_timeout(300)
-    pg.screenshot(path=f'{AUS}/6b-neu-vorbelegt.png', full_page=True)
-    pg.click('#nf button[type=submit]')
     pg.wait_for_url('**/konto/immobilie/**', timeout=15000)
     pg.wait_for_selector('.diagramm svg', timeout=10000)
-    pruefe('Venloer' in pg.inner_text('h1') and '82 m²' in pg.inner_text('.lead'), 'Immobilie mit eigenen Angaben gespeichert')
+    pruefe('Venloer' in pg.inner_text('h1') and '82 m²' in pg.inner_text('.lead'), 'Nach Anmeldung: Immobilie mit den eingetragenen Angaben gespeichert')
     pg.screenshot(path=f'{AUS}/7-konto-immobilie.png', full_page=True)
 
     # Mit Konto: voller Rechner im Atlas

@@ -146,7 +146,7 @@ const prozent = z => rang(z, ZB[z.t], K);
 
 /* ---------- Darstellung ---------- */
 const chip = (k, v, l, an) => `<button data-k="${k}" data-v="${esc(v)}" aria-pressed="${an}">${l}</button>`;
-const fuss = () => `<label class="merken"><input type="checkbox" id="merk"${merken ? ' checked' : ''}> <span>Meine Eingaben auf diesem Gerät merken. Ohne Häkchen ist alles weg, sobald du den Tab schließt.</span></label>
+const fuss = () => `${mitKonto() ? `<label class="merken"><input type="checkbox" id="merk"${merken ? ' checked' : ''}> <span>Meine Eingaben auf diesem Gerät merken. Ohne Häkchen ist alles weg, sobald du den Tab schließt.</span></label>` : ''}
  <p class="fine">${esc(HAFTUNG)} Abgeleitet aus echten, notariell beurkundeten Kaufpreisen in Köln. <a href="/preisatlas/methodik/">So rechnen wir</a> · <a href="/datenschutz/#preisatlas">Datenschutz</a> · <a href="/impressum/">Impressum</a>. Kartendaten © OpenStreetMap-Mitwirkende, Protomaps. PLZ-Zentren: GeoNames (CC BY 4.0).</p>`;
 
 function zeige() {
@@ -206,7 +206,7 @@ function zeige() {
 
 /** Ohne Konto: nur Lagepreis pro m², Spanne, Rang, Entwicklung. Eigener Wert nach kostenloser Anmeldung. */
 function zeigeLage() {
-  const z = sel, t = S.t, r = lagepreis(z), pct = prozent(z), rt = mieteM2(z), titel = ort && ort.label ? ort.label : z.n;
+  const z = sel, t = S.t, o = S.o[t], r = lagepreis(z), pct = prozent(z), rt = mieteM2(z), titel = ort && ort.label ? ort.label : z.n;
   const weit = ort && ort.d && ort.d[t - 1] ? ort.d[t - 1] : 0, wort = t === 1 ? 'Wohnung' : 'Haus';
   $('sum').innerHTML = `<div><h1>${esc(titel)}</h1><p>${ort && ort.label ? (weit ? 'nahe ' : '') + esc(z.n) + ' · ' : ''}Lagepreis ${wort}</p></div><div class="pr"><b>${m2t(r.eurM2)} €/m²</b><small>Stand 01.01.2026</small></div><div class="more">Deinen Wert berechnen</div>`;
   $('body').innerHTML = `
@@ -221,11 +221,23 @@ function zeigeLage() {
    ${ort && ort.mitte ? '<p class="note">Ohne Hausnummer rechnen wir mit der Mitte der Straße. Mit Hausnummer wird es genauer.</p>' : ''}
    <div class="btns"><button class="btn" id="share">Teilen</button><button class="btn" id="copy">Kopieren</button></div>
   </div>
-  <div class="gate">
+  <div class="gate" id="gate">
+   <span class="gate-badge">Kostenlos</span>
    <h3>Was ist deine ${t === 1 ? 'Wohnung' : 'Immobilie'} wert?</h3>
-   <ul><li>Marktwert mit Spanne für deine Wohnfläche, dein Baujahr und deinen Zustand</li><li>Wertbericht als PDF mit Lagekarte und Luftbild</li><li>Wertentwicklung im Blick behalten</li></ul>
-   <button class="btn p" id="rechnen">Kostenlos Wert berechnen</button>
-   <small>Nur deine E-Mail-Adresse, kein Passwort.</small>
+   <p class="gate-sub">Trag deine Eckdaten ein und schalte deinen Marktwert frei.</p>
+   <div class="f"><div class="lb">Wohnfläche <b>${o.wf} m²</b></div><div class="row"><div class="chips">${(t === 1 ? [40, 60, 80, 100, 120] : [100, 130, 160, 200]).map(n => chip('wf', n, n + ' m²', o.wf === n)).join('')}</div><div class="num"><input id="iwf" inputmode="numeric" value="${o.wf}" aria-label="Wohnfläche in m²"><span>m²</span></div></div></div>
+   <div class="f"><div class="lb">Baujahr <b>${o.bj}</b></div><div class="row"><div class="chips">${BJC.map(([l, y]) => chip('bj', y, l, stufe(o.bj, [[1949, 1935], [1979, 1965], [1999, 1990], [2009, 2005], [9999, 2015]]) === y)).join('')}</div><div class="num"><input id="ibj" inputmode="numeric" value="${o.bj}" aria-label="Baujahr"></div></div></div>
+   <div class="f"><div class="lb">Zustand</div><div class="chips">${Object.entries(K.zustand).map(([k, v]) => chip('zu', k, v.l[0].toUpperCase() + v.l.slice(1), o.zu === k)).join('')}</div></div>
+   <div class="f"><div class="lb">Aktuell</div><div class="chips">${chip('verm', '0', 'Frei', !o.verm)}${chip('verm', '1', 'Vermietet', o.verm)}</div></div>
+   <div class="zu-wert">
+    <div class="k">Dein Marktwert</div>
+    <div class="maske" aria-label="Wert nach Anmeldung sichtbar"><span aria-hidden="true">${'8'.repeat(Math.max(3, String(Math.round(o.wf * r.eurM2 / 1000)).length))}.000 €</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i></div>
+    <div class="rg">Mit Spanne, für ${o.wf} m², Baujahr ${o.bj}, ${o.verm ? 'vermietet' : 'frei'}</div>
+   </div>
+   <button class="btn p" id="freischalten">Wert kostenlos freischalten</button>
+   <small class="gate-vertrauen">Nur E-Mail-Adresse, kein Passwort. Daten bleiben in der EU, jederzeit löschbar.</small>
+   <figure class="mini-bericht"><img src="/preisatlas/bericht-vorschau.webp" alt="Vorschau: Wertbericht als PDF mit Lagekarte und Luftbild" width="720" height="420" loading="lazy"></figure>
+   <ul><li><b>Dein Marktwert mit Spanne</b>, berechnet für deine Angaben</li><li><b>Wertbericht als PDF</b> mit Lagekarte, Luftbild und Vergleichslagen</li><li><b>Wertentwicklung im Blick:</b> wir sagen dir Bescheid, wenn es neue Marktdaten gibt</li></ul>
   </div>
   ${verlauf(z)}
   <div class="cta"><h3>Du willst verkaufen?</h3><p>Wir kaufen Immobilien in Köln direkt an. Ankaufsangebot in 48 Stunden, ohne Makler.</p><a class="btn" href="/ankauf/?von=atlas">Ankaufsangebot anfragen</a><p class="hinweis">${esc(INTERESSENKONFLIKT)}</p></div>
@@ -265,6 +277,7 @@ body.addEventListener('click', e => {
   if (e.target.id === 'save') return anmelden();
   if (e.target.id === 'pdfb') return anmelden('bericht');
   if (e.target.id === 'rechnen') return anmelden('eingeben');
+  if (e.target.closest('#freischalten, .maske')) return anmelden();
   const b = e.target.closest('button[data-k]'); if (!b) return;
   const o = S.o[S.t], k = b.dataset.k, v = b.dataset.v;
   o[k] = ['verm', 'hoch', 'keller', 'zfh'].includes(k) ? v === '1' : ['wf', 'bj', 'fl'].includes(k) ? +v : v;
@@ -388,7 +401,7 @@ async function anmelden(ziel) {
     ? { vormerkung: { ...vm, ziel: 'eingeben' }, titel: 'Deinen Wert berechnen', text: 'Kostenlos. Wir schicken dir einen Anmeldelink und einen Code. Danach gibst du Wohnfläche, Baujahr und Zustand ein. Kein Passwort.' }
     : mitBericht
       ? { vormerkung: { ...vm, ziel: 'bericht' }, titel: 'Wertbericht als PDF', text: 'Kostenlos. Wir schicken dir einen Anmeldelink, danach lädst du den Bericht herunter. Kein Passwort.' }
-      : { vormerkung: vm });
+      : { vormerkung: vm, titel: 'Deinen Wert freischalten', text: 'Kostenlos. Wir schicken dir einen Link und einen Code. Danach siehst du deinen Wert und kannst den PDF-Bericht laden. Kein Passwort.' });
   oeffne('login'); formular.fokus();
 }
 $('lx').onclick = () => schliesse('login');

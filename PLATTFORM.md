@@ -77,6 +77,7 @@ Produktion erst nach Freigabe: `FREIGABE=1 sh deploy.sh`, Deploy, `./check-live.
 - Foto- und Dokumenten-Upload ("Verkaufsmappe") erst nach dem Start (R2 EU, verschlüsselt, Freigabe durch Nutzer, Anwalt).
 
 ## Schnell-Check ohne Konto (Navid 13.12.)
-- Ohne Anmeldung zeigt der Atlas nur den Lagepreis pro m² (typisches Vergleichsobjekt, mit Lagefaktor der Adresse), Spanne, Rang, Miete/m², Preisentwicklung. Eingaben wie Wohnfläche, Baujahr, Zustand erst mit Konto.
-- Knopf "Kostenlos Wert berechnen" -> Anmeldung mit Vormerkung `ziel: 'eingeben'` -> nach dem Login `/konto/neu/#a=<Straße Nr>&t=<Art>` mit vorbelegter Adresse. Es wird nichts automatisch angelegt.
-- Mit Konto (Hinweis `ic_konto` im sessionStorage) zeigt der Atlas den vollen Rechner wie bisher. Reine Nutzerführung, keine Zugriffssperre: die Lagedaten sind öffentlich.
+- Ohne Anmeldung zeigt der Atlas den Lagepreis pro m² (typisches Vergleichsobjekt, mit Lagefaktor der Adresse), Spanne, Rang, Miete/m², Preisentwicklung.
+- Darunter der Kasten "Was ist deine Wohnung wert?": Eckdaten (Wohnfläche, Baujahr, Zustand, frei/vermietet) sind eintragbar, der eigene Marktwert bleibt verschwommen, bis man sich kostenlos anmeldet ("Wert kostenlos freischalten"). Die Angaben gehen als Vormerkung mit, nach dem Login ist die Immobilie mit Wert gespeichert. Dazu Vorschau des PDF-Berichts (preisatlas/bericht-vorschau.webp) und drei Nutzenpunkte.
+- Mit Konto (Hinweis `ic_konto` im sessionStorage) zeigt der Atlas den vollen Rechner. Reine Nutzerführung, keine Zugriffssperre: die Lagedaten sind öffentlich.
+- `ziel: 'eingeben'` (Login führt zu /konto/neu/#a=...) bleibt im Server als Alternative erhalten.
