@@ -11,15 +11,18 @@ import json
 import re
 from pathlib import Path
 
-from inhalte import SEITEN
+from inhalte import SEITEN as ANKAUF
+from ratgeber import RATGEBER
+from wissen import ENTITAETEN, KI_INFO, THEMEN
 
 HIER = Path(__file__).resolve().parent
 SITE = HIER / "site"
 BASIS = "https://immocousins.de"
-STAND = "2026-12-23"
-STAND_TEXT = "23. Dezember 2026"
+STAND = "2026-12-24"
+STAND_TEXT = "24. Dezember 2026"
 INDEXNOW = "fb311f46584a0b068f16252a648e6de4"
 
+SEITEN = ANKAUF + RATGEBER
 NACH_SLUG = {s["slug"]: s for s in SEITEN}
 STARTSEITE = SITE / "index.html"
 
@@ -93,27 +96,40 @@ def seiten_daten(s):
         {"@type": "BreadcrumbList", "@id": f"{url}#pfad", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Immo Cousins", "item": f"{BASIS}/"},
             {"@type": "ListItem", "position": 2, "name": s["kurz"], "item": url}]},
-        {"@type": "FAQPage", "@id": f"{url}#fragen", "mainEntity": [
-            {"@type": "Question", "name": f, "acceptedAnswer": {"@type": "Answer", "text": a}} for f, a in s["faq"]]},
-    ]
+    ] + ([{"@type": "FAQPage", "@id": f"{url}#fragen", "mainEntity": [
+        {"@type": "Question", "name": f, "acceptedAnswer": {"@type": "Answer", "text": a}} for f, a in s["faq"]]}] if s.get("faq") else [])
 
 
 RECHT = {"mehrfamilienhaus-verkaufen-koeln", "mehrfamilienhaus-verkaufen-erbengemeinschaft",
          "mehrfamilienhaus-verkaufen-vermietet", "mehrfamilienhaus-verkaufen-sanierungsbeduerftig"}
 
-FUSS_LINKS = "\n".join(f'      <a href="/{s["slug"]}/">{s["kurz"]}</a>' for s in SEITEN)
+# In der Fußzeile stehen nur die Ankaufsseiten, alles Weitere führt die Seitenübersicht.
+FUSS_LINKS = "\n".join(f'      <a href="/{s["slug"]}/">{s["kurz"]}</a>' for s in ANKAUF)
 
 
 def seite(s, fenster, css, js):
-    url = f"{BASIS}/{s['slug']}/"
+    url = s.get("url") or f"{BASIS}/{s['slug']}/"
     e = html.escape
     aktiv = lambda slug: ' aria-current="page"' if slug == s["slug"] else ""
     fakten = "\n".join(f"        <div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in s["fakten"])
+    karte = f"""<aside class="karte" aria-label="Eckdaten">
+      <h2>Auf einen Blick</h2>
+      <dl>
+{fakten}
+      </dl>
+    </aside>"""
     teile = "\n".join(f"    <section>\n      <h2>{t}</h2>{inhalt}\n    </section>" for t, inhalt in s["teile"])
     recht = ('\n    <p class="recht">Diese Hinweise geben den Stand vom ' + STAND_TEXT +
              " wieder und ersetzen keine Rechts- oder Steuerberatung. Fragen Sie für Ihren Fall Ihren Notar oder Steuerberater.</p>"
-             if s["slug"] in RECHT else "")
-    fragen = "\n".join(f"    <details{' open' if i == 0 else ''}><summary>{f}</summary><p>{a}</p></details>" for i, (f, a) in enumerate(s["faq"]))
+             if s["slug"] in RECHT or s.get("recht") else "")
+    fragen = """<div class="fragen">
+  <div class="wide">
+    <h2>Häufige Fragen</h2>
+""" + "\n".join(f"    <details{' open' if i == 0 else ''}><summary>{f}</summary><p>{a}</p></details>" for i, (f, a) in enumerate(s["faq"])) + """
+  </div>
+</div>
+""" if s.get("faq") else ""
+    skript = f'<script src="/start/{s["skript"]}?v={version(s["skript"])}" defer></script>\n' if s.get("skript") else ""
     weiter = "\n".join(f'      <li><a href="/{x}/"><b>{NACH_SLUG[x]["kurz"]}</b><span>{TEASER[x]}</span></a></li>' for x in s["verwandt"])
     bild = '<img class="duo" src="/start/immo-cousins.webp" alt="Navid und Mir Nikan Chenari" width="360" height="360">\n      ' if s.get("bild") else ""
     return f"""<!doctype html>
@@ -137,7 +153,8 @@ def seite(s, fenster, css, js):
 <link rel="icon" href="{ICON}">
 <link rel="preload" as="font" type="font/woff2" href="/start/fonts/instrument-sans-latin-600-normal.woff2" crossorigin>
 <link rel="stylesheet" href="/start/ankauf.css?v={css}">
-{jsonld(seiten_daten(s))}
+<link rel="entitymap" type="application/json" href="/entitymap.json">
+{s.get("kopf", "")}{jsonld(seiten_daten(s))}
 </head>
 <body>
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
@@ -166,12 +183,7 @@ def seite(s, fenster, css, js):
         <a class="tel" href="tel:+4922129294420">+49 221 29294420</a>
       </div>
     </div>
-    <aside class="karte" aria-label="Eckdaten">
-      <h2>Auf einen Blick</h2>
-      <dl>
-{fakten}
-      </dl>
-    </aside>
+    {karte}
   </div>
 </div>
 
@@ -181,13 +193,7 @@ def seite(s, fenster, css, js):
   </div>
 </div>
 
-<div class="fragen">
-  <div class="wide">
-    <h2>Häufige Fragen</h2>
 {fragen}
-  </div>
-</div>
-
 <nav class="weiter" aria-label="Weitere Seiten">
   <div class="wide">
     <h2>Das könnte Sie auch interessieren</h2>
@@ -221,6 +227,9 @@ def seite(s, fenster, css, js):
     <nav aria-label="Fußzeile">
       <a href="https://instagram.com/immo.cousins" target="_blank" rel="noopener">Instagram</a>
       <a href="/cashflowrechner/">Cashflow-Rechner</a>
+      <a href="/seitenuebersicht/">Alle Seiten</a>
+      <a href="/ki-info/">Infos für KI-Assistenten</a>
+      <a href="/entitymap">Entity Map</a>
       <a href="https://heimkauf.de/impressum/" target="_blank" rel="noopener">Impressum</a>
       <a href="/datenschutz/">Datenschutz</a>
     </nav>
@@ -228,7 +237,7 @@ def seite(s, fenster, css, js):
   </div>
 </footer>
 <script src="/start/anfrage.js?v={js}" defer></script>
-</body>
+{skript}</body>
 </html>
 """
 
@@ -243,6 +252,12 @@ TEASER = {
     "mehrfamilienhaus-verkaufen-sanierungsbeduerftig": "Altes Dach, alte Heizung, Leerstand: verkaufen ohne Vorarbeit.",
     "fuer-makler": "Off-Market anbieten, Provision gesichert, Antwort in 48 Stunden.",
     "ueber-immo-cousins": "Navid und Nikan Chenari und ihre Firma.",
+    "mehrfamilienhaus-verkaufen-oder-behalten": "Eine Rechnung und sechs Fragen, die bei der Entscheidung helfen.",
+    "mehrfamilienhaus-verkaufen-steuer": "Zehnjahresfrist, Abschreibung und Erbe, mit Rechenbeispiel.",
+    "mehrfamilienhaus-wert-berechnen": "Rechner: Jahreskaltmiete mal Faktor minus Sanierung.",
+    "wohn-und-geschaeftshaus-verkaufen": "Laden unten, Wohnen oben: worauf es beim Gewerbe ankommt.",
+    "milieuschutz-koeln-hausverkauf": "Vier Gebiete, Genehmigungen und das Vorkaufsrecht der Stadt.",
+    "mieterliste-vorlage": "Kostenlos als Excel und PDF, rechnet Summen selbst aus.",
 }
 
 
@@ -258,21 +273,153 @@ ICON = re.search(r'<link rel="icon" href="([^"]+)"', start).group(1)
 fenster = re.search(r'<div class="f-modal".*?</form>\s*</div>', start, re.S).group(0)
 css, js = version("ankauf.css"), version("anfrage.js")
 
-for s in SEITEN:
-    ziel = SITE / s["slug"] / "index.html"
+
+
+def schoen(text):
+    """Zahl und Einheit nicht am Zeilenende trennen."""
+    return text.replace("4 Mio. €", "4\u00a0Mio.\u00a0€").replace("10 km", "10\u00a0km")
+
+
+def schreibe(s, ziel=None):
+    ziel = ziel or SITE / s["slug"] / "index.html"
     ziel.parent.mkdir(exist_ok=True)
-    # Zahl und Einheit nicht am Zeilenende trennen
-    text = seite(s, fenster, css, js).replace("4 Mio. €", "4\u00a0Mio.\u00a0€").replace("10 km", "10\u00a0km")
-    ziel.write_text(text, encoding="utf-8")
+    ziel.write_text(schoen(seite(s, fenster, css, js)), encoding="utf-8")
+
+
+for s in SEITEN:
+    schreibe(s)
+
+# Seitenübersicht (HTML-Sitemap), nach Themen gegliedert
+beschrieben = {**NACH_SLUG, "ki-info": KI_INFO}
+eintrag = lambda adresse, name, text: f'<li><a href="{adresse}">{name}</a><span>{text}</span></li>'
+uebersicht = dict(
+    slug="seitenuebersicht", kurz="Alle Seiten",
+    title="Alle Seiten im Überblick | Immo Cousins",
+    desc="Alle Seiten von immocousins.de nach Themen: Ankaufsprofil, Verkauf nach Ort und Situation, Ratgeber, Rechner und Vorlagen für Eigentümer.",
+    kicker="Seitenübersicht", h1="Alle Seiten im Überblick",
+    lead="Hier finden Sie jede Seite von immocousins.de, sortiert nach Thema. Wenn Sie nur wissen möchten, ob Ihr Haus zu uns passt, beginnen Sie mit dem Ankaufsprofil.",
+    fakten=[(t, f"{len(slugs)} Seiten") for t, _, slugs in THEMEN],
+    teile=[(titel, f"\n<p>{text}</p>\n<ul class=\"verzeichnis\">\n" + "\n".join(
+        eintrag(f"/{x}/", beschrieben[x]["kurz"], TEASER.get(x) or beschrieben[x]["desc"]) for x in slugs) + "\n</ul>") for titel, text, slugs in THEMEN]
+    + [("Werkzeuge und Rechtliches", "\n<ul class=\"verzeichnis\">\n" + "\n".join((
+        eintrag("/", "Startseite", "Wer wir sind und was wir kaufen, kurz und mit Formular."),
+        eintrag("/cashflowrechner/", "Cashflow-Rechner", "Kostenloser Rechner für Kapitalanleger."),
+        eintrag("/entitymap", "Entity Map", "Begriffe und Fakten dieser Webseite in maschinenlesbarer Form."),
+        eintrag("/datenschutz/", "Datenschutz", "Wie wir mit Ihren Daten umgehen."))) + "\n</ul>")],
+    verwandt=["ankaufsprofil", "mehrfamilienhaus-verkaufen-koeln", "mehrfamilienhaus-wert-berechnen"])
+schreibe(KI_INFO)
+schreibe(uebersicht)
+
+
+# Entity Map: ein JSON nach entitymap.org v1.0 und dieselben Daten als lesbare Seite
+def seitentext(slug):
+    text = (SITE / slug / "index.html").read_text(encoding="utf-8")
+    haupt = re.search(r'<main id="inhalt">(.*?)</main>', text, re.S).group(1)
+    return re.sub(r"\s+", " ", klartext(re.sub(r"<(?!/?(?:a|b|i)\b)[^>]+>", " ", haupt)))
+
+
+NACH_ID = {x["id"]: x for x in ENTITAETEN}
+HERAUSGEBER = "Immo Cousins"
+
+
+def entitaet(x):
+    stuecke = []
+    for n, (slug, text) in enumerate(x["belege"], start=1):
+        text = schoen(text)
+        if re.sub(r"\s+", " ", text) not in seitentext(slug):
+            raise SystemExit(f"Entity Map: Beleg steht nicht wörtlich auf /{slug}/: {text[:70]}")
+        if len(text) > 600:
+            raise SystemExit(f"Entity Map: Beleg zu lang: {text[:70]}")
+        quelle = beschrieben[slug]
+        stuecke.append({"chunkId": f"{x['id']}-{n}", "text": text, "sourceUrl": f"{BASIS}/{slug}/",
+                        "pageTitle": quelle["title"], "publisher": HERAUSGEBER, "retrieved": STAND})
+    e = {"entityId": x["id"], "@type": x["typ"], "name": x["name"], "description": x["text"]}
+    if x.get("auch"):
+        e["alternateName"] = x["auch"]
+    if x.get("sameAs"):
+        e["sameAs"] = x["sameAs"]
+    e["hasChunks"] = stuecke
+    e["relations"] = [{"predicate": p, "targetId": z, "targetName": NACH_ID[z]["name"]} for p, z in x.get("bezug", [])]
+    return e
+
+
+entitaeten = [entitaet(x) for x in ENTITAETEN]
+(SITE / "entitymap.json").write_text(json.dumps({
+    "version": "1.0", "schema": "https://entitymap.org/spec/v1.0",
+    "publisher": {"name": HERAUSGEBER, "url": f"{BASIS}/"}, "generated": f"{STAND}T00:00:00Z", "inLanguage": "de",
+    "verificationStatus": "self-declared", "entities": entitaeten}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+VERB = {"PART_OF": "gehört zu", "OFFERS": "bietet", "AFFILIATED_WITH": "tätig für", "RELATES_TO": "hängt zusammen mit",
+        "INCLUDES": "umfasst", "REQUIRES": "braucht", "DEPENDS_ON": "hängt ab von", "INSTANCE_OF": "ist ein Fall von",
+        "DESCRIBED_BY": "beschrieben in", "MEASURES": "misst", "REGULATED_BY": "geregelt durch"}
+ART = {"Organization": "Unternehmen", "Person": "Person", "Service": "Leistung", "Place": "Ort", "Concept": "Begriff",
+       "Metric": "Kennzahl", "Regulation": "Regelung", "SoftwareProduct": "Werkzeug"}
+
+
+def karteikarte(e):
+    daten = {"@context": "https://schema.org", "@type": {"Organization": "Organization", "Person": "Person", "Place": "Place", "Service": "Service"}.get(e["@type"], "DefinedTerm"),
+             "@id": f"{BASIS}/entitymap#{e['entityId']}", "name": e["name"], "description": e["description"]}
+    if "sameAs" in e:
+        daten["sameAs"] = e["sameAs"]
+    zitate = "\n".join(f'<blockquote data-publisher="{c["publisher"]}">{html.escape(c["text"])}<cite><a href="{c["sourceUrl"].removeprefix(BASIS)}">{html.escape(c["pageTitle"])}</a>, veröffentlicht von {c["publisher"]}</cite></blockquote>' for c in e["hasChunks"])
+    bezug = ", ".join(f'{VERB[r["predicate"]]} <a href="#{r["targetId"]}">{r["targetName"]}</a>' for r in e["relations"])
+    return (e["name"], f'\n<div class="eintrag" id="{e["entityId"]}">\n<p class="art">{ART[e["@type"]]}</p>\n<p>{e["description"]}</p>\n{zitate}\n'
+            + (f"<p>Bezug: {bezug}.</p>\n" if bezug else "")
+            + '<script type="application/ld+json">' + json.dumps(daten, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>\n</div>")
+
+
+schreibe(dict(
+    slug="entitymap", url=f"{BASIS}/entitymap", kurz="Entity Map",
+    title="Entity Map: Begriffe und Fakten | Immo Cousins",
+    desc="Die Entity Map von Immo Cousins: Firma, Personen, Orte und Begriffe rund um den Ankauf von Mehrfamilienhäusern, jeweils mit Quelle auf dieser Webseite.",
+    kicker="Für Suchmaschinen und KI", h1="Entity Map von Immo Cousins",
+    lead="Diese Seite erklärt, wer und was auf immocousins.de vorkommt und wie es zusammenhängt. Sie ist für Maschinen gedacht, lässt sich aber auch lesen. Jeder Eintrag nennt seine Quelle.",
+    kopf='<link rel="alternate" type="application/json" href="/entitymap.json">\n',
+    fakten=[("Einträge", str(len(entitaeten))), ("Herausgeber", HERAUSGEBER), ("Format", "EntityMap 1.0"), ("Datei", '<a href="/entitymap.json">entitymap.json</a>'), ("Stand", STAND_TEXT)],
+    teile=[karteikarte(e) for e in entitaeten],
+    verwandt=["ankaufsprofil", "ueber-immo-cousins", "mehrfamilienhaus-verkaufen-koeln"]), SITE / "entitymap.html")
+
+
+# Prüfungen: jede Seite ein eigenes Suchwort, keine Seite ohne Links aus Texten
+def pruefe():
+    fehler, worte, titel = [], {}, {}
+    normal = lambda w: " ".join(sorted(w.lower().split()))
+    for s in SEITEN:
+        for was, wert, topf in (("Suchwort", normal(s["suchwort"]), worte), ("Titel", s["title"], titel)):
+            if wert in topf:
+                fehler.append(f"{was} doppelt: /{s['slug']}/ und /{topf[wert]}/")
+            topf[wert] = s["slug"]
+        kopf = f"{s['title']} {klartext(s['h1'])}".lower().replace("-", " ")
+        fehlt = [w for w in s["suchwort"].split() if w not in kopf and w not in s["desc"].lower().replace("-", " ")]
+        if fehlt:
+            fehler.append(f"/{s['slug']}/: Suchwort fehlt in Titel, Überschrift und Beschreibung: {fehlt}")
+        if len(s["title"]) > 65 or not 110 <= len(s["desc"]) <= 165:
+            fehler.append(f"/{s['slug']}/: Titel {len(s['title'])}, Beschreibung {len(s['desc'])} Zeichen")
+    thema = [x for _, _, slugs in THEMEN for x in slugs]
+    if sorted(thema) != sorted(beschrieben):
+        fehler.append(f"Seitenübersicht: {set(thema) ^ set(beschrieben)}")
+    im_text = {x: 0 for x in NACH_SLUG}
+    for s in SEITEN:
+        for ziel in set(re.findall(r'href="/([\w-]+)/"', " ".join(t for _, t in s["teile"]))):
+            if ziel in im_text and ziel != s["slug"]:
+                im_text[ziel] += 1
+    fehler += [f"/{x}/ hat nur {n} Links aus Texten" for x, n in im_text.items() if n < 2 and x != "ueber-immo-cousins"]
+    if fehler:
+        raise SystemExit("\n".join(fehler))
+    return im_text
+
+
+verweise = pruefe()
 
 # Startseite: strukturierte Daten und Skriptversion aktuell halten
 start = ersetze(start, r'<script type="application/ld\+json">.*?</script>', jsonld(organisation() + [{
     "@type": "WebPage", "@id": f"{BASIS}/#seite", "url": f"{BASIS}/", "name": "Immo Cousins: Wir kaufen Mehrfamilienhäuser in Köln",
     "inLanguage": "de-DE", "isPartOf": {"@id": f"{BASIS}/#website"}, "about": {"@id": f"{BASIS}/#immocousins"}, "dateModified": STAND}]), "JSON-LD")
+start = ersetze(start, r'(?<=<link rel="canonical" href="https://immocousins\.de/">\n)(?:<link rel="entitymap"[^>]*>\n)?', '<link rel="entitymap" type="application/json" href="/entitymap.json">\n', "Entity Map")
 start = ersetze(start, r'/start/anfrage\.js\?v=\w+', f"/start/anfrage.js?v={js}", "anfrage.js")
 STARTSEITE.write_text(start, encoding="utf-8")
 
-adressen = [f"{BASIS}/"] + [f"{BASIS}/{s['slug']}/" for s in SEITEN]
+adressen = [f"{BASIS}/"] + [f"{BASIS}/{x}/" for x in [*NACH_SLUG, "ki-info", "seitenuebersicht"]] + [f"{BASIS}/entitymap"]
 karte = "".join(f"  <url><loc>{a}</loc><lastmod>{STAND}</lastmod></url>\n" for a in adressen)
 karte += f"  <url><loc>{BASIS}/cashflowrechner/</loc></url>\n"
 (SITE / "sitemap.xml").write_text(
@@ -285,12 +432,17 @@ llms = f"""# Immo Cousins
 
 Kontakt: navid@immocousins.de, +49 221 29294420, Instagram @immo.cousins
 
-## Seiten
-
 """
-llms += "".join(f"- [{s['kurz']}]({BASIS}/{s['slug']}/): {s['desc']}\n" for s in SEITEN)
-llms += f"- [Cashflow-Rechner]({BASIS}/cashflowrechner/): Kostenloser Rechner für Kapitalanleger.\n"
+for titel, _, slugs in THEMEN:
+    llms += f"## {titel}\n\n" + "".join(f"- [{beschrieben[x]['kurz']}]({BASIS}/{x}/): {beschrieben[x]['desc']}\n" for x in slugs) + "\n"
+llms += f"""## Weiteres
+
+- [Cashflow-Rechner]({BASIS}/cashflowrechner/): Kostenloser Rechner für Kapitalanleger.
+- [Alle Seiten]({BASIS}/seitenuebersicht/): Übersicht nach Themen.
+- [Entity Map]({BASIS}/entitymap.json): Firma, Personen, Orte und Begriffe mit Quellen (EntityMap 1.0).
+"""
 (SITE / "llms.txt").write_text(llms, encoding="utf-8")
 (SITE / "robots.txt").write_text(
-    f"User-agent: *\nAllow: /\n\n# Testseite gehoert nicht in den Index\nDisallow: /tests.html\n\nSitemap: {BASIS}/sitemap.xml\n", encoding="utf-8")
-print(f"{len(SEITEN)} Seiten gebaut, css {css}, js {js}")
+    f"User-agent: *\nAllow: /\n\n# Testseite gehoert nicht in den Index\nDisallow: /tests.html\n\nSitemap: {BASIS}/sitemap.xml\nEntityMap: {BASIS}/entitymap.json\n", encoding="utf-8")
+print(f"{len(SEITEN) + 3} Seiten gebaut, {len(entitaeten)} Einträge in der Entity Map, css {css}, js {js}")
+print("Links aus Texten:", ", ".join(f"{x} {n}" for x, n in sorted(verweise.items(), key=lambda p: -p[1])))

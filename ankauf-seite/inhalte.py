@@ -10,7 +10,12 @@ GII = "https://www.gesetze-im-internet.de"
 ESTG23 = f'<a href="{GII}/estg/__23.html" rel="noopener" target="_blank">§ 23 EStG</a>'
 BGB566 = f'<a href="{GII}/bgb/__566.html" rel="noopener" target="_blank">§ 566 BGB</a>'
 BGB566A = f'<a href="{GII}/bgb/__566a.html" rel="noopener" target="_blank">§ 566a BGB</a>'
+BGB573 = f'<a href="{GII}/bgb/__573.html" rel="noopener" target="_blank">§ 573 BGB</a>'
+BGB577A = f'<a href="{GII}/bgb/__577a.html" rel="noopener" target="_blank">§ 577a BGB</a>'
 BGB577 = f'<a href="{GII}/bgb/__577.html" rel="noopener" target="_blank">§ 577 BGB</a>'
+BGB2042 = f'<a href="{GII}/bgb/__2042.html" rel="noopener" target="_blank">§ 2042 BGB</a>'
+GMODG69 = f'<a href="{GII}/geg/__69.html" rel="noopener" target="_blank">§ 69 GModG</a>'
+GMODG80 = f'<a href="{GII}/geg/__80.html" rel="noopener" target="_blank">§ 80 GModG</a>'
 BGB2040 = f'<a href="{GII}/bgb/__2040.html" rel="noopener" target="_blank">§ 2040 BGB</a>'
 BAUGB24 = f'<a href="{GII}/bbaug/__24.html" rel="noopener" target="_blank">§ 24 BauGB</a>'
 
@@ -34,6 +39,7 @@ SEITEN = [
     # ------------------------------------------------------------------
     dict(
         slug="ankaufsprofil",
+        suchwort="ankaufsprofil mehrfamilienhäuser",
         kurz="Ankaufsprofil",
         title="Ankaufsprofil Mehrfamilienhäuser Köln | Immo Cousins",
         desc="Ankaufsprofil von Immo Cousins: Mehrfamilienhäuser und Wohn- und Geschäftshäuser ab 3 Einheiten in Köln, Hürth, Frechen und 10 km Umland, bis 4 Mio. €.",
@@ -45,7 +51,7 @@ SEITEN = [
             ("Was wir kaufen", """
 <ul class="haken">
 <li><b>Mehrfamilienhäuser</b> ab 3 Wohneinheiten, vermietet, teilweise leer oder komplett leer.</li>
-<li><b>Wohn- und Geschäftshäuser</b>, wenn das Wohnen überwiegt. Ein Ladenlokal im Erdgeschoss ist kein Problem.</li>
+<li><b><a href="/wohn-und-geschaeftshaus-verkaufen/">Wohn- und Geschäftshäuser</a></b>, wenn das Wohnen überwiegt. Ein Ladenlokal im Erdgeschoss ist kein Problem.</li>
 <li><b>Grundstücke</b>, auf denen ein Mehrfamilienhaus steht oder gebaut werden kann.</li>
 <li><b>Häuser mit Arbeit</b>: Sanierungsstau, alte Heizung, offene Feuchteschäden, ungenutztes Dachgeschoss.</li>
 </ul>"""),
@@ -64,7 +70,10 @@ SEITEN = [
 <tr><td>Zustand, Heizung, Leerstand</td><td>in einem Satz</td><td>Fotos, Energieausweis, Rechnungen</td></tr>
 <tr><td>Grundbuchauszug, Flurkarte, Grundrisse</td><td>nein</td><td>ja</td></tr>
 </tbody></table></div>
-<p>Ein Exposé ist nicht nötig. Schwärzen Sie in Mieterlisten bitte die Namen, solange nichts entschieden ist. Für unsere Prüfung reichen Wohnung, Fläche, Miete und Mietbeginn.</p>"""),
+<p>Ein Exposé ist nicht nötig. Schwärzen Sie in Mieterlisten bitte die Namen, solange nichts entschieden ist. Für unsere Prüfung reichen Wohnung, Fläche, Miete und Mietbeginn. Eine fertige <a href="/mieterliste-vorlage/">Mieterliste zum Ausfüllen</a> können Sie kostenlos herunterladen.</p>"""),
+            ("Ankaufsprofil zum Kopieren", """
+<div class="mail"><p><b>Käufer:</b> Heimkauf CGN GmbH, Köln (Marke Immo Cousins)<br><b>Gesucht:</b> Mehrfamilienhäuser, Wohn- und Geschäftshäuser<br><b>Größe:</b> ab 3 Wohneinheiten, Wohnen überwiegt<br><b>Kaufpreis:</b> bis etwa 4 Mio. €<br><b>Lage:</b> Köln, Hürth, Frechen, 10 km Umland<br><b>Zustand:</b> jeder, auch Sanierungsstau und Leerstand<br><b>Vermarktung:</b> Off-Market gern<br><b>Kontakt:</b> navid@immocousins.de, +49 221 29294420</p></div>
+<p>Diese Zeilen dürfen Sie weiterleiten oder in Ihre Kundendatei übernehmen.</p>"""),
             ("So läuft der Ankauf", """
 <ol class="schritte">
 <li><b>Objekt schicken.</b> Per Formular, Mail oder Anruf.</li>
@@ -84,6 +93,7 @@ SEITEN = [
     # ------------------------------------------------------------------
     dict(
         slug="mehrfamilienhaus-verkaufen-koeln",
+        suchwort="mehrfamilienhaus verkaufen köln",
         kurz="Mehrfamilienhaus in Köln verkaufen",
         title="Mehrfamilienhaus in Köln verkaufen | Immo Cousins",
         desc="Mehrfamilienhaus oder Zinshaus in Köln direkt verkaufen: Immo Cousins kauft ab 3 Einheiten, auch vermietet oder sanierungsbedürftig. Antwort in 48 Stunden.",
@@ -107,17 +117,18 @@ SEITEN = [
             ("Was den Wert eines Kölner Mehrfamilienhauses bestimmt", """
 <ul class="haken">
 <li><b>Lage im Veedel.</b> Straße, Bahnanschluss und Nachfrage nach Wohnungen wiegen am schwersten.</li>
-<li><b>Mieten.</b> Entscheidend ist die Jahreskaltmiete und wie weit sie von der ortsüblichen Miete entfernt ist.</li>
+<li><b>Mieten.</b> Entscheidend ist die Jahreskaltmiete und wie weit sie von der ortsüblichen Miete entfernt ist. Mehr dazu unter <a href="/mehrfamilienhaus-verkaufen-vermietet/">vermietet verkaufen</a>.</li>
 <li><b>Zustand.</b> Dach, Fassade, Leitungen, Heizung und Fenster bestimmen, was nach dem Kauf investiert werden muss.</li>
 <li><b>Reserven.</b> Leerstand, Dachgeschoss oder ein unbebauter Hof können den Preis heben, wenn sie genehmigungsfähig sind.</li>
 <li><b>Rechtliches.</b> Baulasten, Wegerechte, Denkmalschutz und Genehmigungen für jede Wohnung.</li>
-</ul>"""),
+</ul>
+<p>Eine erste Zahl bekommen Sie mit unserem <a href="/mehrfamilienhaus-wert-berechnen/">Rechner für Mehrfamilienhäuser</a>. Sind Sie noch unschlüssig, hilft die Seite <a href="/mehrfamilienhaus-verkaufen-oder-behalten/">verkaufen oder behalten</a>.</p>"""),
             ("Köln hat eine Besonderheit: Milieuschutz", f"""
-<p>In Gebieten mit sozialer Erhaltungssatzung brauchen Umbau, Modernisierung und Aufteilung oft eine Genehmigung der Stadt. Solche Satzungen gibt es zum Beispiel im Severinsviertel, in Mülheim Süd-West und in Ehrenfeld Ost. Für Kalk-Mitte hat der Rat im Oktober 2026 eine Satzung beschlossen. In diesen Gebieten kann die Stadt nach {BAUGB24} grundsätzlich auch ein Vorkaufsrecht haben.</p>
-<p>Verkaufen dürfen Sie dort trotzdem. Der Notar holt die nötige Erklärung der Stadt ein, das gehört zum normalen Ablauf. Wir rechnen den Milieuschutz von Anfang an ein, damit der Preis nicht kurz vor dem Notartermin kippt.</p>"""),
+<p>In Gebieten mit sozialer Erhaltungssatzung brauchen Umbau, Abriss und Nutzungsänderung eine Genehmigung der Stadt. Solche Satzungen gibt es zum Beispiel im Severinsviertel, in Mülheim Süd-West und in Ehrenfeld Ost. Für Kalk-Mitte hat der Rat im Oktober 2026 eine Satzung beschlossen. In diesen Gebieten kann die Stadt nach {BAUGB24} grundsätzlich auch ein Vorkaufsrecht haben.</p>
+<p>Verkaufen dürfen Sie dort trotzdem. Der Notar holt die nötige Erklärung der Stadt ein, das gehört zum normalen Ablauf. Wir rechnen den Milieuschutz von Anfang an ein, damit der Preis nicht kurz vor dem Notartermin kippt. Welche Gebiete betroffen sind und was sich 2027 ändert, steht unter <a href="/milieuschutz-koeln-hausverkauf/">Milieuschutz in Köln</a>.</p>"""),
             ("Welche Kosten auf Verkäufer zukommen", f"""
 <p>Beim direkten Verkauf an uns fällt für Sie keine Maklerprovision an. Notar, Grundbuch und Grunderwerbsteuer zahlt üblicherweise der Käufer. Bei Ihnen bleiben meist nur die Löschung alter Grundschulden und eine mögliche Vorfälligkeitsentschädigung der Bank.</p>
-<p>Prüfen Sie auch die Steuer: Liegt der Kauf eines vermieteten Hauses weniger als zehn Jahre zurück, kann der Gewinn steuerpflichtig sein ({ESTG23}). Das klärt am besten Ihr Steuerberater, bevor Sie zum Notar gehen.</p>"""),
+<p>Prüfen Sie auch die Steuer: Liegt der Kauf eines vermieteten Hauses weniger als zehn Jahre zurück, kann der Gewinn steuerpflichtig sein ({ESTG23}). Das klärt am besten Ihr Steuerberater, bevor Sie zum Notar gehen. Die Grundlagen haben wir unter <a href="/mehrfamilienhaus-verkaufen-steuer/">Steuern beim Verkauf</a> erklärt.</p>"""),
         ],
         faq=[
             ("Wie verkaufe ich mein Mehrfamilienhaus in Köln ohne Makler?", "Sie sprechen einen Direktkäufer an, zeigen das Haus, einigen sich auf den Preis und beurkunden beim Notar. Immo Cousins kauft in Köln direkt ab 3 Einheiten. Für die erste Antwort genügen Lage, Zahl der Einheiten und Ihre Preisvorstellung."),
@@ -130,6 +141,7 @@ SEITEN = [
     # ------------------------------------------------------------------
     dict(
         slug="mehrfamilienhaus-verkaufen-huerth",
+        suchwort="mehrfamilienhaus verkaufen hürth",
         kurz="Mehrfamilienhaus in Hürth verkaufen",
         title="Mehrfamilienhaus in Hürth verkaufen | Immo Cousins",
         desc="Immo Cousins kauft Mehrfamilienhäuser in Hürth ab 3 Einheiten: Efferen, Hermülheim, Alt-Hürth, Gleuel. Direkt vom Eigentümer, Antwort in 48 Stunden.",
@@ -149,7 +161,7 @@ SEITEN = [
 </ul>"""),
             ("Diese Unterlagen helfen", """
 <p>Für die erste Antwort brauchen wir nur Lage, Zahl der Wohnungen und Ihre Preisvorstellung. Später kommen Grundbuchauszug, Mieterliste, Grundrisse und Energieausweis dazu. Das Grundbuch für Hürth führt das Amtsgericht Brühl, die Bauakte liegt bei der Stadt Hürth.</p>
-<p>Fehlt etwas, ist das kein Grund zu warten. Schicken Sie, was da ist.</p>"""),
+<p>Fehlt etwas, ist das kein Grund zu warten. Schicken Sie, was da ist. Für die Mieten können Sie unsere <a href="/mieterliste-vorlage/">Vorlage</a> nehmen.</p>"""),
             ("Vom Anruf bis zum Notar", """
 <ol class="schritte">
 <li><b>Sie melden sich.</b> Fünf Fragen im Formular oder ein Anruf genügen.</li>
@@ -168,6 +180,7 @@ SEITEN = [
     # ------------------------------------------------------------------
     dict(
         slug="mehrfamilienhaus-verkaufen-frechen",
+        suchwort="mehrfamilienhaus verkaufen frechen",
         kurz="Mehrfamilienhaus in Frechen verkaufen",
         title="Mehrfamilienhaus in Frechen verkaufen | Immo Cousins",
         desc="Mehrfamilienhaus in Frechen verkaufen: Immo Cousins kauft ab 3 Einheiten, von der Innenstadt bis Königsdorf und Bachem. Direkt, diskret, Antwort in 48 Stunden.",
@@ -177,7 +190,7 @@ SEITEN = [
         fakten=eck(Lage="Frechen mit allen Stadtteilen"),
         teile=[
             ("Welche Häuser wir in Frechen suchen", """
-<p>Rund um die Hauptstraße stehen viele Häuser mit einem Laden unten und Wohnungen darüber. Banken und private Käufer tun sich damit oft schwer, besonders wenn das Ladenlokal leer steht. Uns stört das nicht, solange das Wohnen überwiegt.</p>
+<p>Rund um die Hauptstraße stehen viele Häuser mit einem Laden unten und Wohnungen darüber. Banken und private Käufer tun sich damit oft schwer, besonders wenn das Ladenlokal leer steht. Uns stört das nicht, solange das Wohnen überwiegt. Worauf es beim Gewerbe ankommt, steht unter <a href="/wohn-und-geschaeftshaus-verkaufen/">Wohn- und Geschäftshaus verkaufen</a>.</p>
 <p>Genauso interessant sind Mehrfamilienhäuser aus den Fünfziger- bis Siebzigerjahren in den Wohngebieten. Gute Grundrisse, große Grundstücke, aber oft ungedämmt und mit alter Heizung. Das ist Arbeit, die wir gern übernehmen.</p>"""),
             ("Lage: zwei Bahnen nach Köln", """
 <p>Die Stadtbahnlinie 7 verbindet die Frechener Innenstadt mit Köln, ab Königsdorf fährt die S-Bahn. Ein Haus in Laufweite zur Haltestelle vermietet sich leichter, und das berücksichtigen wir beim Preis. Häuser ohne Bahnanschluss kaufen wir trotzdem, dann zählt der Stellplatz umso mehr.</p>"""),
@@ -201,6 +214,7 @@ SEITEN = [
     # ------------------------------------------------------------------
     dict(
         slug="mehrfamilienhaus-verkaufen-erbengemeinschaft",
+        suchwort="geerbtes mehrfamilienhaus verkaufen",
         kurz="Geerbtes Mehrfamilienhaus verkaufen",
         title="Geerbtes Mehrfamilienhaus verkaufen | Immo Cousins",
         desc="Mehrfamilienhaus geerbt, allein oder als Erbengemeinschaft? Was vor dem Verkauf zu klären ist, welche Fristen gelten und wie Immo Cousins in Köln kauft.",
@@ -217,10 +231,13 @@ SEITEN = [
 <li><b>Was sagt das Finanzamt?</b> Erbschaftsteuer und Einkommensteuer sind zwei verschiedene Themen. Beides gehört vor den Notartermin.</li>
 </ol>"""),
             ("Die Zehnjahresfrist beginnt nicht neu", f"""
-<p>Viele Erben fürchten, dass sie nach dem Erbfall zehn Jahre warten müssen. Das stimmt so nicht. Bei einem geerbten Haus zählt der Tag, an dem der Verstorbene es gekauft hat ({ESTG23}, Absatz 1 Satz 3). Liegt das mehr als zehn Jahre zurück, ist der Verkauf aus dem Privatvermögen in der Regel frei von Einkommensteuer. Lassen Sie sich das vom Steuerberater für Ihren Fall bestätigen.</p>"""),
-            ("Wenn sich die Miterben nicht einig sind", """
+<p>Viele Erben fürchten, dass sie nach dem Erbfall zehn Jahre warten müssen. Das stimmt so nicht. Bei einem geerbten Haus zählt der Tag, an dem der Verstorbene es gekauft hat ({ESTG23}, Absatz 1 Satz 3). Liegt das mehr als zehn Jahre zurück, ist der Verkauf aus dem Privatvermögen in der Regel frei von Einkommensteuer. Lassen Sie sich das vom Steuerberater für Ihren Fall bestätigen. Mehr zur Rechnung steht unter <a href="/mehrfamilienhaus-verkaufen-steuer/">Steuern beim Verkauf</a>.</p>"""),
+            ("Muss ich als Erbe sanieren?", f"""
+<p>Bei einem Mehrfamilienhaus löst der Erbfall keine eigene Sanierungspflicht aus. Die oft genannte Frist von zwei Jahren nach einem Eigentümerwechsel betrifft Häuser mit höchstens zwei Wohnungen, die der Eigentümer selbst bewohnt hat. In größeren Häusern müssen ungedämmte, zugängliche Heizungs- und Warmwasserleitungen in unbeheizten Räumen ohnehin gedämmt sein, egal wem das Haus gehört ({GMODG69}).</p>
+<p>Zum Verkauf müssen Sie nichts davon nachholen. Sagen Sie uns einfach, wie es ist.</p>"""),
+            ("Wenn einer nicht verkaufen will", f"""
 <p>Streit entsteht meist über den Preis oder über das Tempo. Beides lässt sich entschärfen: Alle Erben bekommen von uns dieselbe Einschätzung, zur selben Zeit und mit derselben Begründung. Wer möchte, holt daneben ein unabhängiges Wertgutachten ein.</p>
-<p>Bleibt es beim Streit, droht am Ende die Teilungsversteigerung. Sie dauert, kostet Geld und bringt oft weniger als ein gemeinsamer Verkauf. Ein Angebot auf dem Tisch hilft vielen Familien, sich vorher zu einigen.</p>"""),
+<p>Will einer nicht verkaufen, kann ihn niemand zur Unterschrift zwingen. Umgekehrt darf jeder Miterbe grundsätzlich jederzeit verlangen, dass der Nachlass aufgeteilt wird ({BGB2042}). Bleibt es beim Streit, droht am Ende die Teilungsversteigerung. Sie dauert, kostet Geld und bringt oft weniger als ein gemeinsamer Verkauf. Ein Angebot auf dem Tisch hilft vielen Familien, sich vorher zu einigen.</p>"""),
             ("Was wir Ihnen abnehmen", """
 <ul class="haken">
 <li>Möbel, Keller und Dachboden können bleiben, wie sie sind, wenn wir das im Vertrag so festhalten.</li>
@@ -233,6 +250,7 @@ SEITEN = [
             ("Kann ein Miterbe das geerbte Haus allein verkaufen?", "Nein. Das Haus gehört der Erbengemeinschaft zur gesamten Hand, deshalb müssen alle Miterben beim Verkauf mitwirken. Ein Miterbe kann aber seinen Erbteil verkaufen, die anderen haben dann ein Vorkaufsrecht."),
             ("Muss ich nach einer Erbschaft zehn Jahre mit dem Verkauf warten?", "Nein. Für die Zehnjahresfrist zählt der Kauf durch den Verstorbenen, nicht der Erbfall. Lag dieser Kauf mehr als zehn Jahre zurück, fällt in der Regel keine Einkommensteuer auf den Gewinn an."),
             ("Brauchen wir einen Erbschein für den Hausverkauf?", "Oft ja. Liegt ein notarielles Testament oder ein Erbvertrag mit Eröffnungsprotokoll vor, reicht das dem Grundbuchamt meist aus."),
+            ("Müssen alle Erben zum Notar kommen?", "Nein. Wer nicht kommen kann, erteilt eine notariell beglaubigte Vollmacht oder genehmigt den Vertrag nachträglich beim Notar an seinem Wohnort."),
             ("Kaufen Sie auch ein Haus, das noch voll möbliert ist?", "Ja. Wir halten im Kaufvertrag fest, was im Haus bleibt."),
         ],
         verwandt=["mehrfamilienhaus-verkaufen-koeln", "mehrfamilienhaus-verkaufen-vermietet", "mehrfamilienhaus-verkaufen-sanierungsbeduerftig"],
@@ -240,6 +258,7 @@ SEITEN = [
     # ------------------------------------------------------------------
     dict(
         slug="mehrfamilienhaus-verkaufen-vermietet",
+        suchwort="vermietetes mehrfamilienhaus verkaufen",
         kurz="Vermietetes Mehrfamilienhaus verkaufen",
         title="Vermietetes Mehrfamilienhaus verkaufen | Immo Cousins",
         desc="Ein vermietetes Mehrfamilienhaus verkaufen: Was mit Mietverträgen, Kautionen und Vorkaufsrecht passiert und wie Immo Cousins in Köln direkt ankauft.",
@@ -253,14 +272,20 @@ SEITEN = [
             ("Kautionen sauber übergeben", f"""
 <p>Auch die Mietsicherheiten gehen auf den Käufer über ({BGB566A}). Wichtig für Sie: Kann der Mieter seine Kaution später vom Käufer nicht zurückbekommen, haften Sie als früherer Vermieter weiter. Deshalb gehören eine Kautionsliste und die Übergabe der Beträge in den Kaufvertrag. Darauf achten wir selbst, es schützt beide Seiten.</p>"""),
             ("Haben die Mieter ein Vorkaufsrecht?", f"""
-<p>Beim Verkauf eines ganzen Mehrfamilienhauses im Normalfall nicht. Das gesetzliche Vorkaufsrecht nach {BGB577} greift, wenn eine vermietete Wohnung in Wohnungseigentum umgewandelt wurde oder werden soll und dann verkauft wird. Ist Ihr Haus schon aufgeteilt, prüfen wir das gemeinsam mit dem Notar.</p>"""),
+<p>Beim Verkauf eines ganzen Mehrfamilienhauses im Normalfall nicht. Das gesetzliche Vorkaufsrecht nach {BGB577} greift, wenn eine vermietete Wohnung in Wohnungseigentum umgewandelt wurde oder werden soll und dann verkauft wird. Ist Ihr Haus schon aufgeteilt, prüfen wir das gemeinsam mit dem Notar. Ein Vorkaufsrecht der Stadt ist etwas anderes, dazu mehr unter <a href="/milieuschutz-koeln-hausverkauf/">Milieuschutz in Köln</a>.</p>"""),
             ("Niedrige Mieten sind kein Makel", """
-<p>Viele private Vermieter haben ihre Mieten lange nicht angepasst. Eine schnelle Erhöhung kurz vor dem Verkauf sorgt oft für Ärger und bringt wenig. Wir bewerten das Haus mit den Mieten, die heute gezahlt werden, und mit dem, was gesetzlich möglich ist.</p>"""),
+<p>Viele private Vermieter haben ihre Mieten lange nicht angepasst. Eine schnelle Erhöhung kurz vor dem Verkauf sorgt oft für Ärger und bringt wenig. Wir bewerten das Haus mit den Mieten, die heute gezahlt werden, und mit dem, was gesetzlich möglich ist.</p>
+<p>Vermietet heißt nicht automatisch weniger wert. Bei einem Mehrfamilienhaus kauft der Käufer die Mieten mit. Ein Abschlag entsteht vor allem, wenn sie weit unter dem ortsüblichen Niveau liegen. Wie sich das auswirkt, können Sie im <a href="/mehrfamilienhaus-wert-berechnen/">Rechner</a> ausprobieren.</p>"""),
+            ("Besichtigung: was Mieter dulden müssen", """
+<p>Will ein Käufer die Wohnungen sehen, müssen Mieter das bei einem konkreten Anlass ermöglichen. Kündigen Sie den Termin einige Tage vorher an, zu üblichen Zeiten und so selten wie möglich. Bei uns reichen meist ein Termin und eine Auswahl der Wohnungen. Fotos aus bewohnten Räumen machen wir nur, wenn die Mieter einverstanden sind.</p>"""),
+            ("Mietern vor dem Verkauf kündigen?", f"""
+<p>Davon raten wir ab. Der Wunsch, leer zu verkaufen, ist für sich genommen kein Kündigungsgrund ({BGB573}). Eigenbedarf gilt nur für Sie selbst, Ihre Familie oder Ihren Haushalt, nicht für einen Käufer, der noch gar nicht Eigentümer ist. Nach einer Aufteilung in Eigentumswohnungen und beim Verkauf an mehrere Erwerber gelten zusätzliche Sperrfristen ({BGB577A}).</p>
+<p>Wir kaufen das Haus mit den Mietern, die darin wohnen.</p>"""),
             ("Diese Mieterliste reicht uns", """
 <div class="tab"><table>
 <thead><tr><th>Wohnung</th><th>Fläche</th><th>Kaltmiete</th><th>Vorauszahlung</th><th>Mietbeginn</th></tr></thead>
 <tbody><tr><td>EG links</td><td>m²</td><td>€ im Monat</td><td>€ im Monat</td><td>Jahr</td></tr></tbody></table></div>
-<p>Namen und Kontaktdaten der Mieter lassen Sie bitte weg, bis der Kauf feststeht. Mietrückstände, laufende Verfahren und Mietminderungen nennen Sie am besten gleich, denn verschwiegene Punkte führen später zu Streit.</p>"""),
+<p>Die ganze Tabelle gibt es fertig als <a href="/mieterliste-vorlage/">Mieterliste für Excel</a>. Namen und Kontaktdaten der Mieter lassen Sie bitte weg, bis der Kauf feststeht. Mietrückstände, laufende Verfahren und Mietminderungen nennen Sie am besten gleich, denn verschwiegene Punkte führen später zu Streit.</p>"""),
         ],
         faq=[
             ("Müssen die Mieter dem Verkauf zustimmen?", "Nein. Sie brauchen keine Zustimmung der Mieter. Sie sollten Besichtigungen aber rechtzeitig ankündigen und nach dem Verkauf schriftlich über den neuen Vermieter informieren."),
@@ -273,6 +298,7 @@ SEITEN = [
     # ------------------------------------------------------------------
     dict(
         slug="mehrfamilienhaus-verkaufen-sanierungsbeduerftig",
+        suchwort="mehrfamilienhaus sanierungsstau verkaufen",
         kurz="Mehrfamilienhaus mit Sanierungsstau verkaufen",
         title="Mehrfamilienhaus mit Sanierungsstau verkaufen | Immo Cousins",
         desc="Mehrfamilienhaus mit Sanierungsstau, Leerstand oder alter Heizung verkaufen? Immo Cousins kauft in Köln, Hürth und Frechen im jetzigen Zustand.",
@@ -283,9 +309,9 @@ SEITEN = [
         teile=[
             ("Vorher sanieren oder direkt verkaufen?", """
 <p>Eine Sanierung vor dem Verkauf lohnt sich nur, wenn Sie die Kosten sicher kennen, das Geld haben und mindestens ein Jahr Zeit mitbringen. Bei Mehrfamilienhäusern hängen Dach, Leitungen, Heizung und Dämmung zusammen. Wer an einer Stelle anfängt, findet die nächste.</p>
-<p>Einzelne schöne Bäder oder frische Farbe ändern für einen Käufer, der ohnehin saniert, wenig. Dieses Geld behalten Sie besser.</p>"""),
+<p>Einzelne schöne Bäder oder frische Farbe ändern für einen Käufer, der ohnehin saniert, wenig. Dieses Geld behalten Sie besser. Ob sich ein Verkauf für Sie überhaupt lohnt, prüfen Sie mit der Seite <a href="/mehrfamilienhaus-verkaufen-oder-behalten/">verkaufen oder behalten</a>.</p>"""),
             ("So rechnen wir", """
-<p>Unser Preis entsteht rückwärts: Was ist das Haus nach der Sanierung wert, was kostet der Weg dorthin, welches Risiko bleibt? Diese Rechnung erklären wir Ihnen. Sie sehen, welche Punkte den Preis drücken und welche nicht.</p>
+<p>Unser Preis entsteht rückwärts: Was ist das Haus nach der Sanierung wert, was kostet der Weg dorthin, welches Risiko bleibt? Diese Rechnung erklären wir Ihnen. Sie sehen, welche Punkte den Preis drücken und welche nicht. Mit dem <a href="/mehrfamilienhaus-wert-berechnen/">Wertrechner</a> können Sie die Rechnung selbst durchspielen.</p>
 <div class="tab"><table>
 <thead><tr><th>Bauteil</th><th>Was wir wissen wollen</th></tr></thead>
 <tbody>
@@ -298,8 +324,8 @@ SEITEN = [
 </tbody></table></div>"""),
             ("Bekannte Mängel offen ansprechen", """
 <p>Häuser werden meist unter Ausschluss der Gewährleistung verkauft. Das schützt aber nicht, wenn ein bekannter Mangel verschwiegen wurde. Schreiben Sie auf, was Sie wissen: Feuchtigkeit, Schimmel, Asbest, Hausschwamm, Auflagen der Stadt. Uns schreckt das nicht ab, und Sie sind auf der sicheren Seite.</p>"""),
-            ("Energieausweis: ja, auch bei alten Häusern", """
-<p>Beim Verkauf muss ein Energieausweis spätestens bei der Besichtigung vorgelegt werden. Das gilt auch für unsanierte Häuser, Ausnahmen gibt es zum Beispiel für Baudenkmäler. Fehlt er noch, ist das für die erste Anfrage kein Problem. Um eine schlechte Energieklasse müssen Sie sich nicht sorgen, damit rechnen wir.</p>"""),
+            ("Energieausweis: ja, auch bei alten Häusern", f"""
+<p>Beim Verkauf muss ein Energieausweis spätestens bei der Besichtigung vorgelegt werden. Das gilt auch für unsanierte Häuser, Ausnahmen gibt es zum Beispiel für Baudenkmäler. Hat Ihr Haus weniger als fünf Wohnungen und stammt der Bauantrag aus der Zeit vor November 1977, brauchen Sie meist den aufwendigeren Bedarfsausweis ({GMODG80}). Fehlt er noch, ist das für die erste Anfrage kein Problem. Um eine schlechte Energieklasse müssen Sie sich nicht sorgen, damit rechnen wir.</p>"""),
         ],
         faq=[
             ("Wer kauft ein Mehrfamilienhaus mit Sanierungsstau?", "Immo Cousins kauft sanierungsbedürftige Mehrfamilienhäuser ab 3 Einheiten in Köln, Hürth, Frechen und bis 10 km rund um Köln. Käufer ist die Heimkauf CGN GmbH."),
@@ -312,6 +338,7 @@ SEITEN = [
     # ------------------------------------------------------------------
     dict(
         slug="fuer-makler",
+        suchwort="off market mehrfamilienhaus anbieten",
         kurz="Für Makler",
         title="Off-Market Mehrfamilienhaus anbieten: Makler | Immo Cousins",
         desc="Für Makler: Immo Cousins sucht Mehrfamilienhäuser ab 3 Einheiten in Köln, Hürth und Frechen, gern off-market. Klares Profil, Antwort in 48 Stunden.",
@@ -353,6 +380,7 @@ SEITEN = [
     # ------------------------------------------------------------------
     dict(
         slug="ueber-immo-cousins",
+        suchwort="immo cousins",
         kurz="Über Immo Cousins",
         title="Wer sind die Immo Cousins? Navid und Nikan Chenari",
         desc="Immo Cousins sind Navid und Nikan Chenari aus Köln. Sie kaufen Mehrfamilienhäuser über die Heimkauf CGN GmbH und zeigen ihre Arbeit auf Instagram.",
@@ -372,7 +400,7 @@ SEITEN = [
         teile=[
             ("Was wir machen", """
 <p>Wir kaufen Häuser, in denen Arbeit steckt, und bringen sie wieder in Ordnung. Am liebsten sind uns Mehrfamilienhäuser mit Geschichte: lange in einer Familie, manchmal mit Leerstand, oft mit einer Heizung, die ihre besten Jahre hinter sich hat.</p>
-<p>Welche Häuser genau passen, steht im <a href="/ankaufsprofil/">Ankaufsprofil</a>.</p>"""),
+<p>Welche Häuser genau passen, steht im <a href="/ankaufsprofil/">Ankaufsprofil</a>. Angebote nehmen wir auch gern von <a href="/fuer-makler/">Maklern</a> an.</p>"""),
             ("Warum wir das öffentlich zeigen", """
 <p>Auf Instagram folgen uns mehr als 31.000 Menschen (Stand Dezember 2026). Dort zeigen wir Objekte, Zahlen und Baustellen. Wer uns ein Haus anbietet, kann also vorher sehen, mit wem er es zu tun hat. Ihr Haus zeigen wir dort natürlich nicht ohne Ihr Einverständnis.</p>
 <p><a href="https://instagram.com/immo.cousins" target="_blank" rel="noopener">@immo.cousins auf Instagram ansehen</a></p>"""),

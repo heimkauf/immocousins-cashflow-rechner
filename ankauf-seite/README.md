@@ -5,8 +5,12 @@ Mehrfamilienhäusern in Köln, Hürth und Frechen gefunden werden.
 
 | Datei | Zweck |
 |---|---|
-| `inhalte.py` | Texte aller Ankaufsseiten, eine Seite je Suchabsicht |
-| `bauen.py` | Baut die Seiten, `sitemap.xml`, `robots.txt`, `llms.txt` und die strukturierten Daten |
+| `inhalte.py` | Texte der Ankaufsseiten, eine Seite je Suchabsicht |
+| `ratgeber.py` | Texte der Ratgeberseiten (Rechner, Vorlage, Steuer, Milieuschutz) |
+| `wissen.py` | Themenplan, KI-Infoseite und Einträge der Entity Map |
+| `mieterliste.py` | Baut die Mieterliste als Excel und PDF, nur bei Änderungen nötig |
+| `auswertung.py` | Wertet Exporte der Google Search Console aus, siehe unten |
+| `bauen.py` | Baut die Seiten, Seitenübersicht, `sitemap.xml`, `robots.txt`, `llms.txt`, Entity Map und strukturierte Daten |
 | `site/` | Genau das, was ausgeliefert wird |
 | `site/index.html` | Startseite, wird von Hand gepflegt (Formularfenster kommt von hier) |
 | `wrangler.toml` | Live-Worker `immocousins-start`: Startseite und `/start/*` |
@@ -15,6 +19,22 @@ Mehrfamilienhäusern in Köln, Hürth und Frechen gefunden werden.
 
 Ändern: Text in `inhalte.py`, `STAND` in `bauen.py` anpassen, `python3 bauen.py`,
 Ergebnis ansehen, Vorschau, Freigabe, Deploy.
+
+`bauen.py` bricht ab, wenn zwei Seiten dasselbe Suchwort oder denselben Titel
+haben, wenn eine Seite kaum Links aus Texten bekommt, wenn sie in keinem Thema
+steht oder wenn ein Beleg der Entity Map nicht mehr wörtlich auf der Seite steht.
+
+## Einmal im Monat: Suchdaten auswerten
+
+In der Search Console unter Leistung die letzten 28 Tage und die 28 Tage davor
+als CSV exportieren, dann:
+
+    python3 auswertung.py neu/Suchanfragen.csv alt/Suchanfragen.csv
+    python3 auswertung.py neu/Seiten.csv alt/Seiten.csv
+
+Die Ausgabe nennt Einträge auf Platz 4 bis 20 (kleine Verbesserung, großer
+Effekt) und solche, die Klicks verlieren (Inhalt auffrischen). Exporte nicht
+einchecken.
 
 ## Wer liefert was aus?
 

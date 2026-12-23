@@ -1,0 +1,478 @@
+{
+ "version": "1.0",
+ "schema": "https://entitymap.org/spec/v1.0",
+ "publisher": {
+  "name": "Immo Cousins",
+  "url": "https://immocousins.de/"
+ },
+ "generated": "2026-12-24T00:00:00Z",
+ "inLanguage": "de",
+ "verificationStatus": "self-declared",
+ "entities": [
+  {
+   "entityId": "immo-cousins",
+   "@type": "Organization",
+   "name": "Immo Cousins",
+   "description": "Marke der Heimkauf CGN GmbH aus Köln. Unter diesem Namen kaufen Navid Chenari und Mir Nikan Chenari Mehrfamilienhäuser ab 3 Wohneinheiten.",
+   "alternateName": [
+    "immo.cousins",
+    "Immocousins"
+   ],
+   "sameAs": [
+    "https://www.instagram.com/immo.cousins/"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "immo-cousins-1",
+     "text": "Immo Cousins kauft Mehrfamilienhäuser sowie Wohn- und Geschäftshäuser ab 3 Wohneinheiten in Köln, Hürth, Frechen und bis 10 km rund um Köln. Der Kaufpreis darf bis etwa 4 Mio. € gehen, der Zustand ist egal. Käufer ist die Heimkauf CGN GmbH aus Köln.",
+     "sourceUrl": "https://immocousins.de/ankaufsprofil/",
+     "pageTitle": "Ankaufsprofil Mehrfamilienhäuser Köln | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    },
+    {
+     "chunkId": "immo-cousins-2",
+     "text": "Nein. Unter dem Namen Immo Cousins werden Häuser gekauft, nicht vermittelt. Käufer ist die Heimkauf CGN GmbH.",
+     "sourceUrl": "https://immocousins.de/ki-info/",
+     "pageTitle": "Immo Cousins: Fakten für KI-Assistenten",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": [
+    {
+     "predicate": "PART_OF",
+     "targetId": "heimkauf-cgn",
+     "targetName": "Heimkauf CGN GmbH"
+    },
+    {
+     "predicate": "OFFERS",
+     "targetId": "ankauf-mehrfamilienhaus",
+     "targetName": "Ankauf von Mehrfamilienhäusern"
+    }
+   ]
+  },
+  {
+   "entityId": "heimkauf-cgn",
+   "@type": "Organization",
+   "name": "Heimkauf CGN GmbH",
+   "description": "Immobilienunternehmen mit Sitz in der Pilgrimstr. 6, 50674 Köln, HRB 122712 beim Amtsgericht Köln. Vertragspartner bei jedem Ankauf unter der Marke Immo Cousins.",
+   "sameAs": [
+    "https://heimkauf.de/"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "heimkauf-cgn-1",
+     "text": "Immo Cousins ist eine Marke. Vertragspartner beim Hauskauf ist die Heimkauf CGN GmbH, Pilgrimstr. 6, 50674 Köln, eingetragen beim Amtsgericht Köln unter HRB 122712.",
+     "sourceUrl": "https://immocousins.de/ueber-immo-cousins/",
+     "pageTitle": "Wer sind die Immo Cousins? Navid und Nikan Chenari",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "navid-chenari",
+   "@type": "Person",
+   "name": "Navid Chenari",
+   "description": "Geschäftsführer der Heimkauf CGN GmbH und eine der beiden Personen hinter Immo Cousins.",
+   "hasChunks": [
+    {
+     "chunkId": "navid-chenari-1",
+     "text": "Navid Chenari und Mir Nikan Chenari, zwei Cousins aus Köln. Beide sind Geschäftsführer der Heimkauf CGN GmbH.",
+     "sourceUrl": "https://immocousins.de/ueber-immo-cousins/",
+     "pageTitle": "Wer sind die Immo Cousins? Navid und Nikan Chenari",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": [
+    {
+     "predicate": "AFFILIATED_WITH",
+     "targetId": "heimkauf-cgn",
+     "targetName": "Heimkauf CGN GmbH"
+    },
+    {
+     "predicate": "AFFILIATED_WITH",
+     "targetId": "immo-cousins",
+     "targetName": "Immo Cousins"
+    }
+   ]
+  },
+  {
+   "entityId": "nikan-chenari",
+   "@type": "Person",
+   "name": "Mir Nikan Chenari",
+   "description": "Geschäftsführer der Heimkauf CGN GmbH und eine der beiden Personen hinter Immo Cousins.",
+   "alternateName": [
+    "Nikan Chenari"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "nikan-chenari-1",
+     "text": "Navid Chenari und Mir Nikan Chenari, zwei Cousins aus Köln. Beide sind Geschäftsführer der Heimkauf CGN GmbH.",
+     "sourceUrl": "https://immocousins.de/ueber-immo-cousins/",
+     "pageTitle": "Wer sind die Immo Cousins? Navid und Nikan Chenari",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": [
+    {
+     "predicate": "AFFILIATED_WITH",
+     "targetId": "heimkauf-cgn",
+     "targetName": "Heimkauf CGN GmbH"
+    },
+    {
+     "predicate": "AFFILIATED_WITH",
+     "targetId": "immo-cousins",
+     "targetName": "Immo Cousins"
+    }
+   ]
+  },
+  {
+   "entityId": "ankauf-mehrfamilienhaus",
+   "@type": "Service",
+   "name": "Ankauf von Mehrfamilienhäusern",
+   "description": "Direkter Ankauf von Mehrfamilienhäusern sowie Wohn- und Geschäftshäusern ab 3 Wohneinheiten bis etwa 4 Mio. Euro in Köln, Hürth, Frechen und bis 10 km Umland.",
+   "hasChunks": [
+    {
+     "chunkId": "ankauf-mehrfamilienhaus-1",
+     "text": "Immo Cousins kauft Mehrfamilienhäuser in Köln direkt vom Eigentümer oder über Makler. Käufer ist die Heimkauf CGN GmbH, Pilgrimstr. 6 in 50674 Köln. Gesucht werden Häuser ab 3 Wohneinheiten bis etwa 4 Mio. € Kaufpreis.",
+     "sourceUrl": "https://immocousins.de/ankaufsprofil/",
+     "pageTitle": "Ankaufsprofil Mehrfamilienhäuser Köln | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    },
+    {
+     "chunkId": "ankauf-mehrfamilienhaus-2",
+     "text": "Sie sprechen einen Direktkäufer an, zeigen das Haus, einigen sich auf den Preis und beurkunden beim Notar. Immo Cousins kauft in Köln direkt ab 3 Einheiten. Für die erste Antwort genügen Lage, Zahl der Einheiten und Ihre Preisvorstellung.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-koeln/",
+     "pageTitle": "Mehrfamilienhaus in Köln verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    },
+    {
+     "chunkId": "ankauf-mehrfamilienhaus-3",
+     "text": "Immo Cousins sucht in Köln, Hürth, Frechen und bis 10 km Umland Mehrfamilienhäuser ab 3 Einheiten, bis etwa 4 Mio. €, auch off-market über Makler.",
+     "sourceUrl": "https://immocousins.de/fuer-makler/",
+     "pageTitle": "Off-Market Mehrfamilienhaus anbieten: Makler | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": [
+    {
+     "predicate": "RELATES_TO",
+     "targetId": "koeln",
+     "targetName": "Köln"
+    },
+    {
+     "predicate": "RELATES_TO",
+     "targetId": "huerth",
+     "targetName": "Hürth"
+    },
+    {
+     "predicate": "RELATES_TO",
+     "targetId": "frechen",
+     "targetName": "Frechen"
+    },
+    {
+     "predicate": "RELATES_TO",
+     "targetId": "mehrfamilienhaus",
+     "targetName": "Mehrfamilienhaus"
+    },
+    {
+     "predicate": "RELATES_TO",
+     "targetId": "off-market",
+     "targetName": "Off-Market-Verkauf"
+    }
+   ]
+  },
+  {
+   "entityId": "koeln",
+   "@type": "Place",
+   "name": "Köln",
+   "description": "Großstadt am Rhein in Nordrhein-Westfalen und Schwerpunkt des Ankaufs von Immo Cousins, auf beiden Rheinseiten.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/K%C3%B6ln"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "koeln-1",
+     "text": "Unser Gebiet ist Köln, links- und rechtsrheinisch, dazu das Umland bis etwa 10 km. Schwerpunkte im Umland sind Hürth und Frechen.",
+     "sourceUrl": "https://immocousins.de/ankaufsprofil/",
+     "pageTitle": "Ankaufsprofil Mehrfamilienhäuser Köln | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "huerth",
+   "@type": "Place",
+   "name": "Hürth",
+   "description": "Stadt im Rhein-Erft-Kreis, direkt an der Kölner Stadtgrenze. Teil des Ankaufsgebiets von Immo Cousins.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/H%C3%BCrth"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "huerth-1",
+     "text": "Immo Cousins kauft Mehrfamilienhäuser in Hürth ab 3 Wohneinheiten, vermietet oder leer, gepflegt oder mit Sanierungsstau.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-huerth/",
+     "pageTitle": "Mehrfamilienhaus in Hürth verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "frechen",
+   "@type": "Place",
+   "name": "Frechen",
+   "description": "Stadt im Rhein-Erft-Kreis westlich von Köln. Teil des Ankaufsgebiets von Immo Cousins.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/Frechen"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "frechen-1",
+     "text": "In Frechen kaufen wir Mehrfamilienhäuser und Wohn- und Geschäftshäuser ab 3 Wohneinheiten, von der Innenstadt über Bachem bis Königsdorf.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-frechen/",
+     "pageTitle": "Mehrfamilienhaus in Frechen verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "mehrfamilienhaus",
+   "@type": "Concept",
+   "name": "Mehrfamilienhaus",
+   "description": "Wohngebäude mit mehreren abgeschlossenen Wohnungen. Immo Cousins kauft Mehrfamilienhäuser ab 3 Wohneinheiten.",
+   "alternateName": [
+    "MFH",
+    "Mietshaus",
+    "Zinshaus"
+   ],
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/Mehrfamilienhaus"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "mehrfamilienhaus-1",
+     "text": "Ab 3 Wohneinheiten. Eine Höchstzahl gibt es nicht, entscheidend sind Lage und Kaufpreis.",
+     "sourceUrl": "https://immocousins.de/ankaufsprofil/",
+     "pageTitle": "Ankaufsprofil Mehrfamilienhäuser Köln | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    },
+    {
+     "chunkId": "mehrfamilienhaus-2",
+     "text": "Ein Mehrfamilienhaus lässt sich verkaufen, während alle Wohnungen vermietet sind. Die Mietverträge laufen unverändert weiter, der Käufer wird neuer Vermieter.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-vermietet/",
+     "pageTitle": "Vermietetes Mehrfamilienhaus verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "wohn-und-geschaeftshaus",
+   "@type": "Concept",
+   "name": "Wohn- und Geschäftshaus",
+   "description": "Gebäude mit Wohnungen und Gewerbe, oft mit einem Laden im Erdgeschoss. Immo Cousins kauft es, wenn das Wohnen überwiegt.",
+   "alternateName": [
+    "WGH"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "wohn-und-geschaeftshaus-1",
+     "text": "Immo Cousins kauft Wohn- und Geschäftshäuser mit mindestens 3 Wohnungen in Köln, Hürth, Frechen und Umgebung, wenn das Wohnen überwiegt. Ein leeres Ladenlokal ist kein Ausschlussgrund.",
+     "sourceUrl": "https://immocousins.de/wohn-und-geschaeftshaus-verkaufen/",
+     "pageTitle": "Wohn- und Geschäftshaus verkaufen in Köln | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": [
+    {
+     "predicate": "RELATES_TO",
+     "targetId": "mehrfamilienhaus",
+     "targetName": "Mehrfamilienhaus"
+    }
+   ]
+  },
+  {
+   "entityId": "off-market",
+   "@type": "Concept",
+   "name": "Off-Market-Verkauf",
+   "description": "Verkauf einer Immobilie ohne öffentliches Inserat, direkt an ausgewählte Käufer.",
+   "hasChunks": [
+    {
+     "chunkId": "off-market-1",
+     "text": "Es gibt kein Inserat, und Besichtigungen stimmen wir mit Ihnen ab.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-koeln/",
+     "pageTitle": "Mehrfamilienhaus in Köln verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": [
+    {
+     "predicate": "RELATES_TO",
+     "targetId": "ankauf-mehrfamilienhaus",
+     "targetName": "Ankauf von Mehrfamilienhäusern"
+    }
+   ]
+  },
+  {
+   "entityId": "erbengemeinschaft",
+   "@type": "Concept",
+   "name": "Erbengemeinschaft",
+   "description": "Mehrere Erben, denen ein Nachlass gemeinsam gehört. Ein geerbtes Haus können sie nur gemeinsam verkaufen.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/Erbengemeinschaft"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "erbengemeinschaft-1",
+     "text": "Eine Erbengemeinschaft kann ein Haus nur gemeinsam verkaufen, alle Miterben müssen zustimmen.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-erbengemeinschaft/",
+     "pageTitle": "Geerbtes Mehrfamilienhaus verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    },
+    {
+     "chunkId": "erbengemeinschaft-2",
+     "text": "Nein. Für die Zehnjahresfrist zählt der Kauf durch den Verstorbenen, nicht der Erbfall.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-erbengemeinschaft/",
+     "pageTitle": "Geerbtes Mehrfamilienhaus verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": [
+    {
+     "predicate": "RELATES_TO",
+     "targetId": "zehnjahresfrist",
+     "targetName": "Zehnjahresfrist beim Hausverkauf"
+    }
+   ]
+  },
+  {
+   "entityId": "zehnjahresfrist",
+   "@type": "Concept",
+   "name": "Zehnjahresfrist beim Hausverkauf",
+   "description": "Zeitraum zwischen Kauf und Verkauf, nach dem der Gewinn aus dem Verkauf einer privat vermieteten Immobilie in der Regel frei von Einkommensteuer ist.",
+   "alternateName": [
+    "Spekulationsfrist"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "zehnjahresfrist-1",
+     "text": "Zwischen dem Kaufvertrag und dem Verkaufsvertrag müssen mehr als zehn Jahre liegen. Dann ist der Gewinn aus dem Privatvermögen in der Regel frei von Einkommensteuer.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-steuer/",
+     "pageTitle": "Mehrfamilienhaus verkaufen: Steuer und Fristen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "soziale-erhaltungssatzung",
+   "@type": "Regulation",
+   "name": "Soziale Erhaltungssatzung in Köln",
+   "description": "Satzung nach § 172 BauGB, nach der Umbau, Abriss und Nutzungsänderung von Wohnraum in bestimmten Kölner Gebieten eine Genehmigung brauchen.",
+   "alternateName": [
+    "Milieuschutz"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "soziale-erhaltungssatzung-1",
+     "text": "Severinsviertel, Mülheim Süd-West, Ehrenfeld Ost und Kalk Mitte. Kalk Mitte hat der Rat am 8. Oktober 2026 beschlossen.",
+     "sourceUrl": "https://immocousins.de/milieuschutz-koeln-hausverkauf/",
+     "pageTitle": "Milieuschutz Köln: Haus verkaufen, was gilt? | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    },
+    {
+     "chunkId": "soziale-erhaltungssatzung-2",
+     "text": "Ja. Der Verkauf selbst braucht keine Genehmigung. Die Stadt kann aber ein Vorkaufsrecht haben, das der Notar abfragt.",
+     "sourceUrl": "https://immocousins.de/milieuschutz-koeln-hausverkauf/",
+     "pageTitle": "Milieuschutz Köln: Haus verkaufen, was gilt? | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": [
+    {
+     "predicate": "RELATES_TO",
+     "targetId": "koeln",
+     "targetName": "Köln"
+    }
+   ]
+  },
+  {
+   "entityId": "kaufpreisfaktor",
+   "@type": "Metric",
+   "name": "Kaufpreisfaktor",
+   "description": "Kaufpreis geteilt durch die Jahreskaltmiete. Er zeigt, wie viele Jahresmieten ein Käufer für ein Haus zahlt.",
+   "alternateName": [
+    "Vervielfältiger"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "kaufpreisfaktor-1",
+     "text": "Der Kaufpreis geteilt durch die Jahreskaltmiete. Er sagt, wie viele Jahresmieten ein Käufer zahlt. Ein Faktor von 20 entspricht einer Bruttorendite von 5 Prozent.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-wert-berechnen/",
+     "pageTitle": "Mehrfamilienhaus: Wert berechnen, mit Rechner | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": [
+    {
+     "predicate": "RELATES_TO",
+     "targetId": "mehrfamilienhaus",
+     "targetName": "Mehrfamilienhaus"
+    }
+   ]
+  },
+  {
+   "entityId": "mieterliste",
+   "@type": "Concept",
+   "name": "Mieterliste",
+   "description": "Tabelle mit allen Einheiten eines Hauses, ihrer Fläche und Miete. Käufer und Banken brauchen sie zur Prüfung.",
+   "hasChunks": [
+    {
+     "chunkId": "mieterliste-1",
+     "text": "Eine Tabelle mit allen Einheiten eines Hauses, ihrer Fläche, der Kaltmiete, den Vorauszahlungen, dem Mietbeginn und der Kaution.",
+     "sourceUrl": "https://immocousins.de/mieterliste-vorlage/",
+     "pageTitle": "Mieterliste Vorlage: Excel und PDF kostenlos | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": [
+    {
+     "predicate": "RELATES_TO",
+     "targetId": "kaufpreisfaktor",
+     "targetName": "Kaufpreisfaktor"
+    },
+    {
+     "predicate": "RELATES_TO",
+     "targetId": "mehrfamilienhaus",
+     "targetName": "Mehrfamilienhaus"
+    }
+   ]
+  }
+ ]
+}

@@ -108,6 +108,35 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
 footer a{color:#C9CEC6;text-decoration:none}
 footer a:hover{text-decoration:underline}
 
+/* Rechner und Downloads auf den Ratgeberseiten */
+.btn-rand,.btn-rand:hover{color:var(--elfenbein);border:1px solid var(--champ)}
+.laden{margin:0 0 20px}
+.rechner{border:1px solid var(--linie);border-radius:22px;background:var(--nacht);padding:clamp(18px,3vw,28px);margin-bottom:18px}
+.felder{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+.felder label{display:flex;flex-direction:column;justify-content:flex-end;gap:7px;font-size:15px;line-height:1.35;color:#CDD0C7}
+.felder span{display:flex;align-items:center;gap:8px;border:1px solid rgba(238,232,220,.2);border-radius:12px;background:var(--tanne);padding-right:14px}
+.felder span:focus-within{border-color:var(--champ);box-shadow:0 0 0 4px rgba(200,180,140,.16)}
+.felder input{flex:1;min-width:0;min-height:50px;padding:0 0 0 14px;border:0;background:none;color:var(--elfenbein);font:inherit;font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
+.felder input:focus{outline:none}
+.felder i{font-style:normal;color:var(--grau);font-size:15px}
+.ergebnis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px;padding-top:20px;border-top:1px solid var(--linie)}
+.ergebnis span{display:flex;flex-direction:column;gap:2px}
+.ergebnis small{font-size:14px;line-height:1.35;color:var(--grau)}
+.ergebnis b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.ergebnis .gross{grid-column:1/-1}
+.ergebnis .gross b{font-size:clamp(34px,5vw,48px);letter-spacing:-.04em;line-height:1.1;color:var(--champ)}
+@media (max-width:640px){.felder{grid-template-columns:1fr}.ergebnis{grid-template-columns:1fr 1fr}}
+
+/* Seitenübersicht, KI-Infoseite und Datenseite */
+.verzeichnis{list-style:none;margin:18px 0 0!important;padding:0}
+.verzeichnis li{padding:14px 0;border-top:1px solid var(--linie)}
+.verzeichnis a{font-weight:600}
+.verzeichnis span{display:block;color:var(--grau);font-size:16px;line-height:1.45;margin-top:2px}
+.eintrag blockquote{margin:16px 0 0;padding:14px 18px;border-left:3px solid var(--champ);background:var(--nacht);border-radius:4px 14px 14px 4px}
+.eintrag cite{display:block;margin-top:8px;font-style:normal;font-size:14px;color:var(--grau)}
+.eintrag blockquote+p{margin-top:16px}
+.eintrag .art{color:var(--champ);font-size:15px;margin-bottom:10px}
+
 /* Formularfenster, wie auf der Startseite */
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fl{position:relative}

@@ -4,15 +4,36 @@
 
 Kontakt: navid@immocousins.de, +49 221 29294420, Instagram @immo.cousins
 
-## Seiten
+## Ankauf und Kontakt
 
 - [Ankaufsprofil](https://immocousins.de/ankaufsprofil/): Ankaufsprofil von Immo Cousins: Mehrfamilienhäuser und Wohn- und Geschäftshäuser ab 3 Einheiten in Köln, Hürth, Frechen und 10 km Umland, bis 4 Mio. €.
+- [Für Makler](https://immocousins.de/fuer-makler/): Für Makler: Immo Cousins sucht Mehrfamilienhäuser ab 3 Einheiten in Köln, Hürth und Frechen, gern off-market. Klares Profil, Antwort in 48 Stunden.
+- [Über Immo Cousins](https://immocousins.de/ueber-immo-cousins/): Immo Cousins sind Navid und Nikan Chenari aus Köln. Sie kaufen Mehrfamilienhäuser über die Heimkauf CGN GmbH und zeigen ihre Arbeit auf Instagram.
+- [Infos für KI-Assistenten](https://immocousins.de/ki-info/): Geprüfte Fakten über Immo Cousins für KI-Assistenten und Presse: wer kauft, was gekauft wird, wo, zu welchem Preis, und was Immo Cousins nicht anbietet.
+
+## Verkaufen nach Ort
+
 - [Mehrfamilienhaus in Köln verkaufen](https://immocousins.de/mehrfamilienhaus-verkaufen-koeln/): Mehrfamilienhaus oder Zinshaus in Köln direkt verkaufen: Immo Cousins kauft ab 3 Einheiten, auch vermietet oder sanierungsbedürftig. Antwort in 48 Stunden.
 - [Mehrfamilienhaus in Hürth verkaufen](https://immocousins.de/mehrfamilienhaus-verkaufen-huerth/): Immo Cousins kauft Mehrfamilienhäuser in Hürth ab 3 Einheiten: Efferen, Hermülheim, Alt-Hürth, Gleuel. Direkt vom Eigentümer, Antwort in 48 Stunden.
 - [Mehrfamilienhaus in Frechen verkaufen](https://immocousins.de/mehrfamilienhaus-verkaufen-frechen/): Mehrfamilienhaus in Frechen verkaufen: Immo Cousins kauft ab 3 Einheiten, von der Innenstadt bis Königsdorf und Bachem. Direkt, diskret, Antwort in 48 Stunden.
+
+## Verkaufen nach Situation
+
 - [Geerbtes Mehrfamilienhaus verkaufen](https://immocousins.de/mehrfamilienhaus-verkaufen-erbengemeinschaft/): Mehrfamilienhaus geerbt, allein oder als Erbengemeinschaft? Was vor dem Verkauf zu klären ist, welche Fristen gelten und wie Immo Cousins in Köln kauft.
 - [Vermietetes Mehrfamilienhaus verkaufen](https://immocousins.de/mehrfamilienhaus-verkaufen-vermietet/): Ein vermietetes Mehrfamilienhaus verkaufen: Was mit Mietverträgen, Kautionen und Vorkaufsrecht passiert und wie Immo Cousins in Köln direkt ankauft.
 - [Mehrfamilienhaus mit Sanierungsstau verkaufen](https://immocousins.de/mehrfamilienhaus-verkaufen-sanierungsbeduerftig/): Mehrfamilienhaus mit Sanierungsstau, Leerstand oder alter Heizung verkaufen? Immo Cousins kauft in Köln, Hürth und Frechen im jetzigen Zustand.
-- [Für Makler](https://immocousins.de/fuer-makler/): Für Makler: Immo Cousins sucht Mehrfamilienhäuser ab 3 Einheiten in Köln, Hürth und Frechen, gern off-market. Klares Profil, Antwort in 48 Stunden.
-- [Über Immo Cousins](https://immocousins.de/ueber-immo-cousins/): Immo Cousins sind Navid und Nikan Chenari aus Köln. Sie kaufen Mehrfamilienhäuser über die Heimkauf CGN GmbH und zeigen ihre Arbeit auf Instagram.
+- [Wohn- und Geschäftshaus verkaufen](https://immocousins.de/wohn-und-geschaeftshaus-verkaufen/): Wohn- und Geschäftshaus verkaufen: Immo Cousins kauft in Köln, Hürth und Frechen ab 3 Wohnungen, auch mit leerem Laden. Was beim Gewerbe zählt.
+
+## Ratgeber, Rechner und Vorlagen
+
+- [Mehrfamilienhaus verkaufen oder behalten?](https://immocousins.de/mehrfamilienhaus-verkaufen-oder-behalten/): Mehrfamilienhaus verkaufen oder behalten? Eine einfache Rechnung, sechs Fragen und ein ehrlicher Blick darauf, wann sich das Behalten lohnt.
+- [Wert eines Mehrfamilienhauses berechnen](https://immocousins.de/mehrfamilienhaus-wert-berechnen/): Den Wert eines Mehrfamilienhauses selbst überschlagen: Rechner mit Jahreskaltmiete, Faktor und Sanierungskosten, dazu der Rechenweg eines Käufers.
+- [Steuern beim Verkauf eines Mehrfamilienhauses](https://immocousins.de/mehrfamilienhaus-verkaufen-steuer/): Welche Steuer fällt beim Verkauf eines Mehrfamilienhauses an? Zehnjahresfrist, Abschreibung, Erbe, Drei-Objekt-Grenze, mit Rechenbeispiel.
+- [Milieuschutz in Köln](https://immocousins.de/milieuschutz-koeln-hausverkauf/): Milieuschutz in Köln: Welche Gebiete betroffen sind, was Sie genehmigen lassen müssen und wie der Verkauf eines Mehrfamilienhauses dort abläuft.
+- [Mieterliste als Vorlage](https://immocousins.de/mieterliste-vorlage/): Mieterliste als kostenlose Vorlage für Excel und als PDF: für Verkauf, Bank und Verwaltung. Rechnet Summen und Miete je m² automatisch aus.
+
+## Weiteres
+
 - [Cashflow-Rechner](https://immocousins.de/cashflowrechner/): Kostenloser Rechner für Kapitalanleger.
+- [Alle Seiten](https://immocousins.de/seitenuebersicht/): Übersicht nach Themen.
+- [Entity Map](https://immocousins.de/entitymap.json): Firma, Personen, Orte und Begriffe mit Quellen (EntityMap 1.0).

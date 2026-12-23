@@ -5,3 +5,4 @@ Allow: /
 Disallow: /tests.html
 
 Sitemap: https://immocousins.de/sitemap.xml
+EntityMap: https://immocousins.de/entitymap.json
