@@ -411,6 +411,14 @@ def pruefe():
 
 verweise = pruefe()
 
+# Jeder Pfad braucht eine Route, sonst antwortet live das Pages-Projekt mit 404
+routen = re.findall(r'pattern = "([^"]+)"', (HIER / "wrangler.ankauf.toml").read_text(encoding="utf-8"))
+pfade = [f"{x}/" for x in [*beschrieben, "seitenuebersicht"]] + ["entitymap", "entitymap.html", "entitymap.json", "sitemap.xml", "robots.txt", "llms.txt", f"{INDEXNOW}.txt"]
+ohne = [f"{wirt}/{x}" for wirt in ("immocousins.de", "www.immocousins.de") for x in pfade
+        if not any(f"{wirt}/{x}".startswith(r[:-1]) if r.endswith("*") else f"{wirt}/{x}" == r for r in routen)]
+if ohne:
+    raise SystemExit("Route fehlt in wrangler.ankauf.toml: " + ", ".join(ohne))
+
 # Startseite: strukturierte Daten und Skriptversion aktuell halten
 start = ersetze(start, r'<script type="application/ld\+json">.*?</script>', jsonld(organisation() + [{
     "@type": "WebPage", "@id": f"{BASIS}/#seite", "url": f"{BASIS}/", "name": "Immo Cousins: Wir kaufen Mehrfamilienhäuser in Köln",
