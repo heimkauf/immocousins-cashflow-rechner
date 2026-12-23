@@ -1,0 +1,34 @@
+# Ankaufsseiten, Sitemap und robots.txt von immocousins.de.
+# Eigener Worker mit eigenen Routen, damit die Routen der Startseite unberuehrt
+# bleiben. Aussehen und Skript kommen aus /start/ (Worker immocousins-start).
+#
+# Live nur mit ausdruecklicher Freigabe:  npx wrangler deploy -c wrangler.ankauf.toml
+name = "immocousins-ankauf"
+compatibility_date = "2026-12-14"
+workers_dev = false
+preview_urls = false
+
+routes = [
+  { pattern = "immocousins.de/ankaufsprofil*", zone_name = "immocousins.de" },
+  { pattern = "immocousins.de/mehrfamilienhaus-verkaufen*", zone_name = "immocousins.de" },
+  { pattern = "immocousins.de/fuer-makler*", zone_name = "immocousins.de" },
+  { pattern = "immocousins.de/ueber-immo-cousins*", zone_name = "immocousins.de" },
+  { pattern = "immocousins.de/sitemap.xml", zone_name = "immocousins.de" },
+  { pattern = "immocousins.de/robots.txt", zone_name = "immocousins.de" },
+  { pattern = "immocousins.de/llms.txt", zone_name = "immocousins.de" },
+  { pattern = "immocousins.de/fb311f46584a0b068f16252a648e6de4.txt", zone_name = "immocousins.de" },
+  { pattern = "www.immocousins.de/ankaufsprofil*", zone_name = "immocousins.de" },
+  { pattern = "www.immocousins.de/mehrfamilienhaus-verkaufen*", zone_name = "immocousins.de" },
+  { pattern = "www.immocousins.de/fuer-makler*", zone_name = "immocousins.de" },
+  { pattern = "www.immocousins.de/ueber-immo-cousins*", zone_name = "immocousins.de" },
+  { pattern = "www.immocousins.de/sitemap.xml", zone_name = "immocousins.de" },
+  { pattern = "www.immocousins.de/robots.txt", zone_name = "immocousins.de" },
+  { pattern = "www.immocousins.de/llms.txt", zone_name = "immocousins.de" },
+  { pattern = "www.immocousins.de/fb311f46584a0b068f16252a648e6de4.txt", zone_name = "immocousins.de" },
+]
+
+
+[assets]
+directory = "./site"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"

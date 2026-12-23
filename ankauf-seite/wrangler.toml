@@ -1,37 +1,16 @@
-# Startseite und Ankaufsseiten von immocousins.de.
+# Startseite von immocousins.de ("/" und "/start/*").
 # Reine Dateien, kein Code. Alle anderen Pfade (Rechner, Datenschutz, /api/lead)
 # beantwortet weiter das Pages-Projekt immocousins-rechner.
 #
-# Live nur mit ausdruecklicher Freigabe:  npx wrangler deploy
-# Vorschau:                               ./vorschau.sh
+# Hier stehen absichtlich KEINE Routen: Sie wurden im Cloudflare-Dashboard angelegt.
+# Eine Liste an dieser Stelle wuerde sie ersetzen und Aufrufe wie "/?utm_source=..."
+# koennten wieder die alte Startseite zeigen.
+#
+# Live nur mit ausdruecklicher Freigabe, Reihenfolge siehe README.
 name = "immocousins-start"
 compatibility_date = "2026-12-14"
 workers_dev = false
-
-# Wichtig: Diese Liste ersetzt die bisherigen Routen des Workers. Vor dem ersten
-# Deploy mit dem Dashboard vergleichen und fehlende Routen hier ergaenzen.
-routes = [
-  { pattern = "immocousins.de/", zone_name = "immocousins.de" },
-  { pattern = "immocousins.de/start/*", zone_name = "immocousins.de" },
-  { pattern = "immocousins.de/ankaufsprofil*", zone_name = "immocousins.de" },
-  { pattern = "immocousins.de/mehrfamilienhaus-verkaufen*", zone_name = "immocousins.de" },
-  { pattern = "immocousins.de/fuer-makler*", zone_name = "immocousins.de" },
-  { pattern = "immocousins.de/ueber-immo-cousins*", zone_name = "immocousins.de" },
-  { pattern = "immocousins.de/sitemap.xml", zone_name = "immocousins.de" },
-  { pattern = "immocousins.de/robots.txt", zone_name = "immocousins.de" },
-  { pattern = "immocousins.de/llms.txt", zone_name = "immocousins.de" },
-  { pattern = "immocousins.de/fb311f46584a0b068f16252a648e6de4.txt", zone_name = "immocousins.de" },
-  { pattern = "www.immocousins.de/", zone_name = "immocousins.de" },
-  { pattern = "www.immocousins.de/start/*", zone_name = "immocousins.de" },
-  { pattern = "www.immocousins.de/ankaufsprofil*", zone_name = "immocousins.de" },
-  { pattern = "www.immocousins.de/mehrfamilienhaus-verkaufen*", zone_name = "immocousins.de" },
-  { pattern = "www.immocousins.de/fuer-makler*", zone_name = "immocousins.de" },
-  { pattern = "www.immocousins.de/ueber-immo-cousins*", zone_name = "immocousins.de" },
-  { pattern = "www.immocousins.de/sitemap.xml", zone_name = "immocousins.de" },
-  { pattern = "www.immocousins.de/robots.txt", zone_name = "immocousins.de" },
-  { pattern = "www.immocousins.de/llms.txt", zone_name = "immocousins.de" },
-  { pattern = "www.immocousins.de/fb311f46584a0b068f16252a648e6de4.txt", zone_name = "immocousins.de" },
-]
+preview_urls = false
 
 [assets]
 directory = "./site"
