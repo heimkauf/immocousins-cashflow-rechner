@@ -19,6 +19,10 @@ def zahl(text):
     return float(text or 0)
 
 
+def ganzzahl(text):
+    return int("".join(z for z in text if z.isdigit()) or 0)
+
+
 def lies(pfad):
     with open(pfad, encoding="utf-8-sig", newline="") as datei:
         zeilen = list(csv.reader(datei))
@@ -31,7 +35,7 @@ def lies(pfad):
         sys.exit(f"{pfad}: Spalte {namen[0]} fehlt, gefunden: {', '.join(zeilen[0])}")
 
     k, e, p = spalte("klicks", "clicks"), spalte("impressionen", "impressions"), spalte("position")
-    return {z[0]: (zahl(z[k]), zahl(z[e]), zahl(z[p])) for z in zeilen[1:] if z}
+    return {z[0]: (ganzzahl(z[k]), ganzzahl(z[e]), zahl(z[p])) for z in zeilen[1:] if z}
 
 
 def main():
