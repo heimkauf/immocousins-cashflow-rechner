@@ -97,7 +97,8 @@
    "Der Rest zu 100 Prozent beim Anteil Ein-/Zweifamilienhäuser enthält neben Mehrfamilienhäusern auch Wohnheime.",
    "Bautätigkeit: Minuswerte entstehen durch Umbau. Abweichungen zur amtlichen Statistik von IT.NRW sind laut Stadt möglich.",
    "Fehlende Werte sind in der Quelle leer und hier weggelassen.",
-   "Nicht veröffentlicht je Stadtteil: Zahl der Mehrfamilienhäuser, Gebäude nach Zahl der Wohnungen, Baujahr, Leerstand."
+   "Nicht in der offenen Datei: Zahl der Mehrfamilienhäuser (B0014) und Baualter der Gebäude (B0010 bis B0012, B0068 bis B0073). Laut Verzeichnis liegen sie der Statistikstelle je Stadtteil für 2025 vor (Kontakt laut Datei: statistik-dwh@stadt-koeln.de).",
+   "Leerstand (B0042) gibt es laut Verzeichnis nur für die Gesamtstadt."
   ],
   "gerundet": "Anteile und Wohnflächen auf eine Nachkommastelle"
  },
