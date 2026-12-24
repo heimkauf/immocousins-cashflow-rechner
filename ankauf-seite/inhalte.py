@@ -6,6 +6,8 @@ anderen Webseiten übernehmen. Zahlen und Kriterien müssen zur Startseite passe
 Rechtsaussagen nur mit Quelle, geprüft am 23.12.2026.
 """
 
+from zahlen import anteil, bestand, miete, rund
+
 GII = "https://www.gesetze-im-internet.de"
 ESTG23 = f'<a href="{GII}/estg/__23.html" rel="noopener" target="_blank">§ 23 EStG</a>'
 BGB566 = f'<a href="{GII}/bgb/__566.html" rel="noopener" target="_blank">§ 566 BGB</a>'
@@ -58,7 +60,7 @@ SEITEN = [
             ("Was nicht zu uns passt", """
 <p>Einzelne Eigentumswohnungen, Einfamilienhäuser und reine Gewerbeobjekte gehören nicht in dieses Profil. Auch Häuser weit außerhalb des Kölner Umlands lehnen wir ab. Wenn Sie unsicher sind, fragen Sie kurz. Eine Absage bekommen Sie genauso schnell wie eine Zusage.</p>"""),
             ("Wo wir kaufen", """
-<p>Unser Gebiet ist Köln, links- und rechtsrheinisch, dazu das Umland bis etwa 10 km. Schwerpunkte im Umland sind <a href="/mehrfamilienhaus-verkaufen-huerth/">Hürth</a> und <a href="/mehrfamilienhaus-verkaufen-frechen/">Frechen</a>. Wir kennen die Stadt und fahren selbst zur Besichtigung.</p>"""),
+<p>Unser Gebiet ist Köln, links- und rechtsrheinisch, dazu das Umland bis etwa 10 km. Schwerpunkte im Umland sind <a href="/mehrfamilienhaus-verkaufen-huerth/">Hürth</a> und <a href="/mehrfamilienhaus-verkaufen-frechen/">Frechen</a>. Wir kaufen auch in <a href="/mehrfamilienhaus-verkaufen-leverkusen/">Leverkusen</a>, <a href="/mehrfamilienhaus-verkaufen-bergisch-gladbach/">Bergisch Gladbach</a>, <a href="/mehrfamilienhaus-verkaufen-bruehl/">Brühl</a>, <a href="/mehrfamilienhaus-verkaufen-pulheim/">Pulheim</a>, <a href="/mehrfamilienhaus-verkaufen-kerpen/">Kerpen</a>, <a href="/mehrfamilienhaus-verkaufen-bergheim/">Bergheim</a>, <a href="/mehrfamilienhaus-verkaufen-dormagen/">Dormagen</a> und <a href="/mehrfamilienhaus-verkaufen-troisdorf/">Troisdorf</a>. Alle Orte im Vergleich stehen unter <a href="/mehrfamilienhaus-verkaufen-koeln-umland/">Kölner Umland</a>. Wir kennen die Stadt und fahren selbst zur Besichtigung.</p>"""),
             ("Welche Angaben wir für die erste Antwort brauchen", """
 <div class="tab"><table>
 <thead><tr><th>Angabe</th><th>Für die erste Antwort</th><th>Später zur Prüfung</th></tr></thead>
@@ -116,7 +118,7 @@ SEITEN = [
 <p>Unser Rat: Holen Sie ruhig ein zweites Angebot ein. Ein fairer Direktkäufer hält das aus.</p>"""),
             ("Was den Wert eines Kölner Mehrfamilienhauses bestimmt", """
 <ul class="haken">
-<li><b>Lage im Veedel.</b> Straße, Bahnanschluss und Nachfrage nach Wohnungen wiegen am schwersten.</li>
+<li><b>Lage im Veedel.</b> Straße, Bahnanschluss und Nachfrage nach Wohnungen wiegen am schwersten. Zahlen für alle 86 Stadtteile haben wir unter <a href="/mehrfamilienhaus-verkaufen-koeln-stadtteile/">Mehrfamilienhäuser in den Kölner Stadtteilen</a> zusammengestellt.</li>
 <li><b>Mieten.</b> Entscheidend ist die Jahreskaltmiete und wie weit sie von der ortsüblichen Miete entfernt ist. Mehr dazu unter <a href="/mehrfamilienhaus-verkaufen-vermietet/">vermietet verkaufen</a>.</li>
 <li><b>Zustand.</b> Dach, Fassade, Leitungen, Heizung und Fenster bestimmen, was nach dem Kauf investiert werden muss.</li>
 <li><b>Reserven.</b> Leerstand, Dachgeschoss oder ein unbebauter Hof können den Preis heben, wenn sie genehmigungsfähig sind.</li>
@@ -153,6 +155,9 @@ SEITEN = [
             ("Warum wir in Hürth kaufen", """
 <p>Hürth grenzt direkt an Köln. Aus Efferen und Hermülheim fährt die Stadtbahnlinie 18 in die Kölner Innenstadt, die Universität ist nah. Deshalb werden Wohnungen hier von Pendlern, Familien und Studierenden gleichermaßen gesucht.</p>
 <p>Uns interessieren hier vor allem kleinere Mehrfamilienhäuser, die lange in einer Hand waren: solide gebaut, mit alter Heizung und günstigen Mieten. Genau solche Häuser schauen wir uns gern an.</p>"""),
+            ("Hürth in Zahlen", f"""
+<p>Rund {rund("Hürth")} Häuser in Hürth haben drei oder mehr Wohnungen. Mit {miete("Hürth")} je m² zahlen Mieter hier im Schnitt mehr als in jeder anderen Stadt im Kölner Umland, die wir verglichen haben. Alle Orte stehen in der Übersicht zum <a href="/mehrfamilienhaus-verkaufen-koeln-umland/">Kölner Umland</a>.</p>
+{bestand("Hürth")}"""),
             ("Darauf achten wir in Hürth", """
 <ul class="haken">
 <li><b>Stellplätze.</b> Wer Wohnungen teilt oder ein Dach ausbaut, muss die Stellplatzfrage lösen. Ein großer Hof oder Garagen sind hier ein echter Wert.</li>
@@ -192,6 +197,9 @@ SEITEN = [
             ("Welche Häuser wir in Frechen suchen", """
 <p>Rund um die Hauptstraße stehen viele Häuser mit einem Laden unten und Wohnungen darüber. Banken und private Käufer tun sich damit oft schwer, besonders wenn das Ladenlokal leer steht. Uns stört das nicht, solange das Wohnen überwiegt. Worauf es beim Gewerbe ankommt, steht unter <a href="/wohn-und-geschaeftshaus-verkaufen/">Wohn- und Geschäftshaus verkaufen</a>.</p>
 <p>Genauso interessant sind Mehrfamilienhäuser aus den Fünfziger- bis Siebzigerjahren in den Wohngebieten. Gute Grundrisse, große Grundstücke, aber oft ungedämmt und mit alter Heizung. Das ist Arbeit, die wir gern übernehmen.</p>"""),
+            ("Frechen in Zahlen", f"""
+<p>In Frechen gibt es rund {rund("Frechen")} Häuser ab drei Wohnungen, das ist fast jedes fünfte Wohnhaus. {anteil("Frechen", "whg_mfh", "whg")} aller Wohnungen der Stadt liegen darin. Zum Vergleich mit den Nachbarstädten gibt es eine Übersicht für das <a href="/mehrfamilienhaus-verkaufen-koeln-umland/">Kölner Umland</a>.</p>
+{bestand("Frechen")}"""),
             ("Lage: zwei Bahnen nach Köln", """
 <p>Die Stadtbahnlinie 7 verbindet die Frechener Innenstadt mit Köln, ab Königsdorf fährt die S-Bahn. Ein Haus in Laufweite zur Haltestelle vermietet sich leichter, und das berücksichtigen wir beim Preis. Häuser ohne Bahnanschluss kaufen wir trotzdem, dann zählt der Stellplatz umso mehr.</p>"""),
             ("Was Verkäufer in Frechen vorab klären sollten", """

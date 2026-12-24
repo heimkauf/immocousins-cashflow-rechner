@@ -251,6 +251,186 @@
    "relations": []
   },
   {
+   "entityId": "leverkusen",
+   "@type": "Place",
+   "name": "Leverkusen",
+   "description": "Kreisfreie Stadt am Rhein, direkt nördlich von Köln. Teil des Ankaufsgebiets von Immo Cousins.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/Leverkusen"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "leverkusen-1",
+     "text": "Immo Cousins kauft Mehrfamilienhäuser in Leverkusen ab 3 Wohneinheiten. Käufer ist die Heimkauf CGN GmbH aus Köln.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-leverkusen/",
+     "pageTitle": "Mehrfamilienhaus in Leverkusen verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "bergisch-gladbach",
+   "@type": "Place",
+   "name": "Bergisch Gladbach",
+   "description": "Kreisstadt des Rheinisch-Bergischen Kreises, direkt östlich von Köln. Teil des Ankaufsgebiets von Immo Cousins.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/Bergisch_Gladbach"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "bergisch-gladbach-1",
+     "text": "Immo Cousins, die Ankaufsmarke der Heimkauf CGN GmbH aus Köln, kauft in Bergisch Gladbach Mehrfamilienhäuser ab 3 Wohneinheiten.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-bergisch-gladbach/",
+     "pageTitle": "Mehrfamilienhaus verkaufen Bergisch Gladbach | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "bruehl",
+   "@type": "Place",
+   "name": "Brühl",
+   "description": "Stadt im Rhein-Erft-Kreis zwischen Köln und Bonn. Teil des Ankaufsgebiets von Immo Cousins.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/Br%C3%BChl_(Rheinland)"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "bruehl-1",
+     "text": "Immo Cousins kauft in Brühl Mehrfamilienhäuser ab 3 Wohneinheiten direkt vom Eigentümer. Käufer ist die Heimkauf CGN GmbH aus Köln.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-bruehl/",
+     "pageTitle": "Mehrfamilienhaus in Brühl verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "pulheim",
+   "@type": "Place",
+   "name": "Pulheim",
+   "description": "Stadt im Rhein-Erft-Kreis, direkt nordwestlich von Köln. Teil des Ankaufsgebiets von Immo Cousins.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/Pulheim"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "pulheim-1",
+     "text": "Immo Cousins kauft Mehrfamilienhäuser in Pulheim ab 3 Wohneinheiten, auch in Brauweiler, Stommeln und Sinnersdorf. Käufer ist die Heimkauf CGN GmbH aus Köln.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-pulheim/",
+     "pageTitle": "Mehrfamilienhaus in Pulheim verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "wesseling",
+   "@type": "Place",
+   "name": "Wesseling",
+   "description": "Stadt am Rhein im Rhein-Erft-Kreis, direkt südlich von Köln. Teil des Ankaufsgebiets von Immo Cousins.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/Wesseling"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "wesseling-1",
+     "text": "Immo Cousins kauft Mehrfamilienhäuser in Wesseling ab 3 Wohneinheiten bis etwa 4 Mio. € Kaufpreis. Käufer ist die Heimkauf CGN GmbH aus Köln.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-wesseling/",
+     "pageTitle": "Mehrfamilienhaus in Wesseling verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "kerpen",
+   "@type": "Place",
+   "name": "Kerpen",
+   "description": "Stadt im Rhein-Erft-Kreis westlich von Köln. Teil des Ankaufsgebiets von Immo Cousins.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/Kerpen"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "kerpen-1",
+     "text": "Immo Cousins kauft in Kerpen Mehrfamilienhäuser ab 3 Wohneinheiten, zum Beispiel in Horrem, Sindorf und Türnich. Käufer ist die Heimkauf CGN GmbH aus Köln.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-kerpen/",
+     "pageTitle": "Mehrfamilienhaus in Kerpen verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "bergheim",
+   "@type": "Place",
+   "name": "Bergheim",
+   "description": "Kreisstadt des Rhein-Erft-Kreises an der Erft. Teil des Ankaufsgebiets von Immo Cousins.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/Bergheim"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "bergheim-1",
+     "text": "Immo Cousins kauft in Bergheim Mehrfamilienhäuser ab 3 Wohneinheiten direkt vom Eigentümer. Käufer ist die Heimkauf CGN GmbH aus Köln.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-bergheim/",
+     "pageTitle": "Mehrfamilienhaus in Bergheim verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "dormagen",
+   "@type": "Place",
+   "name": "Dormagen",
+   "description": "Stadt am Rhein im Rhein-Kreis Neuss, direkt nördlich von Köln. Teil des Ankaufsgebiets von Immo Cousins.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/Dormagen"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "dormagen-1",
+     "text": "Immo Cousins kauft in Dormagen Mehrfamilienhäuser ab 3 Wohneinheiten. Käufer ist die Heimkauf CGN GmbH aus Köln.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-dormagen/",
+     "pageTitle": "Mehrfamilienhaus in Dormagen verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "entityId": "troisdorf",
+   "@type": "Place",
+   "name": "Troisdorf",
+   "description": "Stadt im Rhein-Sieg-Kreis, direkt südöstlich von Köln. Teil des Ankaufsgebiets von Immo Cousins.",
+   "sameAs": [
+    "https://de.wikipedia.org/wiki/Troisdorf"
+   ],
+   "hasChunks": [
+    {
+     "chunkId": "troisdorf-1",
+     "text": "Immo Cousins kauft in Troisdorf Mehrfamilienhäuser ab 3 Wohneinheiten, auch in Spich, Sieglar und Oberlar. Käufer ist die Heimkauf CGN GmbH aus Köln.",
+     "sourceUrl": "https://immocousins.de/mehrfamilienhaus-verkaufen-troisdorf/",
+     "pageTitle": "Mehrfamilienhaus in Troisdorf verkaufen | Immo Cousins",
+     "publisher": "Immo Cousins",
+     "retrieved": "2026-12-24"
+    }
+   ],
+   "relations": []
+  },
+  {
    "entityId": "mehrfamilienhaus",
    "@type": "Concept",
    "name": "Mehrfamilienhaus",

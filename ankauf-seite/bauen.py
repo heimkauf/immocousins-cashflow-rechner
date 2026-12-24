@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 from inhalte import SEITEN as ANKAUF
+from orte import EIGENE, ORTSSEITEN
 from ratgeber import RATGEBER
 from wissen import ENTITAETEN, KI_INFO, THEMEN
 
@@ -22,7 +23,7 @@ STAND = "2026-12-24"
 STAND_TEXT = "24. Dezember 2026"
 INDEXNOW = "fb311f46584a0b068f16252a648e6de4"
 
-SEITEN = ANKAUF + RATGEBER
+SEITEN = ANKAUF + ORTSSEITEN + RATGEBER
 NACH_SLUG = {s["slug"]: s for s in SEITEN}
 STARTSEITE = SITE / "index.html"
 
@@ -61,7 +62,7 @@ def organisation():
             "logo": f"{BASIS}/immo-cousins-hero.png", "image": f"{BASIS}/start/hero-koeln.jpg",
             "description": "Immo Cousins kauft Mehrfamilienhäuser und Wohn- und Geschäftshäuser ab 3 Wohneinheiten in Köln, Hürth, Frechen und bis 10 km rund um Köln, auch sanierungsbedürftig, bis etwa 4 Mio. Euro.",
             "address": adresse, "telephone": "+49 221 29294420", "email": "navid@immocousins.de",
-            "areaServed": [{"@type": "City", "name": n} for n in ("Köln", "Hürth", "Frechen")],
+            "areaServed": [{"@type": "City", "name": n} for n in ("Köln", *EIGENE)],
             "founder": [{"@id": f"{BASIS}/#navid"}, {"@id": f"{BASIS}/#nikan"}],
             "parentOrganization": {"@id": f"{BASIS}/#heimkauf"},
             "sameAs": ["https://www.instagram.com/immo.cousins/"],
@@ -69,7 +70,7 @@ def organisation():
             "seeks": {
                 "@type": "Demand", "name": "Ankauf von Mehrfamilienhäusern ab 3 Wohneinheiten",
                 "url": f"{BASIS}/ankaufsprofil/", "businessFunction": "http://purl.org/goodrelations/v1#Buy",
-                "areaServed": ["Köln", "Hürth", "Frechen", "Umland bis 10 km um Köln"],
+                "areaServed": ["Köln", *EIGENE, "Umland bis 10 km um Köln"],
                 "itemOffered": {"@type": "Product", "name": "Mehrfamilienhaus oder Wohn- und Geschäftshaus ab 3 Wohneinheiten"},
                 "priceSpecification": {"@type": "PriceSpecification", "maxPrice": 4000000, "priceCurrency": "EUR"},
             },
@@ -103,8 +104,8 @@ def seiten_daten(s):
 RECHT = {"mehrfamilienhaus-verkaufen-koeln", "mehrfamilienhaus-verkaufen-erbengemeinschaft",
          "mehrfamilienhaus-verkaufen-vermietet", "mehrfamilienhaus-verkaufen-sanierungsbeduerftig"}
 
-# In der Fußzeile stehen nur die Ankaufsseiten, alles Weitere führt die Seitenübersicht.
-FUSS_LINKS = "\n".join(f'      <a href="/{s["slug"]}/">{s["kurz"]}</a>' for s in ANKAUF)
+# In der Fußzeile stehen nur die Ankaufsseiten und die beiden Ortsübersichten, alles Weitere führt die Seitenübersicht.
+FUSS_LINKS = "\n".join(f'      <a href="/{s["slug"]}/">{s["kurz"]}</a>' for s in ANKAUF + ORTSSEITEN[-2:])
 
 
 def seite(s, fenster, css, js):
@@ -243,6 +244,17 @@ def seite(s, fenster, css, js):
 
 
 TEASER = {
+    "mehrfamilienhaus-verkaufen-koeln-stadtteile": "Zahlen zu Mietshäusern für alle 86 Stadtteile, nach Bezirken.",
+    "mehrfamilienhaus-verkaufen-koeln-umland": "22 Städte und Gemeinden im Vergleich: Bestand, Mieten, Leerstand.",
+    "mehrfamilienhaus-verkaufen-leverkusen": "Die meisten Mietshäuser im Umland und was niedrige Mieten bedeuten.",
+    "mehrfamilienhaus-verkaufen-bergisch-gladbach": "Häuser am Hang, Hausverwaltung und kurze Wege zur Bahn.",
+    "mehrfamilienhaus-verkaufen-bruehl": "Altbau, Denkmal und alte Bergbauspuren zwischen Köln und Bonn.",
+    "mehrfamilienhaus-verkaufen-pulheim": "Seltene Mietshäuser und was gilt, wenn Sie selbst im Haus wohnen.",
+    "mehrfamilienhaus-verkaufen-wesseling": "Auch größere Mietshäuser, Leerstand und Lage am Rhein.",
+    "mehrfamilienhaus-verkaufen-kerpen": "Von Horrem bis Buir: Lage, Grundwasser und große Reparaturen.",
+    "mehrfamilienhaus-verkaufen-bergheim": "Günstige Mieten an der Erft und ihre Wirkung auf den Preis.",
+    "mehrfamilienhaus-verkaufen-dormagen": "Zwischen Chempark und Zons, mit eigenen Ämtern.",
+    "mehrfamilienhaus-verkaufen-troisdorf": "Wenig Leerstand, naher Flughafen, alte Industrieflächen.",
     "ankaufsprofil": "Objektart, Größe, Lage, Preis: alles, was wir kaufen, auf einer Seite.",
     "mehrfamilienhaus-verkaufen-koeln": "Direktverkauf, Milieuschutz und was den Preis bestimmt.",
     "mehrfamilienhaus-verkaufen-huerth": "Von Efferen bis Gleuel, ab drei Wohnungen.",

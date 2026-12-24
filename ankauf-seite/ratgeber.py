@@ -280,7 +280,7 @@ RATGEBER = [
 <tr><td>Mülheim Süd-West</td><td>rechts</td><td>Satzung in Kraft</td></tr>
 <tr><td>Kalk Mitte</td><td>rechts</td><td>vom Rat am 8. Oktober 2026 beschlossen</td></tr>
 </tbody></table></div>
-<p>Die Grenzen laufen teils mitten durch eine Straße. Ob Ihre Hausnummer dazugehört, sagt Ihnen die Stadt. Die Karten finden Sie auf der """ + STADT_MILIEU + """.</p>"""),
+<p>Wie viele größere Wohnhäuser es in diesen Lagen gibt, zeigt die Übersicht der <a href="/mehrfamilienhaus-verkaufen-koeln-stadtteile/">Kölner Stadtteile</a>. Die Grenzen laufen teils mitten durch eine Straße. Ob Ihre Hausnummer dazugehört, sagt Ihnen die Stadt. Die Karten finden Sie auf der """ + STADT_MILIEU + """.</p>"""),
             ("Was Sie genehmigen lassen müssen", f"""
 <p>Grundlage ist {BAUGB172}. In den Gebieten brauchen Rückbau, bauliche Änderung und Nutzungsänderung von Wohnraum eine Genehmigung der Stadt. Das gilt auch, wenn die Arbeit nach der Bauordnung sonst frei wäre, und auch bei leeren oder selbst genutzten Wohnungen.</p>
 <ul class="haken">
