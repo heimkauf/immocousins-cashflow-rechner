@@ -6,7 +6,7 @@ compatibility_date = "2026-09-16"
 [[d1_databases]]
 binding = "DB"
 database_name = "immocousins-leads-eu"
-database_id = "HIER-ID-DER-EU-DATENBANK"
+database_id = "4f0f9977-3d3c-466d-86bd-8368dfc42f37"
 
 # Fuer die E-Mail-Benachrichtigung zusaetzlich im Pages-Projekt hinterlegen
 # (Settings -> Variables and Secrets), damit der Schluessel nicht im Repo landet:
