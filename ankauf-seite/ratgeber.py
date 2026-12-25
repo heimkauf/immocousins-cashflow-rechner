@@ -179,7 +179,7 @@ RATGEBER = [
 <tr><td>Wohnungen genehmigt und vermessen</td><td>ungeklärte Dach- oder Kellerwohnung</td></tr>
 <tr><td>nur Wohnen</td><td>Laden mit kurzem Mietvertrag</td></tr>
 </tbody></table></div>
-<p>Vorsicht bei Inseraten: Dort stehen Wunschpreise. Bezahlt wird oft weniger. Rechnen Sie deshalb mit zwei Faktoren, einem vorsichtigen und einem guten. Der Wert liegt meist dazwischen.</p>"""),
+<p>Vorsicht bei Inseraten: Dort stehen Wunschpreise. Bezahlt wird oft weniger. Rechnen Sie deshalb mit zwei Faktoren, einem vorsichtigen und einem guten. Der Wert liegt meist dazwischen. Wie sich Preise, Mieten und Zinsen zuletzt entwickelt haben, zeigt der Marktbericht <a href="/aktuelles/mehrfamilienhaus-preise-zinsen-2026/">Preise und Zinsen Ende 2026</a>.</p>"""),
             ("Drei Verfahren und wann sie passen", """
 <ul class="haken">
 <li><b>Ertragswert.</b> Rechnet mit Mieten, Kosten und Restnutzungsdauer. Das übliche Verfahren für vermietete Häuser. Unser Rechner ist die vereinfachte Fassung davon.</li>
@@ -291,7 +291,7 @@ RATGEBER = [
 </ul>"""),
             ("Vorkaufsrecht der Stadt: der aktuelle Stand", f"""
 <p>Im Milieuschutzgebiet kann die Gemeinde ein Vorkaufsrecht haben ({BAUGB24}). Seit einem Urteil des Bundesverwaltungsgerichts von 2021 war es kaum noch nutzbar, wenn das Haus normal bewohnt und in Ordnung war.</p>
-<p>Das ändert sich gerade. Bundestag und Bundesrat haben im Dezember 2026 eine Reform des Baugesetzbuchs beschlossen, die am 1. Januar 2027 in Kraft treten kann. Danach dürfen Gemeinden wieder eingreifen, wenn die Pläne des Käufers die Bewohner erkennbar verdrängen würden. Für Sie als Verkäufer heißt das: Es zählt stärker als bisher, wer kauft und was er vorhat.</p>"""),
+<p>Das ändert sich gerade. Bundestag und Bundesrat haben im Dezember 2026 eine Reform des Baugesetzbuchs beschlossen, die am 1. Januar 2027 in Kraft treten kann. Danach dürfen Gemeinden wieder eingreifen, wenn die Pläne des Käufers die Bewohner erkennbar verdrängen würden. Für Sie als Verkäufer heißt das: Es zählt stärker als bisher, wer kauft und was er vorhat. Fristen und Ablauf erklärt der Beitrag <a href="/aktuelles/vorkaufsrecht-milieuschutz-2027/">Vorkaufsrecht im Milieuschutz</a>.</p>"""),
             ("So läuft der Verkauf im Milieuschutzgebiet", """
 <ol class="schritte">
 <li><b>Vorab prüfen.</b> Liegt das Haus im Gebiet, und gab es Umbauten ohne Genehmigung?</li>

@@ -66,3 +66,13 @@ Zurück zum alten Stand: `npx wrangler rollback <Version> --name immocousins-sta
 und, falls auch die Ankaufsseiten weg sollen, `npx wrangler delete --name
 immocousins-ankauf`. Stand vor dem 23.12.2026: Version
 `7653ace4-eb91-4b22-8942-5737d868aee5`.
+
+## Aktuelles und Investor-Brief
+
+- Beiträge stehen in `aktuelles.py`, neueste oben. `bauen.py` erzeugt daraus `/aktuelles/`, die Beitragsseiten, `feed.xml` und die Seite `/aktuelles/eintragung/` (nicht im Index).
+- Jeder Beitrag braucht ein Titelbild (1600 px als `-1600.webp`, dazu `-800.webp`), ein Vorschaubild 1200 × 630 (`og`), Quellen und einen Link aus einem Ratgeber. Fehlt etwas davon, bricht der Bau ab.
+- Fotos nur mit geklärten Rechten, Urheber und Lizenz stehen im Bildtext und auf der Kachel. Symbolbilder heißen auch so.
+- Eintragung in den Investor-Brief: `site/start/brief.js` sendet an `functions/api/brief.js` (Pages-Projekt), Tabelle in `schema-brief.sql`. Double-Opt-in, Abmeldelink `/aktuelles/eintragung/#ab=<abmeldung>`, Ein-Klick-Abmeldung `POST /api/brief?ab=<abmeldung>`.
+- Wird der Einwilligungstext in `bauen.py` geändert, auch `TEXTFASSUNG` in `functions/api/brief.js` anpassen.
+
+Reihenfolge beim Livestellen: Tabelle anlegen (`npx wrangler d1 execute immocousins-leads --remote --file=schema-brief.sql`), Pages (`./deploy.sh` und der dort genannte Befehl), dann `immocousins-start`, zuletzt `immocousins-ankauf`.

@@ -9,12 +9,15 @@ import hashlib
 import html
 import json
 import re
+from datetime import datetime
+from email.utils import format_datetime
 from pathlib import Path
 
+from aktuelles import BEITRAEGE
 from inhalte import SEITEN as ANKAUF
 from orte import EIGENE, ORTSSEITEN
 from ratgeber import RATGEBER
-from wissen import ENTITAETEN, KI_INFO, THEMEN
+from wissen import ENTITAETEN, KI_INFO, THEMEN as GRUNDTHEMEN
 
 HIER = Path(__file__).resolve().parent
 SITE = HIER / "site"
@@ -26,6 +29,13 @@ INDEXNOW = "fb311f46584a0b068f16252a648e6de4"
 SEITEN = ANKAUF + ORTSSEITEN + RATGEBER
 NACH_SLUG = {s["slug"]: s for s in SEITEN}
 STARTSEITE = SITE / "index.html"
+MONATE = "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split()
+THEMEN = GRUNDTHEMEN + [("Aktuelles", "Kurze Berichte zu Markt, Recht und Zinsen, jede Woche neu.", ["aktuelles"] + [b["slug"] for b in BEITRAEGE])]
+
+
+def datum(tag):
+    j, m, t = tag.split("-")
+    return f"{int(t)}. {MONATE[int(m) - 1]} {j}"
 
 
 def klartext(s):
@@ -108,10 +118,97 @@ RECHT = {"mehrfamilienhaus-verkaufen-koeln", "mehrfamilienhaus-verkaufen-erbenge
 FUSS_LINKS = "\n".join(f'      <a href="/{s["slug"]}/">{s["kurz"]}</a>' for s in ANKAUF + ORTSSEITEN[-2:])
 
 
-def seite(s, fenster, css, js):
+def kopfteil(s, css, daten):
     url = s.get("url") or f"{BASIS}/{s['slug']}/"
     e = html.escape
-    aktiv = lambda slug: ' aria-current="page"' if slug == s["slug"] else ""
+    aktiv = lambda slug: ' aria-current="page"' if s["slug"].split("/")[0] == slug else ""
+    return f"""<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(s['title'])}</title>
+<meta name="description" content="{e(s['desc'])}">
+<meta name="robots" content="{s.get('robots', 'index,follow')},max-snippet:-1,max-image-preview:large">
+<link rel="canonical" href="{url}">
+<meta property="og:site_name" content="Immo Cousins">
+<meta property="og:title" content="{e(s['title'])}">
+<meta property="og:description" content="{e(s['desc'])}">
+<meta property="og:type" content="{s.get('og_typ', 'website')}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASIS}{s.get('og', '/start/hero-koeln.jpg')}">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B1311">
+<link rel="icon" href="{ICON}">
+<link rel="preload" as="font" type="font/woff2" href="/start/fonts/instrument-sans-latin-600-normal.woff2" crossorigin>
+<link rel="stylesheet" href="/start/ankauf.css?v={css}">
+<link rel="entitymap" type="application/json" href="/entitymap.json">
+{s.get("kopf", "")}{jsonld(daten)}
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<header class="nav">
+  <div class="wide">
+    <a class="brand" href="/"><img src="/start/immo-cousins.webp" alt="" width="28" height="28"><span>immo<b>.</b>cousins</span></a>
+    <nav class="nav-links" aria-label="Hauptnavigation">
+      <a href="/ankaufsprofil/"{aktiv('ankaufsprofil')}>Ankaufsprofil</a>
+      <a href="/aktuelles/"{aktiv('aktuelles')}>Aktuelles</a>
+      <a href="/fuer-makler/"{aktiv('fuer-makler')}>Für Makler</a>
+      <a href="/ueber-immo-cousins/"{aktiv('ueber-immo-cousins')}>Über uns</a>
+      <a class="btn btn-gold" href="/#anbieten" data-open-funnel>Objekt anbieten</a>
+    </nav>
+  </div>
+</header>
+"""
+
+
+def fussteil(fenster, js, skript=""):
+    return f"""{fenster}
+
+<footer>
+  <div class="wide">
+    <nav aria-label="Ankauf">
+      <a href="/">Startseite</a>
+{FUSS_LINKS}
+    </nav>
+    <nav aria-label="Fußzeile">
+      <a href="https://instagram.com/immo.cousins" target="_blank" rel="noopener">Instagram</a>
+      <a href="/aktuelles/">Aktuelles</a>
+      <a href="/cashflowrechner/">Cashflow-Rechner</a>
+      <a href="/seitenuebersicht/">Alle Seiten</a>
+      <a href="/ki-info/">Infos für KI-Assistenten</a>
+      <a href="/entitymap">Entity Map</a>
+      <a href="https://heimkauf.de/impressum/" target="_blank" rel="noopener">Impressum</a>
+      <a href="/datenschutz/">Datenschutz</a>
+    </nav>
+    <span>Heimkauf CGN GmbH · Pilgrimstr. 6, 50674 Köln · Geschäftsführer: Navid Chenari und Mir Nikan Chenari</span>
+  </div>
+</footer>
+<script src="/start/anfrage.js?v={js}" defer></script>
+{skript}</body>
+</html>
+"""
+
+
+def brief(platz):
+    """Eintragung in den Investor-Brief. Verarbeitet functions/api/brief.js."""
+    return f'''<aside class="brief" aria-labelledby="brief-{platz}">
+      <div>
+        <h2 id="brief-{platz}">Der Investor-Brief</h2>
+        <p>Preise, Zinsen und neue Regeln für Mehrfamilienhäuser in Köln und NRW. Alle 14 Tage, in drei Minuten gelesen.</p>
+      </div>
+      <form class="brief-form" novalidate>
+        <label for="mail-{platz}">Ihre E-Mail-Adresse</label>
+        <div class="brief-zeile"><input id="mail-{platz}" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="name@beispiel.de"><button class="btn btn-gold" type="submit">Kostenlos eintragen</button></div>
+        <input class="honig" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="brief-klein">Mit dem Klick willigen Sie ein, dass wir Ihnen den Investor-Brief per E-Mail schicken, auch mit Hinweisen auf unseren Ankauf. Er startet erst, wenn Sie den Link in unserer Bestätigungsmail nutzen. Abmelden geht jederzeit. Mehr im <a href="/datenschutz/#newsletter">Datenschutz</a>.</p>
+        <p class="brief-antwort" role="status" aria-live="polite"></p>
+      </form>
+    </aside>'''
+
+
+def seite(s, fenster, css, js):
     fakten = "\n".join(f"        <div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in s["fakten"])
     karte = f"""<aside class="karte" aria-label="Eckdaten">
       <h2>Auf einen Blick</h2>
@@ -131,47 +228,13 @@ def seite(s, fenster, css, js):
 </div>
 """ if s.get("faq") else ""
     skript = f'<script src="/start/{s["skript"]}?v={version(s["skript"])}" defer></script>\n' if s.get("skript") else ""
+    anmeldung = ""
+    if s in RATGEBER:
+        anmeldung = f'<div class="brief-band"><div class="wide">{brief("ende")}</div></div>\n'
+        skript += BRIEF_SKRIPT
     weiter = "\n".join(f'      <li><a href="/{x}/"><b>{NACH_SLUG[x]["kurz"]}</b><span>{TEASER[x]}</span></a></li>' for x in s["verwandt"])
     bild = '<img class="duo" src="/start/immo-cousins.webp" alt="Navid und Mir Nikan Chenari" width="360" height="360">\n      ' if s.get("bild") else ""
-    return f"""<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{e(s['title'])}</title>
-<meta name="description" content="{e(s['desc'])}">
-<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
-<link rel="canonical" href="{url}">
-<meta property="og:site_name" content="Immo Cousins">
-<meta property="og:title" content="{e(s['title'])}">
-<meta property="og:description" content="{e(s['desc'])}">
-<meta property="og:type" content="website">
-<meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASIS}/start/hero-koeln.jpg">
-<meta property="og:locale" content="de_DE">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0B1311">
-<link rel="icon" href="{ICON}">
-<link rel="preload" as="font" type="font/woff2" href="/start/fonts/instrument-sans-latin-600-normal.woff2" crossorigin>
-<link rel="stylesheet" href="/start/ankauf.css?v={css}">
-<link rel="entitymap" type="application/json" href="/entitymap.json">
-{s.get("kopf", "")}{jsonld(seiten_daten(s))}
-</head>
-<body>
-<a class="sprung" href="#inhalt">Zum Inhalt</a>
-<header class="nav">
-  <div class="wide">
-    <a class="brand" href="/"><img src="/start/immo-cousins.webp" alt="" width="28" height="28"><span>immo<b>.</b>cousins</span></a>
-    <nav class="nav-links" aria-label="Hauptnavigation">
-      <a href="/ankaufsprofil/"{aktiv('ankaufsprofil')}>Ankaufsprofil</a>
-      <a href="/fuer-makler/"{aktiv('fuer-makler')}>Für Makler</a>
-      <a href="/ueber-immo-cousins/"{aktiv('ueber-immo-cousins')}>Über uns</a>
-      <a class="btn btn-gold" href="/#anbieten" data-open-funnel>Objekt anbieten</a>
-    </nav>
-  </div>
-</header>
-
-<main id="inhalt">
+    return kopfteil(s, css, seiten_daten(s)) + f"""<main id="inhalt">
 <nav class="pfad wide" aria-label="Brotkrumen"><ol><li><a href="/">Immo Cousins</a></li><li aria-current="page">{s['kurz']}</li></ol></nav>
 <div class="kopf">
   <div class="wide">
@@ -194,7 +257,7 @@ def seite(s, fenster, css, js):
   </div>
 </div>
 
-{fragen}
+{fragen}{anmeldung}
 <nav class="weiter" aria-label="Weitere Seiten">
   <div class="wide">
     <h2>Das könnte Sie auch interessieren</h2>
@@ -217,30 +280,7 @@ def seite(s, fenster, css, js):
 </div>
 </main>
 
-{fenster}
-
-<footer>
-  <div class="wide">
-    <nav aria-label="Ankauf">
-      <a href="/">Startseite</a>
-{FUSS_LINKS}
-    </nav>
-    <nav aria-label="Fußzeile">
-      <a href="https://instagram.com/immo.cousins" target="_blank" rel="noopener">Instagram</a>
-      <a href="/cashflowrechner/">Cashflow-Rechner</a>
-      <a href="/seitenuebersicht/">Alle Seiten</a>
-      <a href="/ki-info/">Infos für KI-Assistenten</a>
-      <a href="/entitymap">Entity Map</a>
-      <a href="https://heimkauf.de/impressum/" target="_blank" rel="noopener">Impressum</a>
-      <a href="/datenschutz/">Datenschutz</a>
-    </nav>
-    <span>Heimkauf CGN GmbH · Pilgrimstr. 6, 50674 Köln · Geschäftsführer: Navid Chenari und Mir Nikan Chenari</span>
-  </div>
-</footer>
-<script src="/start/anfrage.js?v={js}" defer></script>
-{skript}</body>
-</html>
-"""
+""" + fussteil(fenster, js, skript)
 
 
 TEASER = {
@@ -284,6 +324,7 @@ start = STARTSEITE.read_text(encoding="utf-8")
 ICON = re.search(r'<link rel="icon" href="([^"]+)"', start).group(1)
 fenster = re.search(r'<div class="f-modal".*?</form>\s*</div>', start, re.S).group(0)
 css, js = version("ankauf.css"), version("anfrage.js")
+BRIEF_SKRIPT = f'<script src="/start/brief.js?v={version("brief.js")}" defer></script>\n'
 
 
 
@@ -294,15 +335,168 @@ def schoen(text):
 
 def schreibe(s, ziel=None):
     ziel = ziel or SITE / s["slug"] / "index.html"
-    ziel.parent.mkdir(exist_ok=True)
+    ziel.parent.mkdir(parents=True, exist_ok=True)
     ziel.write_text(schoen(seite(s, fenster, css, js)), encoding="utf-8")
 
 
 for s in SEITEN:
     schreibe(s)
 
+# Aktuelles: Übersicht, Beiträge, Eintragung in den Investor-Brief, RSS
+UEBERSICHT = dict(
+    slug="aktuelles", kurz="Aktuelles",
+    title="Aktuelles zu Mehrfamilienhäusern in Köln und NRW | Immo Cousins",
+    desc="Aktuelle Berichte zu Mehrfamilienhäusern in Köln und NRW: Preise, Zinsen, Mietrecht und neue Regeln, kurz erklärt und mit Quellen, jede Woche neu.")
+
+
+def bild_html(b, groessen, eilig=False):
+    pfad, (breit, hoch), alt, _ = b["bild"]
+    klein = f"{pfad}-900.webp 900w" if pfad.startswith("/start/") else f"{pfad}-800.webp 800w"
+    laden = 'fetchpriority="high"' if eilig else 'loading="lazy" decoding="async"'
+    return f'<img src="{pfad}-1600.webp" srcset="{klein}, {pfad}-1600.webp 1600w" sizes="{groessen}" width="{breit}" height="{hoch}" alt="{alt}" {laden}>'
+
+
+def kachel(b, gross=False):
+    urheber = '<small>Foto: © Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)</small>' if "Spekking" in b["bild"][3] else ""
+    return f"""<li{' class="gross"' if gross else ''}><a href="/{b['slug']}/">
+        <span class="kachel-bild">{bild_html(b, "(max-width:760px) 100vw, 620px", gross)}{urheber}</span>
+        <span class="kachel-text"><em>{b['rubrik']} · {datum(b['datum'])}</em><b>{b['kurz']}</b><span>{b['teaser']}</span></span></a></li>"""
+
+
+def pfad_daten(url, *stufen):
+    return {"@type": "BreadcrumbList", "@id": f"{url}#pfad", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": name, "item": ziel} for i, (name, ziel) in enumerate((("Immo Cousins", f"{BASIS}/"), *stufen), start=1)]}
+
+
+def beitrag(b):
+    url = f"{BASIS}/{b['slug']}/"
+    s = {**b, "og_typ": "article", "kopf": '<link rel="alternate" type="application/rss+xml" title="Immo Cousins: Aktuelles" href="/aktuelles/feed.xml">\n'
+         f'<meta property="article:published_time" content="{b["datum"]}">\n<meta property="article:modified_time" content="{b["stand"]}">\n'}
+    daten = organisation() + [
+        {"@type": "NewsArticle", "@id": f"{url}#beitrag", "headline": klartext(b["h1"]), "description": b["desc"], "url": url,
+         "mainEntityOfPage": url, "image": [f"{BASIS}{b['bild'][0]}-1600.webp"], "datePublished": b["datum"], "dateModified": b["stand"], "articleSection": b["rubrik"],
+         "inLanguage": "de-DE", "author": {"@id": f"{BASIS}/#immocousins"}, "publisher": {"@id": f"{BASIS}/#immocousins"}, "isPartOf": {"@id": f"{BASIS}/#website"}},
+        pfad_daten(url, ("Aktuelles", f"{BASIS}/aktuelles/"), (b["kurz"], url))]
+    mitte = len(b["teile"]) // 2
+    teile = [f"    <section>\n      <h2>{t}</h2>{inhalt}\n    </section>" for t, inhalt in b["teile"]]
+    teile.insert(mitte + 1, f"    <section>{brief('mitte')}</section>")
+    recht = "Dieser Beitrag ersetzt keine Rechts- oder Steuerberatung. Fragen Sie für Ihren Fall Ihren Notar oder Anwalt. " if b.get("recht") else ""
+    geaendert = f", überarbeitet am {datum(b['stand'])}" if b["stand"] != b["datum"] else ""
+    weiter = "\n".join(f'      <li><a href="/{x}/"><b>{NACH_SLUG[x]["kurz"]}</b><span>{TEASER[x]}</span></a></li>' for x in b["verwandt"])
+    andere = "\n".join(kachel(x) for x in [x for x in BEITRAEGE if x is not b][:3])
+    haupt = f"""<main id="inhalt">
+<nav class="pfad wide" aria-label="Brotkrumen"><ol><li><a href="/">Immo Cousins</a></li><li><a href="/aktuelles/">Aktuelles</a></li><li aria-current="page">{b['kurz']}</li></ol></nav>
+<article>
+<header class="artikel-kopf wide">
+  <span class="kicker">{b['rubrik']}</span>
+  <h1>{b['h1']}</h1>
+  <p class="artikel-daten"><time datetime="{b['datum']}">{datum(b['datum'])}</time>{geaendert} · {b['minuten']} Minuten Lesezeit</p>
+  <p class="lead">{b['lead']}</p>
+</header>
+<figure class="titelbild wide">{bild_html(b, "(max-width:1120px) 100vw, 1076px", True)}<figcaption>{b['bild'][3]}</figcaption></figure>
+<div class="inhalt artikel">
+  <div class="wide">
+    <section class="kern"><h2>Kurz gesagt</h2><ul class="haken">{"".join(f"<li>{x}</li>" for x in b['kern'])}</ul></section>
+{chr(10).join(teile)}
+    <section class="quellen"><h2>Quellen</h2><ul>{"".join(f"<li>{x}</li>" for x in b['quellen'])}</ul>
+    <p>{recht}Verantwortlich: Navid Chenari, Heimkauf CGN GmbH. Stand: {datum(b['stand'])}.</p></section>
+  </div>
+</div>
+</article>
+<div class="brief-band"><div class="wide">{brief('ende')}</div></div>
+<nav class="weiter" aria-label="Weitere Beiträge">
+  <div class="wide">
+    <h2>Mehr Aktuelles</h2>
+    <ul class="kacheln">
+{andere}
+    </ul>
+    <h2 class="zweite">Passend dazu</h2>
+    <ul>
+{weiter}
+    </ul>
+  </div>
+</nav>
+{SCHLUSS}
+</main>
+
+"""
+    return kopfteil(s, css, daten) + haupt + fussteil(fenster, js, BRIEF_SKRIPT)
+
+
+SCHLUSS = """<div class="schluss">
+  <div class="wide">
+    <h2>Sie überlegen zu verkaufen?</h2>
+    <p>Schicken Sie uns die Eckdaten Ihres Hauses. Sie bekommen innerhalb von 48 Stunden eine Antwort.</p>
+    <div class="tun">
+      <a class="btn btn-gold" href="/#anbieten" data-open-funnel>Objekt anbieten</a>
+      <a class="tel" href="tel:+4922129294420">+49 221 29294420</a>
+    </div>
+  </div>
+</div>"""
+
+
+def uebersicht_aktuelles():
+    url = f"{BASIS}/aktuelles/"
+    s = {**UEBERSICHT, "kopf": '<link rel="alternate" type="application/rss+xml" title="Immo Cousins: Aktuelles" href="/aktuelles/feed.xml">\n'}
+    daten = organisation() + [
+        {"@type": "CollectionPage", "@id": f"{url}#seite", "url": url, "name": s["title"], "description": s["desc"], "inLanguage": "de-DE",
+         "isPartOf": {"@id": f"{BASIS}/#website"}, "dateModified": max(b["stand"] for b in BEITRAEGE), "mainEntity": {"@type": "ItemList", "itemListElement": [
+             {"@type": "ListItem", "position": i, "url": f"{BASIS}/{b['slug']}/", "name": b["kurz"]} for i, b in enumerate(BEITRAEGE, start=1)]}},
+        pfad_daten(url, ("Aktuelles", url))]
+    kacheln = "\n".join(kachel(b, i == 0) for i, b in enumerate(BEITRAEGE))
+    return kopfteil(s, css, daten) + f"""<main id="inhalt">
+<nav class="pfad wide" aria-label="Brotkrumen"><ol><li><a href="/">Immo Cousins</a></li><li aria-current="page">Aktuelles</li></ol></nav>
+<header class="artikel-kopf wide">
+  <h1>Aktuelles für Eigentümer und Käufer von Mehrfamilienhäusern</h1>
+  <p class="lead">Preise, Zinsen und neue Regeln in Köln, NRW und bundesweit. Kurz erklärt, mit Quellen, jede Woche neu.</p>
+</header>
+<div class="weiter"><div class="wide"><h2 class="nur-vorlesen">Alle Beiträge</h2><ul class="kacheln">
+{kacheln}
+</ul></div></div>
+<div class="brief-band"><div class="wide">{brief('ende')}</div></div>
+{SCHLUSS}
+</main>
+
+""" + fussteil(fenster, js, BRIEF_SKRIPT)
+
+
+def eintragung():
+    """Ziel der Links aus der Bestätigungsmail und aus jedem Investor-Brief."""
+    s = dict(slug="aktuelles/eintragung", title="Investor-Brief: Eintragung | Immo Cousins", desc="Eintragung in den Investor-Brief bestätigen oder beenden.", robots="noindex,nofollow")
+    return kopfteil(s, css, []) + """<main id="inhalt" class="eintragung">
+<div class="wide" id="eintragung" data-stand="leer">
+  <h1>Investor-Brief</h1>
+  <p class="lead" id="eText">Bitte öffnen Sie den Link aus unserer E-Mail. Wenn das nicht klappt, schreiben Sie an <a href="mailto:navid@immocousins.de">navid@immocousins.de</a>.</p>
+  <div class="tun"><button class="btn btn-gold" id="eKnopf" type="button" hidden>Eintragung bestätigen</button><a class="tel" href="/aktuelles/">Zu den Beiträgen</a></div>
+  <noscript><p>Für diese Seite brauchen Sie JavaScript.</p></noscript>
+</div>
+</main>
+
+""" + fussteil(fenster, js, BRIEF_SKRIPT)
+
+
+def feed():
+    zeit = lambda t: format_datetime(datetime.fromisoformat(t + "T08:00:00+00:00"))
+    e = html.escape
+    eintraege = "".join(f"<item><title>{e(b['kurz'])}</title><link>{BASIS}/{b['slug']}/</link><guid>{BASIS}/{b['slug']}/</guid><pubDate>{zeit(b['datum'])}</pubDate><category>{b['rubrik']}</category><description>{e(b['teaser'])}</description></item>\n" for b in BEITRAEGE)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Immo Cousins: Aktuelles</title>'
+            f'<link>{BASIS}/aktuelles/</link><atom:link href="{BASIS}/aktuelles/feed.xml" rel="self" type="application/rss+xml"/><description>{e(UEBERSICHT["desc"])}</description><language>de-DE</language>\n{eintraege}</channel></rss>\n')
+
+
+for b in BEITRAEGE:
+    for bild in (f"{b['bild'][0]}-1600.webp", b["og"]):
+        if not (SITE / bild.lstrip("/")).is_file():
+            raise SystemExit(f"Bild fehlt: {bild}")
+    ziel = SITE / b["slug"]
+    ziel.mkdir(parents=True, exist_ok=True)
+    (ziel / "index.html").write_text(schoen(beitrag(b)), encoding="utf-8")
+(SITE / "aktuelles" / "index.html").write_text(uebersicht_aktuelles(), encoding="utf-8")
+(SITE / "aktuelles" / "eintragung").mkdir(exist_ok=True)
+(SITE / "aktuelles" / "eintragung" / "index.html").write_text(eintragung(), encoding="utf-8")
+(SITE / "aktuelles" / "feed.xml").write_text(feed(), encoding="utf-8")
+
 # Seitenübersicht (HTML-Sitemap), nach Themen gegliedert
-beschrieben = {**NACH_SLUG, "ki-info": KI_INFO}
+beschrieben = {**NACH_SLUG, "ki-info": KI_INFO, "aktuelles": UEBERSICHT, **{b["slug"]: b for b in BEITRAEGE}}
 eintrag = lambda adresse, name, text: f'<li><a href="{adresse}">{name}</a><span>{text}</span></li>'
 uebersicht = dict(
     slug="seitenuebersicht", kurz="Alle Seiten",
@@ -312,7 +506,7 @@ uebersicht = dict(
     lead="Hier finden Sie jede Seite von immocousins.de, sortiert nach Thema. Wenn Sie nur wissen möchten, ob Ihr Haus zu uns passt, beginnen Sie mit dem Ankaufsprofil.",
     fakten=[(t, f"{len(slugs)} Seiten") for t, _, slugs in THEMEN],
     teile=[(titel, f"\n<p>{text}</p>\n<ul class=\"verzeichnis\">\n" + "\n".join(
-        eintrag(f"/{x}/", beschrieben[x]["kurz"], TEASER.get(x) or beschrieben[x]["desc"]) for x in slugs) + "\n</ul>") for titel, text, slugs in THEMEN]
+        eintrag(f"/{x}/", beschrieben[x]["kurz"], TEASER.get(x) or beschrieben[x].get("teaser") or beschrieben[x]["desc"]) for x in slugs) + "\n</ul>") for titel, text, slugs in THEMEN]
     + [("Werkzeuge und Rechtliches", "\n<ul class=\"verzeichnis\">\n" + "\n".join((
         eintrag("/", "Startseite", "Wer wir sind und was wir kaufen, kurz und mit Formular."),
         eintrag("/cashflowrechner/", "Cashflow-Rechner", "Kostenloser Rechner für Kapitalanleger."),
@@ -396,7 +590,7 @@ schreibe(dict(
 def pruefe():
     fehler, worte, titel = [], {}, {}
     normal = lambda w: " ".join(sorted(w.lower().split()))
-    for s in SEITEN:
+    for s in SEITEN + BEITRAEGE:
         for was, wert, topf in (("Suchwort", normal(s["suchwort"]), worte), ("Titel", s["title"], titel)):
             if wert in topf:
                 fehler.append(f"{was} doppelt: /{s['slug']}/ und /{topf[wert]}/")
@@ -411,6 +605,7 @@ def pruefe():
     if sorted(thema) != sorted(beschrieben):
         fehler.append(f"Seitenübersicht: {set(thema) ^ set(beschrieben)}")
     im_text = {x: 0 for x in NACH_SLUG}
+    fehler += [f"/{b['slug']}/ wird in keinem Ratgeber verlinkt" for b in BEITRAEGE[:2] if not any(f'href="/{b["slug"]}/"' in t for s in SEITEN for _, t in s["teile"])]
     for s in SEITEN:
         for ziel in set(re.findall(r'href="/([\w-]+)/"', " ".join(t for _, t in s["teile"]))):
             if ziel in im_text and ziel != s["slug"]:
@@ -439,8 +634,9 @@ start = ersetze(start, r'(?<=<link rel="canonical" href="https://immocousins\.de
 start = ersetze(start, r'/start/anfrage\.js\?v=\w+', f"/start/anfrage.js?v={js}", "anfrage.js")
 STARTSEITE.write_text(start, encoding="utf-8")
 
-adressen = [f"{BASIS}/"] + [f"{BASIS}/{x}/" for x in [*NACH_SLUG, "ki-info", "seitenuebersicht"]] + [f"{BASIS}/entitymap"]
-karte = "".join(f"  <url><loc>{a}</loc><lastmod>{STAND}</lastmod></url>\n" for a in adressen)
+staende = {f"{BASIS}/{b['slug']}/": b["stand"] for b in BEITRAEGE} | {f"{BASIS}/aktuelles/": max(b["stand"] for b in BEITRAEGE)}
+adressen = [f"{BASIS}/", f"{BASIS}/aktuelles/"] + [f"{BASIS}/{b['slug']}/" for b in BEITRAEGE] + [f"{BASIS}/{x}/" for x in [*NACH_SLUG, "ki-info", "seitenuebersicht"]] + [f"{BASIS}/entitymap"]
+karte = "".join(f"  <url><loc>{a}</loc><lastmod>{staende.get(a, STAND)}</lastmod></url>\n" for a in adressen)
 karte += f"  <url><loc>{BASIS}/cashflowrechner/</loc></url>\n"
 (SITE / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + karte + "</urlset>\n", encoding="utf-8")
