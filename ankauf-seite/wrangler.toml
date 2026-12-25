@@ -1,0 +1,22 @@
+# Startseite von immocousins.de ("/" und "/start/*").
+# Dateien plus worker.js (HTTPS-Umleitung). Alle anderen Pfade (Rechner, Datenschutz, /api/lead)
+# beantwortet weiter das Pages-Projekt immocousins-rechner.
+#
+# Hier stehen absichtlich KEINE Routen: Sie wurden im Cloudflare-Dashboard angelegt.
+# Eine Liste an dieser Stelle wuerde sie ersetzen und Aufrufe wie "/?utm_source=..."
+# koennten wieder die alte Startseite zeigen.
+#
+# Live nur mit ausdruecklicher Freigabe, Reihenfolge siehe README.
+name = "immocousins-start"
+main = "./worker.js"
+compatibility_date = "2026-12-14"
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
+# worker.js laeuft vor allen Seiten. Bilder, Schrift und Skripte gehen direkt raus.
+run_worker_first = ["/*", "!/start/*"]
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"

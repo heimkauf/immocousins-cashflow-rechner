@@ -43,7 +43,7 @@ curl -s -o /dev/null -m 20 -w '' "https://$D/" 2>/dev/null \
 
 echo "=== 4. Security-Header (_headers) ==="
 H=$(curl -sI -m 20 -L "https://$D/cashflowrechner/")
-for h in "content-security-policy" "x-content-type-options" "x-frame-options" "referrer-policy" "permissions-policy"; do
+for h in "strict-transport-security" "content-security-policy" "x-content-type-options" "x-frame-options" "referrer-policy" "permissions-policy"; do
   echo "$H" | grep -qi "^$h:" && gut "$h gesetzt" || weg "$h fehlt - liegt _headers mit im Upload?"
 done
 echo "$H" | grep -qi "^cache-control:.*must-revalidate" \
@@ -56,7 +56,7 @@ rc=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$D/tests.html")
 echo "=== 6. Inhalt ==="
 P=$(curl -s -m 25 -L "https://$D/cashflowrechner/")
 echo "$P" | grep -q "calendly.com/nikan-heimkauf/45min" && gut "Termin-Link ist live" || weg "Termin-Link fehlt - alte Version online?"
-echo "$P" | grep -q "heimkauf.de/impressum"            && gut "Impressum verlinkt"   || weg "Impressum-Link fehlt"
+echo "$P" | grep -q "href=\"/impressum/\""          && gut "Impressum verlinkt"   || weg "Impressum-Link fehlt"
 echo "$P" | grep -q "ENGINE START"                      && gut "Rechenlogik ausgeliefert" || weg "Rechenlogik fehlt"
 ic=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$D/cashflowrechner/immo-cousins-hero.png")
 [ "$ic" = "200" ] && gut "Hero-Bild erreichbar" || weg "Hero-Bild -> $ic"

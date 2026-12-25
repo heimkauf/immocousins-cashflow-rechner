@@ -129,9 +129,9 @@ Termin-Link, Impressum, Rechenlogik, Hero-Bild, 404-Verhalten.
 
 ## Startseite, Tor und Leads
 
-`immocousins.de/` ist eine eigene Landingpage (`startseite.html`, wird als
-`index.html` in die Wurzel deployt): Hero, Leistungen, Rechner-Verweis,
-Instagram und Kontaktformular.
+Die Startseite von `immocousins.de/` liegt in `ankauf-seite/site/` (eigener
+Worker). `startseite.html` ist nur noch ein Wegweiser für
+`immocousins-rechner.pages.dev`.
 
 ### Zwei Wege zum Rechner
 
@@ -159,7 +159,7 @@ nicht.
 ### Wo die Leads landen
 
 Beide Formulare schicken an die Pages Function `functions/api/lead.js`, die in
-die D1-Datenbank `immocousins-leads` schreibt (Region **EEUR**, also EU).
+die D1-Datenbank `immocousins-leads-eu` schreibt (fest auf EU-Speicherung gesetzt).
 Gespeichert wird nur, was der Nutzer eingibt — **keine IP, kein User-Agent,
 keine Cookies**. Ein unsichtbares Honeypot-Feld fängt Bots ab.
 
@@ -370,29 +370,18 @@ Soll sie ganz weg, reicht es, das `<p class="reset-zeile">` zu entfernen.
 
 ## Rechtstexte
 
-`immocousins.de/datenschutz/` ist eine **eigene** Datenschutzerklärung für diese
-Website (`datenschutz.html`). Die auf heimkauf.de deckte weder Cloudflare als
-Hoster noch die Lead-Speicherung noch Resend ab. Sie beschreibt konkret:
+Impressum und Datenschutzerklärung haben eine einzige Quelle:
+`ankauf-seite/rechtliches.py`. `bauen.py` erzeugt daraus `/impressum/` und
+`/datenschutz/`, `deploy.sh` legt dieselben Seiten ins Pages-Projekt. Beide
+gelten auch für `sanierung.immocousins.de`.
 
-- Cloudflare als Hoster, Server-Logs, Standardvertragsklauseln
-- die beiden Formulare: welche Felder, Pflicht oder freiwillig, Zweck,
-  Rechtsgrundlage (Art. 6 Abs. 1 lit. b bzw. f DSGVO), Speicherort EU
-- Resend als Auftragsverarbeiter für die Benachrichtigungen
-- `localStorage` nur mit Einwilligung (§ 25 Abs. 1 TDDDG), `sessionStorage`
-  für die Tor-Freischaltung als unbedingt erforderlich (§ 25 Abs. 2 Nr. 2)
-- dass Calendly und Instagram reine Links sind, keine Einbettungen
-- Betroffenenrechte, Aufsichtsbehörde (LDI NRW), Speicherdauer
+Neuer Dienst, neues Formularfeld oder andere Speicherdauer: zuerst dort
+eintragen, dann live stellen. `functions/api/lead.js` löscht Anfragen nach drei
+Jahren, `functions/api/brief.js` offene Eintragungen nach 30 Tagen.
 
-Das **Impressum** verlinkt weiter auf heimkauf.de — dort steht die vollständige
-Firmierung samt der gesetzlich vorgeschriebenen E-Mail-Adresse. Eine eigene
-Impressumsseite wurde bewusst nicht angelegt: § 5 DDG verlangt eine erreichbare
-E-Mail-Adresse, und `info@heimkauf.de` sollte auf immocousins.de nicht sichtbar
-sein. Die Datenschutzerklärung verweist für Kontaktdaten deshalb aufs Impressum.
-
-> **Der Text ist von mir verfasst, nicht von einem Anwalt.** Er beschreibt die
-> tatsächliche Verarbeitung korrekt und vollständig — die rechtliche Würdigung
-> gehört trotzdem einmal gegengelesen. Zusätzlich nötig: der
-> Auftragsverarbeitungsvertrag mit Resend (in deren Einstellungen abrufbar).
+Skripte im Rechner stehen direkt in der Seite. `deploy.sh` trägt ihre
+Fingerabdrücke in die Content-Security-Policy ein, also nie an `deploy.sh`
+vorbei veröffentlichen.
 
 ## E-Mail-Absicherung
 
