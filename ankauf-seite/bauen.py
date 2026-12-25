@@ -15,6 +15,7 @@ from pathlib import Path
 
 from aktuelles import BEITRAEGE
 from inhalte import SEITEN as ANKAUF
+from kapitalanleger import ANLEGER, inhalt as anleger_inhalt
 from orte import EIGENE, ORTSSEITEN
 from ratgeber import RATGEBER
 from rechtliches import DATENSCHUTZ, DATENSCHUTZ_STAND, IMPRESSUM, IMPRESSUM_STAND
@@ -156,6 +157,7 @@ def kopfteil(s, css, daten):
       <a href="/ankaufsprofil/"{aktiv('ankaufsprofil')}>Ankaufsprofil</a>
       <a href="/aktuelles/"{aktiv('aktuelles')}>Aktuelles</a>
       <a href="/fuer-makler/"{aktiv('fuer-makler')}>Für Makler</a>
+      <a href="/kapitalanleger/"{aktiv('kapitalanleger')}>Für Anleger</a>
       <a href="/ueber-immo-cousins/"{aktiv('ueber-immo-cousins')}>Über uns</a>
       <a class="btn btn-gold" href="/#anbieten" data-open-funnel>Objekt anbieten</a>
     </nav>
@@ -176,6 +178,7 @@ def fussteil(fenster, js, skript=""):
     <nav aria-label="Fußzeile">
       <a href="https://instagram.com/immo.cousins" target="_blank" rel="noopener">Instagram</a>
       <a href="/aktuelles/">Aktuelles</a>
+      <a href="/kapitalanleger/">Für Kapitalanleger</a>
       <a href="/cashflowrechner/">Cashflow-Rechner</a>
       <a href="/seitenuebersicht/">Alle Seiten</a>
       <a href="/ki-info/">Infos für KI-Assistenten</a>
@@ -303,6 +306,7 @@ TEASER = {
     "mehrfamilienhaus-verkaufen-erbengemeinschaft": "Was Erben klären müssen und welche Fristen gelten.",
     "mehrfamilienhaus-verkaufen-vermietet": "Mietverträge, Kautionen und Vorkaufsrecht einfach erklärt.",
     "mehrfamilienhaus-verkaufen-sanierungsbeduerftig": "Altes Dach, alte Heizung, Leerstand: verkaufen ohne Vorarbeit.",
+    "kapitalanleger": "Kostenfreies Erstgespräch, Schnell-Check und Rechner für Ihr Objekt.",
     "fuer-makler": "Off-Market anbieten, Provision gesichert, Antwort in 48 Stunden.",
     "ueber-immo-cousins": "Navid und Nikan Chenari und ihre Firma.",
     "mehrfamilienhaus-verkaufen-oder-behalten": "Eine Rechnung und sechs Fragen, die bei der Entscheidung helfen.",
@@ -520,6 +524,12 @@ for b in BEITRAEGE:
 (SITE / "aktuelles" / "eintragung" / "index.html").write_text(eintragung(), encoding="utf-8")
 (SITE / "aktuelles" / "feed.xml").write_text(feed(), encoding="utf-8")
 
+# Kapitalanleger: eigener Aufbau, siehe kapitalanleger.py
+(SITE / "kapitalanleger").mkdir(exist_ok=True)
+(SITE / "kapitalanleger" / "index.html").write_text(schoen(
+    kopfteil(ANLEGER, css, seiten_daten(ANLEGER)) + anleger_inhalt(brief("anleger"))
+    + fussteil(fenster, js, f'<script src="/start/anleger.js?v={version("anleger.js")}" defer></script>\n' + BRIEF_SKRIPT)), encoding="utf-8")
+
 for slug, *rest in (
         ("impressum", "Impressum | Immo Cousins", "Impressum", "Impressum von Immo Cousins: Heimkauf CGN GmbH, Pilgrimstraße 6, 50674 Köln. Kontakt, Handelsregister, Aufsichtsbehörde und Bildnachweise.",
          "Angaben nach § 5 Digitale-Dienste-Gesetz.", IMPRESSUM, IMPRESSUM_STAND),
@@ -529,7 +539,7 @@ for slug, *rest in (
     (SITE / slug / "index.html").write_text(rechtsseite(slug, *rest), encoding="utf-8")
 
 # Seitenübersicht (HTML-Sitemap), nach Themen gegliedert
-beschrieben = {**NACH_SLUG, "ki-info": KI_INFO, "aktuelles": UEBERSICHT, **{b["slug"]: b for b in BEITRAEGE}}
+beschrieben = {**NACH_SLUG, "ki-info": KI_INFO, "aktuelles": UEBERSICHT, "kapitalanleger": ANLEGER, **{b["slug"]: b for b in BEITRAEGE}}
 eintrag = lambda adresse, name, text: f'<li><a href="{adresse}">{name}</a><span>{text}</span></li>'
 uebersicht = dict(
     slug="seitenuebersicht", kurz="Alle Seiten",
@@ -537,7 +547,7 @@ uebersicht = dict(
     desc="Alle Seiten von immocousins.de nach Themen: Ankaufsprofil, Verkauf nach Ort und Situation, Ratgeber, Rechner und Vorlagen für Eigentümer.",
     kicker="Seitenübersicht", h1="Alle Seiten im Überblick",
     lead="Hier finden Sie jede Seite von immocousins.de, sortiert nach Thema. Wenn Sie nur wissen möchten, ob Ihr Haus zu uns passt, beginnen Sie mit dem Ankaufsprofil.",
-    fakten=[(t, f"{len(slugs)} Seiten") for t, _, slugs in THEMEN],
+    fakten=[(t, f"{len(slugs)} Seite{'n' * (len(slugs) > 1)}") for t, _, slugs in THEMEN],
     teile=[(titel, f"\n<p>{text}</p>\n<ul class=\"verzeichnis\">\n" + "\n".join(
         eintrag(f"/{x}/", beschrieben[x]["kurz"], TEASER.get(x) or beschrieben[x].get("teaser") or beschrieben[x]["desc"]) for x in slugs) + "\n</ul>") for titel, text, slugs in THEMEN]
     + [("Werkzeuge und Rechtliches", "\n<ul class=\"verzeichnis\">\n" + "\n".join((
@@ -624,7 +634,7 @@ schreibe(dict(
 def pruefe():
     fehler, worte, titel = [], {}, {}
     normal = lambda w: " ".join(sorted(w.lower().split()))
-    for s in SEITEN + BEITRAEGE:
+    for s in SEITEN + BEITRAEGE + [ANLEGER]:
         for was, wert, topf in (("Suchwort", normal(s["suchwort"]), worte), ("Titel", s["title"], titel)):
             if wert in topf:
                 fehler.append(f"{was} doppelt: /{s['slug']}/ und /{topf[wert]}/")
@@ -670,7 +680,7 @@ start = ersetze(start, r'/start/anfrage\.js\?v=\w+', f"/start/anfrage.js?v={js}"
 STARTSEITE.write_text(start, encoding="utf-8")
 
 staende = {f"{BASIS}/{b['slug']}/": b["stand"] for b in BEITRAEGE} | {f"{BASIS}/aktuelles/": max(b["stand"] for b in BEITRAEGE)}
-adressen = [f"{BASIS}/", f"{BASIS}/aktuelles/"] + [f"{BASIS}/{b['slug']}/" for b in BEITRAEGE] + [f"{BASIS}/{x}/" for x in [*NACH_SLUG, "ki-info", "seitenuebersicht", "impressum", "datenschutz"]] + [f"{BASIS}/entitymap"]
+adressen = [f"{BASIS}/", f"{BASIS}/aktuelles/"] + [f"{BASIS}/{b['slug']}/" for b in BEITRAEGE] + [f"{BASIS}/{x}/" for x in [*NACH_SLUG, "kapitalanleger", "ki-info", "seitenuebersicht", "impressum", "datenschutz"]] + [f"{BASIS}/entitymap"]
 karte = "".join(f"  <url><loc>{a}</loc><lastmod>{staende.get(a, STAND)}</lastmod></url>\n" for a in adressen)
 karte += f"  <url><loc>{BASIS}/cashflowrechner/</loc></url>\n"
 (SITE / "sitemap.xml").write_text(
@@ -695,5 +705,5 @@ llms += f"""## Weiteres
 (SITE / "llms.txt").write_text(llms, encoding="utf-8")
 (SITE / "robots.txt").write_text(
     f"User-agent: *\nAllow: /\n\n# Testseite gehoert nicht in den Index\nDisallow: /tests.html\n\nSitemap: {BASIS}/sitemap.xml\nEntityMap: {BASIS}/entitymap.json\n", encoding="utf-8")
-print(f"{len(SEITEN) + 3} Seiten gebaut, {len(entitaeten)} Einträge in der Entity Map, css {css}, js {js}")
+print(f"{len(SEITEN) + 4} Seiten gebaut, {len(entitaeten)} Einträge in der Entity Map, css {css}, js {js}")
 print("Links aus Texten:", ", ".join(f"{x} {n}" for x, n in sorted(verweise.items(), key=lambda p: -p[1])))

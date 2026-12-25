@@ -9,6 +9,7 @@ from orte import ORTSSEITEN
 THEMEN = [
     ("Ankauf und Kontakt", "Wer kauft, was gesucht wird und wie Sie uns erreichen.",
      ["ankaufsprofil", "fuer-makler", "ueber-immo-cousins", "ki-info"]),
+    ("Für Kapitalanleger", "Für alle, die selbst kaufen und vorher rechnen möchten.", ["kapitalanleger"]),
     ("Verkaufen nach Ort", "Köln mit allen Stadtteilen und die Städte im Umland, jeweils mit Zahlen zum Bestand.",
      ["mehrfamilienhaus-verkaufen-koeln", "mehrfamilienhaus-verkaufen-koeln-stadtteile", "mehrfamilienhaus-verkaufen-koeln-umland",
       "mehrfamilienhaus-verkaufen-huerth", "mehrfamilienhaus-verkaufen-frechen", "mehrfamilienhaus-verkaufen-leverkusen",
