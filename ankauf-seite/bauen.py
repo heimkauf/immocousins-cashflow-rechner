@@ -17,13 +17,14 @@ from aktuelles import BEITRAEGE
 from inhalte import SEITEN as ANKAUF
 from orte import EIGENE, ORTSSEITEN
 from ratgeber import RATGEBER
+from rechtliches import DATENSCHUTZ, DATENSCHUTZ_STAND, IMPRESSUM, IMPRESSUM_STAND
 from wissen import ENTITAETEN, KI_INFO, THEMEN as GRUNDTHEMEN
 
 HIER = Path(__file__).resolve().parent
 SITE = HIER / "site"
 BASIS = "https://immocousins.de"
-STAND = "2026-12-24"
-STAND_TEXT = "24. Dezember 2026"
+STAND = "2026-12-25"
+STAND_TEXT = "25. Dezember 2026"
 INDEXNOW = "fb311f46584a0b068f16252a648e6de4"
 
 SEITEN = ANKAUF + ORTSSEITEN + RATGEBER
@@ -62,7 +63,7 @@ def person(kennung, name):
 def organisation():
     """Wer kauft: Marke, Firma und Personen. Steht auf jeder Seite gleich."""
     adresse = {
-        "@type": "PostalAddress", "streetAddress": "Pilgrimstr. 6", "postalCode": "50674",
+        "@type": "PostalAddress", "streetAddress": "c/o WeWork, Pilgrimstr. 6", "postalCode": "50674",
         "addressLocality": "Köln", "addressRegion": "NRW", "addressCountry": "DE",
     }
     return [
@@ -179,7 +180,7 @@ def fussteil(fenster, js, skript=""):
       <a href="/seitenuebersicht/">Alle Seiten</a>
       <a href="/ki-info/">Infos für KI-Assistenten</a>
       <a href="/entitymap">Entity Map</a>
-      <a href="https://heimkauf.de/impressum/" target="_blank" rel="noopener">Impressum</a>
+      <a href="/impressum/">Impressum</a>
       <a href="/datenschutz/">Datenschutz</a>
     </nav>
     <span>Heimkauf CGN GmbH · Pilgrimstr. 6, 50674 Köln · Geschäftsführer: Navid Chenari und Mir Nikan Chenari</span>
@@ -357,7 +358,7 @@ def bild_html(b, groessen, eilig=False):
 
 
 def kachel(b, gross=False):
-    urheber = '<small>Foto: © Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)</small>' if "Spekking" in b["bild"][3] else ""
+    urheber = '<small>Foto: © Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)</small>' if "Spekking" in b["bild"][3] else "<small>Symbolbild</small>" if "Symbolbild" in b["bild"][3] else ""
     return f"""<li{' class="gross"' if gross else ''}><a href="/{b['slug']}/">
         <span class="kachel-bild">{bild_html(b, "(max-width:760px) 100vw, 620px", gross)}{urheber}</span>
         <span class="kachel-text"><em>{b['rubrik']} · {datum(b['datum'])}</em><b>{b['kurz']}</b><span>{b['teaser']}</span></span></a></li>"""
@@ -475,6 +476,30 @@ def eintragung():
 """ + fussteil(fenster, js, BRIEF_SKRIPT)
 
 
+def rechtsseite(slug, titel, h1, desc, lead, teile, stand):
+    """Impressum und Datenschutz: ohne Werbung, ohne Anfrageknopf im Text."""
+    s = dict(slug=slug, title=titel, desc=desc)
+    url = f"{BASIS}/{slug}/"
+    daten = organisation() + [{"@type": "WebPage", "@id": f"{url}#seite", "url": url, "name": h1, "inLanguage": "de-DE",
+                               "isPartOf": {"@id": f"{BASIS}/#website"}, "dateModified": stand}, pfad_daten(url, (h1, url))]
+    text = "\n".join(f"    <section>\n      <h2>{t}</h2>{inhalt}\n    </section>" for t, inhalt in teile)
+    return kopfteil(s, css, daten) + f"""<main id="inhalt">
+<nav class="pfad wide" aria-label="Brotkrumen"><ol><li><a href="/">Immo Cousins</a></li><li aria-current="page">{h1}</li></ol></nav>
+<header class="artikel-kopf wide">
+  <h1>{h1}</h1>
+  <p class="lead">{lead}</p>
+</header>
+<div class="inhalt rechtstext">
+  <div class="wide">
+{text}
+    <p class="recht">Stand: {datum(stand)}</p>
+  </div>
+</div>
+</main>
+
+""" + fussteil(fenster, js)
+
+
 def feed():
     zeit = lambda t: format_datetime(datetime.fromisoformat(t + "T08:00:00+00:00"))
     e = html.escape
@@ -495,6 +520,14 @@ for b in BEITRAEGE:
 (SITE / "aktuelles" / "eintragung" / "index.html").write_text(eintragung(), encoding="utf-8")
 (SITE / "aktuelles" / "feed.xml").write_text(feed(), encoding="utf-8")
 
+for slug, *rest in (
+        ("impressum", "Impressum | Immo Cousins", "Impressum", "Impressum von Immo Cousins: Heimkauf CGN GmbH, Pilgrimstraße 6, 50674 Köln. Kontakt, Handelsregister, Aufsichtsbehörde und Bildnachweise.",
+         "Angaben nach § 5 Digitale-Dienste-Gesetz.", IMPRESSUM, IMPRESSUM_STAND),
+        ("datenschutz", "Datenschutz | Immo Cousins", "Datenschutz", "Datenschutzerklärung von immocousins.de: welche Daten wir verarbeiten, wofür, wie lange, wer sie bekommt und welche Rechte Sie haben.",
+         "Welche Daten wir verarbeiten, wofür wir sie brauchen und welche Rechte Sie haben.", DATENSCHUTZ, DATENSCHUTZ_STAND)):
+    (SITE / slug).mkdir(exist_ok=True)
+    (SITE / slug / "index.html").write_text(rechtsseite(slug, *rest), encoding="utf-8")
+
 # Seitenübersicht (HTML-Sitemap), nach Themen gegliedert
 beschrieben = {**NACH_SLUG, "ki-info": KI_INFO, "aktuelles": UEBERSICHT, **{b["slug"]: b for b in BEITRAEGE}}
 eintrag = lambda adresse, name, text: f'<li><a href="{adresse}">{name}</a><span>{text}</span></li>'
@@ -511,6 +544,7 @@ uebersicht = dict(
         eintrag("/", "Startseite", "Wer wir sind und was wir kaufen, kurz und mit Formular."),
         eintrag("/cashflowrechner/", "Cashflow-Rechner", "Kostenloser Rechner für Kapitalanleger."),
         eintrag("/entitymap", "Entity Map", "Begriffe und Fakten dieser Webseite in maschinenlesbarer Form."),
+        eintrag("/impressum/", "Impressum", "Anbieter, Kontakt, Register und Aufsicht."),
         eintrag("/datenschutz/", "Datenschutz", "Wie wir mit Ihren Daten umgehen."))) + "\n</ul>")],
     verwandt=["ankaufsprofil", "mehrfamilienhaus-verkaufen-koeln", "mehrfamilienhaus-wert-berechnen"])
 schreibe(KI_INFO)
@@ -620,7 +654,7 @@ verweise = pruefe()
 
 # Jeder Pfad braucht eine Route, sonst antwortet live das Pages-Projekt mit 404
 routen = re.findall(r'pattern = "([^"]+)"', (HIER / "wrangler.ankauf.toml").read_text(encoding="utf-8"))
-pfade = [f"{x}/" for x in [*beschrieben, "seitenuebersicht"]] + ["entitymap", "entitymap.html", "entitymap.json", "sitemap.xml", "robots.txt", "llms.txt", f"{INDEXNOW}.txt"]
+pfade = [f"{x}/" for x in [*beschrieben, "seitenuebersicht", "impressum", "datenschutz"]] + ["entitymap", "entitymap.html", "entitymap.json", "sitemap.xml", "robots.txt", "llms.txt", f"{INDEXNOW}.txt"]
 ohne = [f"{wirt}/{x}" for wirt in ("immocousins.de", "www.immocousins.de") for x in pfade
         if not any(f"{wirt}/{x}".startswith(r[:-1]) if r.endswith("*") else f"{wirt}/{x}" == r for r in routen)]
 if ohne:
@@ -631,11 +665,12 @@ start = ersetze(start, r'<script type="application/ld\+json">.*?</script>', json
     "@type": "WebPage", "@id": f"{BASIS}/#seite", "url": f"{BASIS}/", "name": "Immo Cousins: Wir kaufen Mehrfamilienhäuser in Köln",
     "inLanguage": "de-DE", "isPartOf": {"@id": f"{BASIS}/#website"}, "about": {"@id": f"{BASIS}/#immocousins"}, "dateModified": STAND}]), "JSON-LD")
 start = ersetze(start, r'(?<=<link rel="canonical" href="https://immocousins\.de/">\n)(?:<link rel="entitymap"[^>]*>\n)?', '<link rel="entitymap" type="application/json" href="/entitymap.json">\n', "Entity Map")
+start = ersetze(start, r'/start/start\.js(?:\?v=\w+)?', f"/start/start.js?v={version('start.js')}", "start.js")
 start = ersetze(start, r'/start/anfrage\.js\?v=\w+', f"/start/anfrage.js?v={js}", "anfrage.js")
 STARTSEITE.write_text(start, encoding="utf-8")
 
 staende = {f"{BASIS}/{b['slug']}/": b["stand"] for b in BEITRAEGE} | {f"{BASIS}/aktuelles/": max(b["stand"] for b in BEITRAEGE)}
-adressen = [f"{BASIS}/", f"{BASIS}/aktuelles/"] + [f"{BASIS}/{b['slug']}/" for b in BEITRAEGE] + [f"{BASIS}/{x}/" for x in [*NACH_SLUG, "ki-info", "seitenuebersicht"]] + [f"{BASIS}/entitymap"]
+adressen = [f"{BASIS}/", f"{BASIS}/aktuelles/"] + [f"{BASIS}/{b['slug']}/" for b in BEITRAEGE] + [f"{BASIS}/{x}/" for x in [*NACH_SLUG, "ki-info", "seitenuebersicht", "impressum", "datenschutz"]] + [f"{BASIS}/entitymap"]
 karte = "".join(f"  <url><loc>{a}</loc><lastmod>{staende.get(a, STAND)}</lastmod></url>\n" for a in adressen)
 karte += f"  <url><loc>{BASIS}/cashflowrechner/</loc></url>\n"
 (SITE / "sitemap.xml").write_text(

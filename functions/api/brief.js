@@ -9,6 +9,7 @@
  */
 
 const TEXTFASSUNG = '2026-12-25';
+const MAX_ANFRAGE = 2000; // Zeichen, eine echte Eintragung braucht unter 300
 const MINUTE = 60 * 1000;
 const TAG = 24 * 60 * MINUTE;
 const PAUSE = 10 * MINUTE; // Abstand zwischen zwei Mails an dieselbe Adresse
@@ -59,9 +60,9 @@ async function bestaetigungsmail(env, email, geheim) {
     'Navid und Nikan Chenari',
     'Immo Cousins',
     '',
-    'Heimkauf CGN GmbH, Pilgrimstr. 6, 50674 Köln, HRB 122712 Amtsgericht Köln',
+    'Heimkauf CGN GmbH, c/o WeWork, Pilgrimstr. 6, 50674 Köln, HRB 122712 Amtsgericht Köln',
     'Geschäftsführer: Navid Chenari und Mir Nikan Chenari',
-    'Impressum: https://heimkauf.de/impressum/ · Datenschutz: https://immocousins.de/datenschutz/#newsletter',
+    'Impressum: https://immocousins.de/impressum/ · Datenschutz: https://immocousins.de/datenschutz/#newsletter',
   ];
   const html =
     '<div style="font-family:Arial,sans-serif;font-size:12pt;line-height:1.5;color:#1b1b1b">' +
@@ -168,7 +169,9 @@ export async function onRequestPost({ request, env }) {
 
     let daten;
     try {
-      daten = await request.json();
+      const roh = await request.text();
+      if (roh.length > MAX_ANFRAGE) return fehler('Ungültige Anfrage.', 413);
+      daten = JSON.parse(roh);
     } catch (e) {
       return fehler('Ungültige Anfrage.', 400);
     }

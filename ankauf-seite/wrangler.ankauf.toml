@@ -4,6 +4,7 @@
 #
 # Live nur mit ausdruecklicher Freigabe:  npx wrangler deploy -c wrangler.ankauf.toml
 name = "immocousins-ankauf"
+main = "./worker.js"
 compatibility_date = "2026-12-14"
 workers_dev = false
 preview_urls = false
@@ -18,6 +19,8 @@ routes = [
   { pattern = "immocousins.de/milieuschutz-koeln-hausverkauf*", zone_name = "immocousins.de" },
   { pattern = "immocousins.de/mieterliste-vorlage*", zone_name = "immocousins.de" },
   { pattern = "immocousins.de/aktuelles*", zone_name = "immocousins.de" },
+  { pattern = "immocousins.de/impressum*", zone_name = "immocousins.de" },
+  { pattern = "immocousins.de/datenschutz*", zone_name = "immocousins.de" },
   { pattern = "immocousins.de/seitenuebersicht*", zone_name = "immocousins.de" },
   { pattern = "immocousins.de/ki-info*", zone_name = "immocousins.de" },
   { pattern = "immocousins.de/entitymap*", zone_name = "immocousins.de" },
@@ -34,6 +37,8 @@ routes = [
   { pattern = "www.immocousins.de/milieuschutz-koeln-hausverkauf*", zone_name = "immocousins.de" },
   { pattern = "www.immocousins.de/mieterliste-vorlage*", zone_name = "immocousins.de" },
   { pattern = "www.immocousins.de/aktuelles*", zone_name = "immocousins.de" },
+  { pattern = "www.immocousins.de/impressum*", zone_name = "immocousins.de" },
+  { pattern = "www.immocousins.de/datenschutz*", zone_name = "immocousins.de" },
   { pattern = "www.immocousins.de/seitenuebersicht*", zone_name = "immocousins.de" },
   { pattern = "www.immocousins.de/ki-info*", zone_name = "immocousins.de" },
   { pattern = "www.immocousins.de/entitymap*", zone_name = "immocousins.de" },
@@ -46,5 +51,8 @@ routes = [
 
 [assets]
 directory = "./site"
+binding = "ASSETS"
+# worker.js laeuft vor allen Seiten. Bilder, Schrift und Skripte gehen direkt raus.
+run_worker_first = ["/*", "!/start/*"]
 html_handling = "auto-trailing-slash"
 not_found_handling = "none"

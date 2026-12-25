@@ -25,7 +25,7 @@
     f.addEventListener('submit',function(e){e.preventDefault();if(cur!==5)return;
       if(!v('fVorname')||!v('fNachname')){fe.textContent='Bitte Vor- und Nachnamen angeben.';return;}
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('fMail'))){fe.textContent='Bitte eine gültige E-Mail angeben.';return;}
-      if(!document.getElementById('fDsgvo').checked){fe.textContent='Bitte der Datenschutzerklärung zustimmen.';return;}
+      if(!document.getElementById('fDsgvo').checked){fe.textContent='Bitte das Häkchen beim Datenschutz setzen.';return;}
       var info='Formular auf '+location.pathname+' | Objekt: '+(daten.art||'-')+' | Lage: '+(daten.lage||'-')+' | Einheiten: '+(daten.we||'-')+' | Rolle: '+(daten.rolle||'-');
       var d={quelle:'ankauf',vorname:v('fVorname'),nachname:v('fNachname'),email:v('fMail'),telefon:v('fTel'),nachricht:info,website:v('fWebsite'),einwilligung:true};
       knopf.disabled=true;knopf.textContent='Wird gesendet …';

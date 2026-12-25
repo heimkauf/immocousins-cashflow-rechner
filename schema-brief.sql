@@ -1,5 +1,5 @@
 -- Investor-Brief: Eintragungen mit Bestätigung per E-Mail (Double-Opt-in).
--- Anlegen:  npx wrangler d1 execute immocousins-leads --remote --file=schema-brief.sql
+-- Anlegen:  npx wrangler d1 execute immocousins-leads-eu --remote --file=schema-brief.sql
 CREATE TABLE IF NOT EXISTS brief (
   id             INTEGER PRIMARY KEY AUTOINCREMENT,
   email          TEXT    NOT NULL UNIQUE,   -- klein geschrieben

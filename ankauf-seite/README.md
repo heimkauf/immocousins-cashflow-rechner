@@ -75,4 +75,10 @@ immocousins-ankauf`. Stand vor dem 23.12.2026: Version
 - Eintragung in den Investor-Brief: `site/start/brief.js` sendet an `functions/api/brief.js` (Pages-Projekt), Tabelle in `schema-brief.sql`. Double-Opt-in, Abmeldelink `/aktuelles/eintragung/#ab=<abmeldung>`, Ein-Klick-Abmeldung `POST /api/brief?ab=<abmeldung>`.
 - Wird der Einwilligungstext in `bauen.py` geändert, auch `TEXTFASSUNG` in `functions/api/brief.js` anpassen.
 
-Reihenfolge beim Livestellen: Tabelle anlegen (`npx wrangler d1 execute immocousins-leads --remote --file=schema-brief.sql`), Pages (`./deploy.sh` und der dort genannte Befehl), dann `immocousins-start`, zuletzt `immocousins-ankauf`.
+Reihenfolge beim Livestellen: Tabelle anlegen (`npx wrangler d1 execute immocousins-leads-eu --remote --file=schema-brief.sql`), Pages (`./deploy.sh` und der dort genannte Befehl), dann `immocousins-start`, zuletzt `immocousins-ankauf`.
+
+## Impressum, Datenschutz und HTTPS
+
+- Texte in `rechtliches.py`, `bauen.py` baut `/impressum/` und `/datenschutz/`. Nach einer Änderung das Datum dort hochsetzen.
+- `worker.js` läuft vor beiden Workern: leitet http auf https um und lässt andere Subdomains zum eigenen Projekt durch.
+- `_headers` erlaubt nur Skripte aus `/start/`, keine Skripte in der Seite.

@@ -279,3 +279,9 @@ body.f-offen{overflow:hidden}
 @media (max-width:560px){.brief-zeile{flex-direction:column}.brief-zeile input{flex:none}}
 .eintragung .wide{padding-top:clamp(60px,10vw,120px);padding-bottom:clamp(80px,12vw,150px)}
 main>.weiter+.brief-band,main>div.weiter+.brief-band{padding-top:0}
+
+/* Impressum und Datenschutz */
+.rechtstext section+section{margin-top:clamp(34px,4vw,48px)}
+.rechtstext h2{font-size:clamp(22px,2.6vw,28px)}
+.hervor{border:1px solid var(--champ);border-radius:16px;padding:18px 20px;margin:22px 0}
+.hervor h3{margin-top:0}
