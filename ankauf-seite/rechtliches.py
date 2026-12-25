@@ -63,7 +63,7 @@ DATENSCHUTZ = [
 <p>Dazu speichern wir den Zeitpunkt und das benutzte Formular. Ihre IP-Adresse speichern wir nicht.</p>
 <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, weil es um einen möglichen Vertrag mit Ihnen geht. Bei allgemeinen Fragen ist es Art. 6 Abs. 1 lit. f DSGVO, unser Interesse, Ihnen zu antworten. Ohne die Pflichtangaben können wir Ihre Anfrage nicht bearbeiten. Das Häkchen im Formular bestätigt nur, dass Sie diese Hinweise gesehen haben.</p>
 <h3>Wo die Angaben liegen</h3>
-<p>@@SPEICHERORT@@ Zusätzlich bekommen wir jede Anfrage als E-Mail.</p>
+<p>@@SPEICHERORT@@ Über neue Anfragen informiert uns in der Regel eine E-Mail, die Ihre Angaben enthält.</p>
 <h3>Wie lange wir sie behalten</h3>
 <p>Kommt kein Geschäft zustande, löschen wir Ihre Anfrage spätestens drei Jahre nach dem letzten Kontakt. Wird daraus ein Vertrag, gelten die gesetzlichen Aufbewahrungsfristen von sechs, acht oder zehn Jahren. Auf Wunsch löschen wir früher, soweit das Gesetz es erlaubt.</p>"""),
     ("4. E-Mail und Telefon", """
