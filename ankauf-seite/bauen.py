@@ -159,6 +159,7 @@ def kopfteil(s, css, daten):
       <a href="/fuer-makler/"{aktiv('fuer-makler')}>Für Makler</a>
       <a href="/kapitalanleger/"{aktiv('kapitalanleger')}>Für Anleger</a>
       <a href="/ueber-immo-cousins/"{aktiv('ueber-immo-cousins')}>Über uns</a>
+      <a class="anruf" href="tel:+4922129294420" aria-label="Anrufen: +49 221 29294420"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h3.6l1.7 4.4-2.2 1.6a12.5 12.5 0 0 0 6.4 6.4l1.6-2.2 4.4 1.7V19a1.9 1.9 0 0 1-2 1.9A16.6 16.6 0 0 1 3.1 5.5a1.9 1.9 0 0 1 1.9-2z"/></svg></a>
       <a class="btn btn-gold" href="/#anbieten" data-open-funnel>Objekt anbieten</a>
     </nav>
   </div>
@@ -237,7 +238,7 @@ def seite(s, fenster, css, js):
         anmeldung = f'<div class="brief-band"><div class="wide">{brief("ende")}</div></div>\n'
         skript += BRIEF_SKRIPT
     weiter = "\n".join(f'      <li><a href="/{x}/"><b>{NACH_SLUG[x]["kurz"]}</b><span>{TEASER[x]}</span></a></li>' for x in s["verwandt"])
-    bild = '<img class="duo" src="/start/immo-cousins.webp" alt="Navid und Mir Nikan Chenari" width="360" height="360">\n      ' if s.get("bild") else ""
+    bild = '<div class="beide"><figure><img src="/start/navid-chenari-480.webp" width="480" height="518" alt="Navid Chenari"><figcaption>Navid Chenari</figcaption></figure><figure><img src="/start/nikan-chenari-480.webp" width="480" height="518" alt="Nikan Chenari"><figcaption>Nikan Chenari</figcaption></figure></div>\n      ' if s.get("bild") else ""
     return kopfteil(s, css, seiten_daten(s)) + f"""<main id="inhalt">
 <nav class="pfad wide" aria-label="Brotkrumen"><ol><li><a href="/">Immo Cousins</a></li><li aria-current="page">{s['kurz']}</li></ol></nav>
 <div class="kopf">
