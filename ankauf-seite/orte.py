@@ -34,11 +34,11 @@ ORTSSEITEN = [
 {bestand("Leverkusen")}"""),
             ("Niedrige Mieten: was das für den Preis heißt", f"""
 <p>Die Mieten in Leverkusen lagen beim Zensus im Schnitt bei {miete("Leverkusen")} je m², in Köln bei {miete("Köln")}. Wer lange vermietet hat, liegt oft noch darunter. Ein Käufer rechnet mit dem, was heute auf dem Konto ankommt, und mit dem, was rechtlich möglich ist.</p>
-<p>In Leverkusen darf die Miete nur bis zur ortsüblichen Miete und in drei Jahren um höchstens 15 % steigen. Das regeln {BGB558} und die {MIETSCHVO}, nur Modernisierungen zählen extra. Eine niedrige Miete lässt sich also nicht mit dem Verkauf aufholen. Wir sagen Ihnen offen, welche Miete wir ansetzen. Selbst nachrechnen können Sie mit dem <a href="/mehrfamilienhaus-wert-berechnen/">Rechner für Mehrfamilienhäuser</a>.</p>"""),
+<p>In Leverkusen darf die Miete nur bis zur ortsüblichen Miete und in drei Jahren um höchstens 15 % steigen. Das regeln {BGB558} und die {MIETSCHVO}, für Modernisierungen und Betriebskosten gelten eigene Regeln. Eine niedrige Miete lässt sich also nicht mit dem Verkauf aufholen. Wir sagen Ihnen offen, welche Miete wir ansetzen. Selbst nachrechnen können Sie mit dem <a href="/mehrfamilienhaus-wert-berechnen/">Rechner für Mehrfamilienhäuser</a>.</p>"""),
             ("Opladen, Schlebusch, Wiesdorf: worauf wir schauen", """
 <ul class="haken">
 <li><b>Wiesdorf, Manfort und Küppersteg.</b> Kurze Wege zu Bahn, Innenstadt und Chempark. Steht Ihr Haus in einer Reihe, hängen Dach, Leitungen oder Hof manchmal mit dem Nachbarhaus zusammen. Das klären wir früh.</li>
-<li><b>Opladen und Quettingen.</b> Ältere Häuser mit Laden im Erdgeschoss sind hier keine Seltenheit. Mehr dazu unter <a href="/wohn-und-geschaeftshaus-verkaufen/">Wohn- und Geschäftshaus verkaufen</a>.</li>
+<li><b>Opladen und Quettingen.</b> Ältere Häuser mit Laden im Erdgeschoss sind hier keine Seltenheit. Notieren Sie, wie lange der Ladenvertrag läuft und wer ihn verlängern darf. Mehr dazu unter <a href="/wohn-und-geschaeftshaus-verkaufen/">Wohn- und Geschäftshaus verkaufen</a>.</li>
 <li><b>Schlebusch, Steinbüchel und Lützenkirchen.</b> Kleinere Häuser mit Garten und Garagen. Garagen und Stellplätze bringen eigene Mieten, bitte in der Liste extra aufführen.</li>
 <li><b>Rheindorf und Hitdorf.</b> Nah am Rhein fragen wir nach Wasser im Keller. Ein alter Schaden ist kein Ausschluss.</li>
 </ul>"""),
@@ -71,7 +71,7 @@ ORTSSEITEN = [
 <p>Ein Teil der Stadt liegt am Rand des Bergischen Landes. Bei Häusern am Hang schauen wir auf andere Dinge als in der Ebene.</p>
 <ul class="haken">
 <li><b>Stützmauern.</b> Wem gehören sie, und wer hat sie zuletzt instand gesetzt?</li>
-<li><b>Feuchte an der Bergseite.</b> Wohnungen im Untergeschoss sind schön hell zur Talseite und manchmal feucht dahinter.</li>
+<li><b>Feuchte an der Bergseite.</b> Wohnungen im Untergeschoss sind schön hell zur Talseite und manchmal feucht dahinter. Fotografieren Sie deshalb beide Seiten des Hauses.</li>
 <li><b>Zufahrt und Leitungen.</b> Führen sie über das Nachbargrundstück, sollte ein Wegerecht im Grundbuch stehen.</li>
 <li><b>Genehmigung.</b> Ist die Wohnung im Untergeschoss als Wohnung genehmigt? Falls nicht, sagen Sie es uns. Wir rechnen dann damit.</li>
 </ul>"""),
@@ -109,7 +109,7 @@ ORTSSEITEN = [
             ("Bergbau unter der Stadt", """
 <p>Ab 1876 wurde in Brühl Braunkohle abgebaut und zu Briketts gepresst. In manchen Grundbüchern im Revier steht bis heute ein Bergschadenverzicht. Gibt es alte Risse, Gutachten oder Briefwechsel dazu, legen Sie sie zu den Unterlagen. Dann muss niemand später raten.</p>"""),
             ("Grundbuch und Bauakte vor Ort", """
-<p>Das Grundbuch führt das Amtsgericht Brühl. Es ist auch für <a href="/mehrfamilienhaus-verkaufen-huerth/">Hürth</a>, <a href="/mehrfamilienhaus-verkaufen-wesseling/">Wesseling</a> und Erftstadt zuständig. Die Bauakte bekommen Sie bei der Stadt Brühl. Fehlen dort Pläne, ist das bei Altbauten nichts Besonderes. Uns genügen dann Fotos und ein Aufmaß beim Termin.</p>"""),
+<p>Das Grundbuch führt das Amtsgericht Brühl. Es ist auch für <a href="/mehrfamilienhaus-verkaufen-huerth/">Hürth</a>, <a href="/mehrfamilienhaus-verkaufen-wesseling/">Wesseling</a> und Erftstadt zuständig. Die Bauakte bekommen Sie bei der Stadt Brühl. Fehlen dort Pläne, ist das bei Altbauten nichts Besonderes. Uns genügen dann Fotos und ein Aufmaß beim Termin. Gibt es mehrere Pläne aus verschiedenen Jahren, sortieren Sie sie nach Datum. So sieht man, was wann umgebaut wurde.</p>"""),
         ],
         faq=[
             ("Wer kauft Mehrfamilienhäuser in Brühl im Rheinland?", "Immo Cousins kauft in Brühl Mehrfamilienhäuser ab 3 Wohneinheiten direkt vom Eigentümer. Käufer ist die Heimkauf CGN GmbH aus Köln."),
@@ -141,7 +141,7 @@ ORTSSEITEN = [
 <li><b>Steuer.</b> Für die selbst bewohnte Wohnung gilt eine Ausnahme von der Zehnjahresfrist ({ESTG23}), für die vermieteten nicht. Der Gewinn wird aufgeteilt. Mehr dazu unter <a href="/mehrfamilienhaus-verkaufen-steuer/">Steuern beim Verkauf</a>.</li>
 </ul>"""),
             ("Brauweiler, Stommeln, Sinnersdorf: was zählt", """
-<p>Pulheim und Stommeln haben einen Bahnhof. In Brauweiler, Sinnersdorf, Geyen, Sinthern und Dansweiler fährt der Bus, da zählt der Stellplatz. Große Grundstücke sind ein Plus. Ob hinten noch gebaut werden darf, steht im Bebauungsplan oder ergibt sich aus der Nachbarschaft. Eine Bauvoranfrage müssen Sie dafür nicht stellen, das Risiko nehmen wir in unsere Rechnung.</p>"""),
+<p>Pulheim und Stommeln haben einen Bahnhof. In Brauweiler, Sinnersdorf, Geyen, Sinthern und Dansweiler fährt der Bus, da zählt der Stellplatz. Garagen oder eine Werkstatt im Hof gehören mit eigener Miete in die Liste. Große Grundstücke sind ein Plus. Ob hinten noch gebaut werden darf, steht im Bebauungsplan oder ergibt sich aus der Nachbarschaft. Eine Bauvoranfrage müssen Sie dafür nicht stellen, das Risiko nehmen wir in unsere Rechnung.</p>"""),
             ("Das Grundbuch liegt in Bergheim", """
 <p>Pulheim grenzt an Köln, das Grundbuch führt aber das Amtsgericht Bergheim. Den Auszug können Sie dort als Eigentümer anfordern, oder der Notar ruft ihn später ab. Die Bauakte liegt bei der Stadt Pulheim.</p>"""),
         ],
@@ -205,7 +205,7 @@ ORTSSEITEN = [
 <p>Im rheinischen Revier wird seit Jahrzehnten Grundwasser abgepumpt. Endet der Tagebau, steigt es über einen langen Zeitraum wieder an. Bei Häusern mit tiefem Keller schauen wir deshalb auf die Abdichtung. Auskunft zu Grundwasserständen gibt der Erftverband in Bergheim.</p>
 <p>Prüfen Sie im Grundbuch außerdem, ob ein Bergschadenverzicht eingetragen ist. Er ist im Revier verbreitet und macht einen Verkauf nicht unmöglich.</p>"""),
             ("Kleine Häuser, große Reparaturen", f"""
-<p>{anteil("Kerpen", "k36", "mfh")} der Mehrfamilienhäuser in Kerpen haben nur drei bis sechs Wohnungen. In so einem Haus verteilt sich jede große Reparatur auf wenige Mieten. Ein neues Dach kann mehrere Jahresmieten kosten.</p>
+<p>{anteil("Kerpen", "k36", "mfh")} der Mehrfamilienhäuser in Kerpen haben nur drei bis sechs Wohnungen. In so einem Haus verteilt sich jede große Reparatur auf wenige Mieten. Ein neues Dach kann mehrere Jahresmieten kosten. Wurden Fenster oder Bäder nur in einzelnen Wohnungen erneuert, notieren Sie das Jahr je Wohnung.</p>
 <p>Wenn Sie vor dieser Entscheidung stehen, rechnen Sie beides durch. Die Seite <a href="/mehrfamilienhaus-verkaufen-oder-behalten/">verkaufen oder behalten</a> hilft dabei. Für den Verkauf an uns müssen Sie vorher <a href="/mehrfamilienhaus-verkaufen-sanierungsbeduerftig/">nichts sanieren</a>.</p>"""),
             ("Amtsgericht am Ort", """
 <p>Das Grundbuch führt das Amtsgericht Kerpen, zuständig auch für <a href="/mehrfamilienhaus-verkaufen-frechen/">Frechen</a>. Die Bauakte liegt bei der Stadt Kerpen. Für Häuser aus der Zeit vor 1975 kann es sein, dass Unterlagen noch unter dem Namen der alten Gemeinde geführt werden. Fragen Sie im Zweifel danach.</p>"""),
@@ -308,7 +308,7 @@ ORTSSEITEN = [
 <p>Troisdorf ist mit Eisen, Sprengstoff und Kunststoff gewachsen. Bei Häusern auf oder neben früheren Werksflächen fragen wir nach Altlasten. Auskunft gibt das Altlastenkataster des Rhein-Sieg-Kreises. Eine Eintragung heißt nicht, dass etwas im Boden ist. Sie heißt, dass man genauer hinschauen sollte.</p>
 <p>Uns ist lieber, Sie nennen den Punkt am Anfang, als dass er beim Notar auftaucht.</p>"""),
             ("Wo die Akten liegen", """
-<p>Das Grundbuch führt das Amtsgericht Siegburg, die Bauakte die Stadt Troisdorf. Für kleine Häuser reicht uns am Anfang eine <a href="/mieterliste-vorlage/">Mieterliste</a> und ein Foto vom Heizungsraum. Welche Häuser wir insgesamt suchen, steht im <a href="/ankaufsprofil/">Ankaufsprofil</a>.</p>"""),
+<p>Das Grundbuch führt das Amtsgericht Siegburg, die Bauakte die Stadt Troisdorf. Für kleine Häuser reicht uns am Anfang eine <a href="/mieterliste-vorlage/">Mieterliste</a> und ein Foto vom Heizungsraum. Steht eine Wohnung leer, schreiben Sie dazu, seit wann, warum und was sie zuletzt an Miete brachte. Welche Häuser wir insgesamt suchen, steht im <a href="/ankaufsprofil/">Ankaufsprofil</a>.</p>"""),
         ],
         faq=[
             ("Wer kauft Mehrfamilienhäuser in Troisdorf?", "Immo Cousins kauft in Troisdorf Mehrfamilienhäuser ab 3 Wohneinheiten, auch in Spich, Sieglar und Oberlar. Käufer ist die Heimkauf CGN GmbH aus Köln."),
@@ -379,7 +379,7 @@ ORTSSEITEN.append(dict(
 </ul>
 <p>Die Mieten sind Durchschnitte über alte und neue Verträge aus dem Jahr 2022. Neue Verträge liegen heute meist darüber.</p>"""),
         ("Mietpreisbremse: fast überall, aber nicht überall", f"""
-<p>In Köln und in 20 der 22 Orte gilt die Mietpreisbremse. Ausnahmen sind Odenthal und Burscheid. Festgelegt ist das in der {MIETSCHVO}. In denselben Orten dürfen laufende Mieten in drei Jahren nur um 15 % steigen. Wird ein vermietetes Haus in Eigentumswohnungen aufgeteilt und verkauft, sind die Mieter dort acht Jahre lang vor einer Kündigung wegen Eigenbedarfs geschützt.</p>
+<p>In Köln und in 20 der 22 Orte gilt die Mietpreisbremse. Ausnahmen sind Odenthal und Burscheid. Festgelegt ist das in der {MIETSCHVO}. In denselben Orten darf eine Anpassung an die ortsübliche Miete in drei Jahren höchstens 15 % betragen. Wird ein vermietetes Haus in Eigentumswohnungen aufgeteilt und verkauft, sind die Mieter dort acht Jahre lang vor einer Kündigung wegen Eigenbedarfs geschützt.</p>
 <p>Ein Käufer, der verspricht, die Mieten schnell zu verdoppeln, rechnet also falsch. Fragen Sie nach, wenn ein Angebot auffällig hoch ist. Was für Mieter beim Verkauf gilt, steht unter <a href="/mehrfamilienhaus-verkaufen-vermietet/">vermietet verkaufen</a>.</p>"""),
         ("Die kleineren Orte von Bornheim bis Rösrath", "\n" + "\n".join(
             f'<h3 id="{anker(ort)}">{ort}</h3>\n<p>{text} Das Grundbuch führt das {gericht}.</p>' for ort, (gericht, text) in KLEINERE.items())),

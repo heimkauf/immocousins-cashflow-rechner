@@ -72,7 +72,8 @@ SEITEN = [
 <tr><td>Zustand, Heizung, Leerstand</td><td>in einem Satz</td><td>Fotos, Energieausweis, Rechnungen</td></tr>
 <tr><td>Grundbuchauszug, Flurkarte, Grundrisse</td><td>nein</td><td>ja</td></tr>
 </tbody></table></div>
-<p>Ein Exposé ist nicht nötig. Schwärzen Sie in Mieterlisten bitte die Namen, solange nichts entschieden ist. Für unsere Prüfung reichen Wohnung, Fläche, Miete und Mietbeginn. Eine fertige <a href="/mieterliste-vorlage/">Mieterliste zum Ausfüllen</a> können Sie kostenlos herunterladen.</p>"""),
+<p>Ein Exposé ist nicht nötig. Schwärzen Sie in Mieterlisten bitte die Namen, solange nichts entschieden ist. Für unsere Prüfung reichen Wohnung, Fläche, Miete und Mietbeginn. Eine fertige <a href="/mieterliste-vorlage/">Mieterliste zum Ausfüllen</a> können Sie kostenlos herunterladen. Mieten für Garagen, Stellplätze und Läden tragen Sie dort getrennt von den Wohnungen ein.</p>
+<p>Verkaufen Sie zum ersten Mal selbst? Dann helfen die Seiten <a href="/mehrfamilienhaus-verkaufen-ohne-makler/">ohne Makler verkaufen</a> und <a href="/mehrfamilienhaus-verkaufen-unterlagen/">Unterlagen für den Verkauf</a>.</p>"""),
             ("Ankaufsprofil zum Kopieren", """
 <div class="mail"><p><b>Käufer:</b> Heimkauf CGN GmbH, Köln (Marke Immo Cousins)<br><b>Gesucht:</b> Mehrfamilienhäuser, Wohn- und Geschäftshäuser<br><b>Größe:</b> ab 3 Wohneinheiten, Wohnen überwiegt<br><b>Kaufpreis:</b> bis etwa 4 Mio. €<br><b>Lage:</b> Köln, Hürth, Frechen, 10 km Umland<br><b>Zustand:</b> jeder, auch Sanierungsstau und Leerstand<br><b>Vermarktung:</b> Off-Market gern<br><b>Kontakt:</b> navid@immocousins.de, +49 221 29294420</p></div>
 <p>Diese Zeilen dürfen Sie weiterleiten oder in Ihre Kundendatei übernehmen.</p>"""),
@@ -115,7 +116,7 @@ SEITEN = [
 <tr><td>Vorbereitung</td><td>Eckdaten reichen für den Start</td><td>Exposé, Fotos, vollständige Unterlagen</td></tr>
 <tr><td>Zustand</td><td>wird gekauft, wie er ist</td><td>Mängel kosten Interessenten</td></tr>
 </tbody></table></div>
-<p>Unser Rat: Holen Sie ruhig ein zweites Angebot ein. Ein fairer Direktkäufer hält das aus.</p>"""),
+<p>Unser Rat: Holen Sie ruhig ein zweites Angebot ein. Ein fairer Direktkäufer hält das aus. Welche neun Fragen Sie jedem Käufer stellen sollten, auch uns, steht unter <a href="/mehrfamilienhaus-verkaufen-ohne-makler/">ohne Makler verkaufen</a>.</p>"""),
             ("Was den Wert eines Kölner Mehrfamilienhauses bestimmt", """
 <ul class="haken">
 <li><b>Lage im Veedel.</b> Straße, Bahnanschluss und Nachfrage nach Wohnungen wiegen am schwersten. Zahlen für alle 86 Stadtteile haben wir unter <a href="/mehrfamilienhaus-verkaufen-koeln-stadtteile/">Mehrfamilienhäuser in den Kölner Stadtteilen</a> zusammengestellt.</li>
@@ -134,6 +135,7 @@ SEITEN = [
         ],
         faq=[
             ("Wie verkaufe ich mein Mehrfamilienhaus in Köln ohne Makler?", "Sie sprechen einen Direktkäufer an, zeigen das Haus, einigen sich auf den Preis und beurkunden beim Notar. Immo Cousins kauft in Köln direkt ab 3 Einheiten. Für die erste Antwort genügen Lage, Zahl der Einheiten und Ihre Preisvorstellung."),
+            ("Was ist der Unterschied zwischen Mietshaus, Zinshaus und Mehrfamilienhaus?", "Für den Verkauf fast keiner. Mehrfamilienhaus beschreibt das Gebäude mit mehreren Wohnungen, Mietshaus und Zinshaus betonen, dass es vermietet ist und Einnahmen bringt. Wir kaufen alle drei, ab 3 Wohneinheiten."),
             ("Kauft Immo Cousins auch Zinshäuser und Altbauten in Köln?", "Ja. Gründerzeithäuser, Nachkriegsbauten und jüngere Zinshäuser kommen infrage, vermietet oder leer."),
             ("Kaufen Sie auch rechtsrheinisch?", "Ja, wir kaufen auf beiden Rheinseiten, zum Beispiel in Deutz oder Zündorf."),
             ("Erfahren meine Mieter vom Verkauf?", "Nicht durch uns. Es gibt kein Inserat, und Besichtigungen stimmen wir mit Ihnen ab. Spätestens nach dem Verkauf werden die Mieter über den neuen Vermieter informiert."),
@@ -162,7 +164,7 @@ SEITEN = [
 <ul class="haken">
 <li><b>Stellplätze.</b> Wer Wohnungen teilt oder ein Dach ausbaut, muss die Stellplatzfrage lösen. Ein großer Hof oder Garagen sind hier ein echter Wert.</li>
 <li><b>Bergbau.</b> Hürth liegt im rheinischen Braunkohlerevier. In manchen Grundbüchern steht ein Bergschadenverzicht. Das ist kein Hindernis, muss aber vor dem Vertrag auf dem Tisch liegen.</li>
-<li><b>Anbauten.</b> Wintergärten, ausgebaute Keller und Dachzimmer sind nicht immer genehmigt. Sagen Sie es uns offen, dann rechnen wir damit.</li>
+<li><b>Anbauten.</b> Wintergärten, ausgebaute Keller und Dachzimmer sind nicht immer genehmigt. Zeichnen Sie Anbauten im Grundriss ein und schreiben Sie „Genehmigung offen“ dazu, wenn Sie es nicht wissen. Dann rechnen wir damit.</li>
 </ul>"""),
             ("Diese Unterlagen helfen", """
 <p>Für die erste Antwort brauchen wir nur Lage, Zahl der Wohnungen und Ihre Preisvorstellung. Später kommen Grundbuchauszug, Mieterliste, Grundrisse und Energieausweis dazu. Das Grundbuch für Hürth führt das Amtsgericht Brühl, die Bauakte liegt bei der Stadt Hürth.</p>
@@ -206,6 +208,7 @@ SEITEN = [
 <ul class="haken">
 <li><b>Grundbuch.</b> Zuständig ist das Amtsgericht Kerpen. Ein aktueller Auszug zeigt alte Grundschulden, Wegerechte und mögliche Bergschadenverzichte.</li>
 <li><b>Gewerbemietvertrag.</b> Laufzeit, Optionen und Umsatzsteuer gehören auf ein Blatt.</li>
+<li><b>Hinterhaus.</b> Steht im Hof ein zweites Gebäude, führen Sie dessen Mieten getrennt auf und zeigen Sie im Lageplan, wie man hinkommt.</li>
 <li><b>Heizung.</b> Baujahr und letzte Wartung reichen uns für den Anfang.</li>
 <li><b>Restschuld.</b> Fragen Sie Ihre Bank früh nach dem Ablösebetrag. Das spart später Wochen.</li>
 </ul>"""),
@@ -235,6 +238,7 @@ SEITEN = [
 <ol class="schritte">
 <li><b>Wer hat geerbt?</b> Das belegt ein Erbschein oder ein notarielles Testament mit Eröffnungsprotokoll.</li>
 <li><b>Sind sich alle einig?</b> Über einen Nachlassgegenstand können Miterben nur gemeinschaftlich verfügen ({BGB2040}). Ein einzelner Erbe kann das Haus nicht verkaufen.</li>
+<li><b>Was ist vermietet?</b> Legen Sie je Wohnung Mietvertrag, Nachträge und Kaution zusammen. Bei geerbten Häusern fehlt oft etwas, das ist normal. Unsere <a href="/mehrfamilienhaus-verkaufen-unterlagen/">Checkliste</a> zeigt, wo Sie Ersatz bekommen.</li>
 <li><b>Steht das Grundbuch richtig?</b> Wird die Berichtigung innerhalb von zwei Jahren nach dem Erbfall beantragt, ist die Eintragung der Erben beim Grundbuchamt gebührenfrei.</li>
 <li><b>Was sagt das Finanzamt?</b> Erbschaftsteuer und Einkommensteuer sind zwei verschiedene Themen. Beides gehört vor den Notartermin.</li>
 </ol>"""),
@@ -242,7 +246,7 @@ SEITEN = [
 <p>Viele Erben fürchten, dass sie nach dem Erbfall zehn Jahre warten müssen. Das stimmt so nicht. Bei einem geerbten Haus zählt der Tag, an dem der Verstorbene es gekauft hat ({ESTG23}, Absatz 1 Satz 3). Liegt das mehr als zehn Jahre zurück, ist der Verkauf aus dem Privatvermögen in der Regel frei von Einkommensteuer. Lassen Sie sich das vom Steuerberater für Ihren Fall bestätigen. Mehr zur Rechnung steht unter <a href="/mehrfamilienhaus-verkaufen-steuer/">Steuern beim Verkauf</a>.</p>"""),
             ("Muss ich als Erbe sanieren?", f"""
 <p>Bei einem Mehrfamilienhaus löst der Erbfall keine eigene Sanierungspflicht aus. Die oft genannte Frist von zwei Jahren nach einem Eigentümerwechsel betrifft Häuser mit höchstens zwei Wohnungen, die der Eigentümer selbst bewohnt hat. In größeren Häusern müssen ungedämmte, zugängliche Heizungs- und Warmwasserleitungen in unbeheizten Räumen ohnehin gedämmt sein, egal wem das Haus gehört ({GMODG69}).</p>
-<p>Zum Verkauf müssen Sie nichts davon nachholen. Sagen Sie uns einfach, wie es ist.</p>"""),
+<p>Für eine Anfrage bei uns müssen Sie vorher nichts beauftragen. Ist eine Dämmung schon Pflicht und fehlt noch, sagen Sie es uns einfach. Dann rechnen wir sie ein und klären im Kaufvertrag, wer sich darum kümmert.</p>"""),
             ("Wenn einer nicht verkaufen will", f"""
 <p>Streit entsteht meist über den Preis oder über das Tempo. Beides lässt sich entschärfen: Alle Erben bekommen von uns dieselbe Einschätzung, zur selben Zeit und mit derselben Begründung. Wer möchte, holt daneben ein unabhängiges Wertgutachten ein.</p>
 <p>Will einer nicht verkaufen, kann ihn niemand zur Unterschrift zwingen. Umgekehrt darf jeder Miterbe grundsätzlich jederzeit verlangen, dass der Nachlass aufgeteilt wird ({BGB2042}). Bleibt es beim Streit, droht am Ende die Teilungsversteigerung. Sie dauert, kostet Geld und bringt oft weniger als ein gemeinsamer Verkauf. Ein Angebot auf dem Tisch hilft vielen Familien, sich vorher zu einigen.</p>"""),
@@ -278,9 +282,9 @@ SEITEN = [
             ("Was beim Verkauf mit den Mietverträgen passiert", f"""
 <p>Kauf bricht nicht Miete: Mit dem Eigentumswechsel tritt der Käufer in alle Mietverträge ein ({BGB566}). Miete, Kündigungsfristen und Absprachen gelten weiter. Neue Verträge sind nicht nötig, und der Verkauf allein ist kein Kündigungsgrund.</p>"""),
             ("Kautionen sauber übergeben", f"""
-<p>Auch die Mietsicherheiten gehen auf den Käufer über ({BGB566A}). Wichtig für Sie: Kann der Mieter seine Kaution später vom Käufer nicht zurückbekommen, haften Sie als früherer Vermieter weiter. Deshalb gehören eine Kautionsliste und die Übergabe der Beträge in den Kaufvertrag. Darauf achten wir selbst, es schützt beide Seiten.</p>"""),
+<p>Auch die Mietsicherheiten gehen auf den Käufer über ({BGB566A}). Wichtig für Sie: Kann der Mieter seine Kaution später vom Käufer nicht zurückbekommen, haften Sie als früherer Vermieter weiter. Deshalb gehören eine Kautionsliste und die Übergabe der Beträge in den Kaufvertrag. Darauf achten wir selbst, es schützt beide Seiten. Ein Beispiel, einen Rechner für den Verkaufsmonat und einen Brief an die Mieter finden Sie unter <a href="/mehrfamilienhaus-verkaufen-kaution/">Mietkaution beim Eigentümerwechsel</a>.</p>"""),
             ("Haben die Mieter ein Vorkaufsrecht?", f"""
-<p>Beim Verkauf eines ganzen Mehrfamilienhauses im Normalfall nicht. Das gesetzliche Vorkaufsrecht nach {BGB577} greift, wenn eine vermietete Wohnung in Wohnungseigentum umgewandelt wurde oder werden soll und dann verkauft wird. Ist Ihr Haus schon aufgeteilt, prüfen wir das gemeinsam mit dem Notar. Ein Vorkaufsrecht der Stadt ist etwas anderes, dazu mehr unter <a href="/milieuschutz-koeln-hausverkauf/">Milieuschutz in Köln</a>.</p>"""),
+<p>Beim Verkauf eines ganzen Mehrfamilienhauses im Normalfall nicht. Das gesetzliche Vorkaufsrecht nach {BGB577} kann greifen, wenn eine Wohnung erst nach dem Einzug des Mieters in Wohnungseigentum umgewandelt wurde oder werden soll und dann verkauft wird. Beim Verkauf an Angehörige gilt es nicht. Ist Ihr Haus schon aufgeteilt, prüfen wir das gemeinsam mit dem Notar. Ein Vorkaufsrecht der Stadt ist etwas anderes, dazu mehr unter <a href="/milieuschutz-koeln-hausverkauf/">Milieuschutz in Köln</a>.</p>"""),
             ("Niedrige Mieten sind kein Makel", """
 <p>Viele private Vermieter haben ihre Mieten lange nicht angepasst. Eine schnelle Erhöhung kurz vor dem Verkauf sorgt oft für Ärger und bringt wenig. Wir bewerten das Haus mit den Mieten, die heute gezahlt werden, und mit dem, was gesetzlich möglich ist.</p>
 <p>Vermietet heißt nicht automatisch weniger wert. Bei einem Mehrfamilienhaus kauft der Käufer die Mieten mit. Ein Abschlag entsteht vor allem, wenn sie weit unter dem ortsüblichen Niveau liegen. Wie sich das auswirkt, können Sie im <a href="/mehrfamilienhaus-wert-berechnen/">Rechner</a> ausprobieren.</p>"""),
@@ -293,7 +297,7 @@ SEITEN = [
 <div class="tab"><table>
 <thead><tr><th>Wohnung</th><th>Fläche</th><th>Kaltmiete</th><th>Vorauszahlung</th><th>Mietbeginn</th></tr></thead>
 <tbody><tr><td>EG links</td><td>m²</td><td>€ im Monat</td><td>€ im Monat</td><td>Jahr</td></tr></tbody></table></div>
-<p>Die ganze Tabelle gibt es fertig als <a href="/mieterliste-vorlage/">Mieterliste für Excel</a>. Namen und Kontaktdaten der Mieter lassen Sie bitte weg, bis der Kauf feststeht. Mietrückstände, laufende Verfahren und Mietminderungen nennen Sie am besten gleich, denn verschwiegene Punkte führen später zu Streit.</p>"""),
+<p>Die ganze Tabelle gibt es fertig als <a href="/mieterliste-vorlage/">Mieterliste für Excel</a>. Statt Namen nehmen Sie Kürzel wie „1. OG links“, bis der Kauf feststeht. Mietrückstände, laufende Verfahren und Mietminderungen nennen Sie am besten gleich, denn verschwiegene Punkte führen später zu Streit.</p>"""),
         ],
         faq=[
             ("Müssen die Mieter dem Verkauf zustimmen?", "Nein. Sie brauchen keine Zustimmung der Mieter. Sie sollten Besichtigungen aber rechtzeitig ankündigen und nach dem Verkauf schriftlich über den neuen Vermieter informieren."),
@@ -331,7 +335,8 @@ SEITEN = [
 <tr><td>Wohnungen</td><td>wie viele leer, wie viele genehmigt</td></tr>
 </tbody></table></div>"""),
             ("Bekannte Mängel offen ansprechen", """
-<p>Häuser werden meist unter Ausschluss der Gewährleistung verkauft. Das schützt aber nicht, wenn ein bekannter Mangel verschwiegen wurde. Schreiben Sie auf, was Sie wissen: Feuchtigkeit, Schimmel, Asbest, Hausschwamm, Auflagen der Stadt. Uns schreckt das nicht ab, und Sie sind auf der sicheren Seite.</p>"""),
+<p>Häuser werden meist unter Ausschluss der Gewährleistung verkauft. Das schützt aber nicht, wenn ein bekannter Mangel verschwiegen wurde. Schreiben Sie auf, was Sie wissen: Feuchtigkeit, Schimmel, Asbest, Hausschwamm, Auflagen der Stadt. Uns schreckt das nicht ab, und Sie sind auf der sicheren Seite.</p>
+<p>Trennen Sie dabei, was Sie sehen, von dem, was Sie vermuten. „Feuchter Fleck, Kellerwand zur Straße, seit Herbst 2025“ hilft mehr als „Keller undicht“. Ein Foto mit Datum und vorhandene Kostenvoranschläge dazu, das genügt.</p>"""),
             ("Energieausweis: ja, auch bei alten Häusern", f"""
 <p>Beim Verkauf muss ein Energieausweis spätestens bei der Besichtigung vorgelegt werden. Das gilt auch für unsanierte Häuser, Ausnahmen gibt es zum Beispiel für Baudenkmäler. Hat Ihr Haus weniger als fünf Wohnungen und stammt der Bauantrag aus der Zeit vor November 1977, brauchen Sie meist den aufwendigeren Bedarfsausweis ({GMODG80}). Fehlt er noch, ist das für die erste Anfrage kein Problem. Um eine schlechte Energieklasse müssen Sie sich nicht sorgen, damit rechnen wir.</p>"""),
         ],

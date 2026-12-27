@@ -85,7 +85,7 @@ def inhalt(brief):
         <label for="aNeben">Kaufnebenkosten<span><input id="aNeben" inputmode="decimal" autocomplete="off" value="8,5"><i>%</i></span></label>
       </div>
       <div class="ergebnis" aria-live="polite">
-        <span class="gross"><small>Kaufpreisfaktor</small><b id="aFaktor">18,8</b><small>Jahreskaltmieten, bis der Kaufpreis verdient ist</small></span>
+        <span class="gross"><small>Kaufpreisfaktor</small><b id="aFaktor">18,8</b><small>Kaufpreis geteilt durch die Jahreskaltmiete</small></span>
         <span><small>Bruttorendite</small><b id="aRendite">5,3 %</b></span>
         <span><small>Nebenkosten</small><b id="aNk">80.750 €</b></span>
         <span><small>Preis mit Nebenkosten</small><b id="aGesamt">1.030.750 €</b></span>

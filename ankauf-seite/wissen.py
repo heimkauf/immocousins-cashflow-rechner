@@ -21,6 +21,7 @@ THEMEN = [
       "mehrfamilienhaus-verkaufen-sanierungsbeduerftig", "wohn-und-geschaeftshaus-verkaufen"]),
     ("Ratgeber, Rechner und Vorlagen", "Für alle, die noch überlegen oder sich vorbereiten.",
      ["mehrfamilienhaus-verkaufen-oder-behalten", "mehrfamilienhaus-wert-berechnen", "mehrfamilienhaus-verkaufen-steuer",
+      "mehrfamilienhaus-verkaufen-ohne-makler", "mehrfamilienhaus-verkaufen-unterlagen", "mehrfamilienhaus-verkaufen-kaution",
       "milieuschutz-koeln-hausverkauf", "mieterliste-vorlage"]),
 ]
 

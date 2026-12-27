@@ -10,6 +10,7 @@ Mehrfamilienhäusern in Köln, Hürth und Frechen gefunden werden.
 | `orte.py`, `zahlen.py`, `daten/` | Seiten für neun Städte, das Umland und die Kölner Stadtteile. Die Zahlen stehen in `daten/` (Zensus 2022, Stadt Köln 31.12.2025) und werden nur gerundet, nie von Hand eingetragen. Keine Einzelseiten je Stadtteil ohne eigene Inhalte. |
 | `wissen.py` | Themenplan, KI-Infoseite und Einträge der Entity Map |
 | `mieterliste.py` | Baut die Mieterliste als Excel und PDF, nur bei Änderungen nötig |
+| `unterlagenliste.py` | Baut die Checkliste der Unterlagen als Excel und PDF, nur bei Änderungen nötig |
 | `auswertung.py` | Wertet Exporte der Google Search Console aus, siehe unten |
 | `bauen.py` | Baut die Seiten, Seitenübersicht, `sitemap.xml`, `robots.txt`, `llms.txt`, Entity Map und strukturierte Daten |
 | `site/` | Genau das, was ausgeliefert wird |

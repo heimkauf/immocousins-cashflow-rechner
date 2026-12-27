@@ -41,7 +41,7 @@ BEITRAEGE = [
             "Sie dürfen Ihr Haus weiter verkaufen, eine Genehmigung brauchen Sie dafür nicht.",
             "Die Stadt darf eher eingreifen, wenn der Käufer die Bewohner zu verdrängen droht.",
             "In Köln betrifft das vier Gebiete.",
-            "Es gilt das Recht am Tag des Verkaufs.",
+            "Welche Fassung für Ihren Vertrag gilt, klärt der Notar.",
         ],
         teile=[
             ("Was beschlossen ist", f"""
@@ -101,7 +101,7 @@ BEITRAEGE = [
         og="/aktuelles/bilder/preise-zinsen-og.png",
         kern=[
             "Mehrfamilienhäuser kosten bundesweit 0,5 % mehr als vor einem Jahr.",
-            "Die Mieten in Köln sind im selben Zeitraum um 3,6 % gestiegen.",
+            "Neue Mietverträge in Köln kosten 3,6 % mehr als vor einem Jahr.",
             "Zehnjährige Baukredite liegen bei rund 4,1 %.",
             "Ein Viertelprozent mehr Zins kostet bei 800.000 € Kredit 2.000 € im Jahr.",
         ],

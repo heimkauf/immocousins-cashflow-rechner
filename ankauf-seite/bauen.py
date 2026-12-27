@@ -24,8 +24,8 @@ from wissen import ENTITAETEN, KI_INFO, THEMEN as GRUNDTHEMEN
 HIER = Path(__file__).resolve().parent
 SITE = HIER / "site"
 BASIS = "https://immocousins.de"
-STAND = "2026-12-25"
-STAND_TEXT = "25. Dezember 2026"
+STAND = "2026-12-27"
+STAND_TEXT = "27. Dezember 2026"
 INDEXNOW = "fb311f46584a0b068f16252a648e6de4"
 
 SEITEN = ANKAUF + ORTSSEITEN + RATGEBER
@@ -315,6 +315,9 @@ TEASER = {
     "mehrfamilienhaus-wert-berechnen": "Rechner: Jahreskaltmiete mal Faktor minus Sanierung.",
     "wohn-und-geschaeftshaus-verkaufen": "Laden unten, Wohnen oben: worauf es beim Gewerbe ankommt.",
     "milieuschutz-koeln-hausverkauf": "Vier Gebiete, Genehmigungen und das Vorkaufsrecht der Stadt.",
+    "mehrfamilienhaus-verkaufen-ohne-makler": "Sechs Schritte und neun Fragen, mit denen Sie jeden Käufer prüfen.",
+    "mehrfamilienhaus-verkaufen-unterlagen": "Checkliste als Excel und PDF, mit Stellen und Gebühren in Köln.",
+    "mehrfamilienhaus-verkaufen-kaution": "Wer für die Kaution haftet, mit Rechner und Brief an die Mieter.",
     "mieterliste-vorlage": "Kostenlos als Excel und PDF, rechnet Summen selbst aus.",
 }
 
