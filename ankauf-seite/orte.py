@@ -408,8 +408,13 @@ def gross(v):
     return v["wohngebaeude"] * (1 - v["anteil_ein_zweifamilienhaeuser_prozent"] / 100)
 
 
+def kaufmaennisch(x):
+    """Rundet ,5 immer auf. round() rundet zur geraden Zahl und macht aus 84,5 eine 84."""
+    return int(x + 0.5)
+
+
 def quote(v):
-    return f"{round(100 - v['anteil_ein_zweifamilienhaeuser_prozent'])} %"
+    return f"{kaufmaennisch(100 - v['anteil_ein_zweifamilienhaeuser_prozent'])} %"
 
 
 def zehner(name):
@@ -417,7 +422,7 @@ def zehner(name):
 
 
 def flaeche(v):
-    return f"{round(v['wohnflaeche_je_wohnung_m2'])}\u00a0m²"
+    return f"{kaufmaennisch(v['wohnflaeche_je_wohnung_m2'])}\u00a0m²"
 
 
 def bezirk(name, text):
