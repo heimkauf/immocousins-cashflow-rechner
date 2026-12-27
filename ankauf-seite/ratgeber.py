@@ -4,7 +4,7 @@ Gleiche Regeln wie in inhalte.py. Jede Seite bringt etwas mit, das andere nicht
 haben (Rechner, Vorlage, Rechenweg). Rechenbeispiele sind immer als frei
 gewählt gekennzeichnet. Gesetzesstand geprüft am 23.12.2026, § 13d ErbStG am 26.12.2026.
 """
-from inhalte import BAUGB24, BGB566, BGB566A, ESTG23, GII, GMODG80
+from inhalte import BAUGB24, BGB566, BGBL226, BGB566A, ESTG23, GII, GMODG80
 
 ERBSTG13D = f'<a href="{GII}/erbstg_1974/__13d.html" rel="noopener" target="_blank">§ 13d ErbStG</a>'
 USTG1 = f'<a href="{GII}/ustg_1980/__1.html" rel="noopener" target="_blank">§ 1 Abs. 1a UStG</a>'
@@ -542,7 +542,8 @@ RATGEBER = [
 <p>Quellen: {NRW_GRUNDBUCH} und die Seiten der Stadt Köln zu {STADT_BAULASTEN} und {STADT_BAUAKTEN}, abgerufen am 27. Dezember 2026. In anderen Städten gelten eigene Gebühren. Bestellen Sie den Grundbuchauszug direkt beim Amtsgericht. Private Portale verlangen oft deutlich mehr.</p>
 <p>Fangen Sie mit der Bauakte an. Sie dauert am längsten, und mit ihr lassen sich viele andere Fragen klären.</p>"""),
             ("Energieausweis nicht vergessen", f"""
-<p>Der Energieausweis muss von Gesetzes wegen spätestens bei der Besichtigung vorliegen ({GMODG80}). Ausnahmen gibt es zum Beispiel für Baudenkmäler. Wann Sie einen Bedarfsausweis brauchen, lesen Sie unter <a href="/mehrfamilienhaus-verkaufen-sanierungsbeduerftig/">Verkauf mit Sanierungsstau</a>.</p>"""),
+<p>Der Energieausweis muss von Gesetzes wegen spätestens bei der Besichtigung vorliegen ({GMODG80}). Ab dem 1. Januar 2027 gilt das nach dem neuen Gesetz auch für Baudenkmäler. Was sich noch ändert, steht unter <a href="/mehrfamilienhaus-verkaufen-sanierungsbeduerftig/">Verkauf mit Sanierungsstau</a>.</p>
+<p>Inserieren Sie das Haus, gehören Angaben aus dem Ausweis in die Anzeige. Bei Ausweisen, die ab 2027 ausgestellt werden, sind das die Art des Ausweises, das Ausstellungsdatum, der Jahres-Primärenergiebedarf, die Energieklasse, das Baujahr und der Energieträger der Heizung. Für ältere Ausweise bleibt es bei den bisherigen Angaben, also Endenergie statt Primärenergie und ohne Datum ({BGBL226}, §§ 87 und 112). Verkaufen Sie direkt an uns, brauchen Sie keine Anzeige.</p>"""),
             ("Ordner und Dateinamen, die jeder versteht", """
 <p>Legen Sie zwei Ordner an: einen mit den Originalen und einen mit den Kopien, die Sie weitergeben. In den zweiten gehören keine Namen, Telefonnummern oder Kontodaten von Mietern.</p>
 <div class="tab"><table>

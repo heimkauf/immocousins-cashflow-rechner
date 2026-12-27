@@ -18,6 +18,7 @@ BGB577 = f'<a href="{GII}/bgb/__577.html" rel="noopener" target="_blank">§ 577 
 BGB2042 = f'<a href="{GII}/bgb/__2042.html" rel="noopener" target="_blank">§ 2042 BGB</a>'
 GMODG69 = f'<a href="{GII}/geg/__69.html" rel="noopener" target="_blank">§ 69 GModG</a>'
 GMODG80 = f'<a href="{GII}/geg/__80.html" rel="noopener" target="_blank">§ 80 GModG</a>'
+BGBL226 = '<a href="https://www.recht.bund.de/bgbl/1/2026/226/VO.html" rel="noopener" target="_blank">Bundesgesetzblatt 2026 I Nr. 226</a>'
 BGB2040 = f'<a href="{GII}/bgb/__2040.html" rel="noopener" target="_blank">§ 2040 BGB</a>'
 BAUGB24 = f'<a href="{GII}/bbaug/__24.html" rel="noopener" target="_blank">§ 24 BauGB</a>'
 
@@ -338,7 +339,14 @@ SEITEN = [
 <p>Häuser werden meist unter Ausschluss der Gewährleistung verkauft. Das schützt aber nicht, wenn ein bekannter Mangel verschwiegen wurde. Schreiben Sie auf, was Sie wissen: Feuchtigkeit, Schimmel, Asbest, Hausschwamm, Auflagen der Stadt. Uns schreckt das nicht ab, und Sie sind auf der sicheren Seite.</p>
 <p>Trennen Sie dabei, was Sie sehen, von dem, was Sie vermuten. „Feuchter Fleck, Kellerwand zur Straße, seit Herbst 2025“ hilft mehr als „Keller undicht“. Ein Foto mit Datum und vorhandene Kostenvoranschläge dazu, das genügt.</p>"""),
             ("Energieausweis: ja, auch bei alten Häusern", f"""
-<p>Beim Verkauf muss ein Energieausweis spätestens bei der Besichtigung vorgelegt werden. Das gilt auch für unsanierte Häuser, Ausnahmen gibt es zum Beispiel für Baudenkmäler. Hat Ihr Haus weniger als fünf Wohnungen und stammt der Bauantrag aus der Zeit vor November 1977, brauchen Sie meist den aufwendigeren Bedarfsausweis ({GMODG80}). Fehlt er noch, ist das für die erste Anfrage kein Problem. Um eine schlechte Energieklasse müssen Sie sich nicht sorgen, damit rechnen wir.</p>"""),
+<p>Beim Verkauf muss ein gültiger Energieausweis spätestens bei der Besichtigung vorliegen ({GMODG80}). Das gilt auch für unsanierte Häuser. Fehlt er noch, ist das für die erste Anfrage kein Problem. Um eine schlechte Energieklasse müssen Sie sich nicht sorgen, damit rechnen wir.</p>
+<p>Ab dem 1. Januar 2027 gelten neue Regeln ({BGBL226}):</p>
+<ul>
+<li><b>Kleine, alte Wohnhäuser.</b> Bisher brauchten unsanierte Häuser mit weniger als fünf Wohnungen und Bauantrag vor November 1977 meist den aufwendigeren Bedarfsausweis. Diese Vorgabe entfällt.</li>
+<li><b>Baudenkmäler.</b> Die bisherige Ausnahme steht nicht mehr im Gesetz. Planen Sie auch hier einen Ausweis ein.</li>
+<li><b>Ausweis nach Verbrauch.</b> Er stützt sich auf zwei statt drei Jahre. Legen Sie die letzten Heizkostenabrechnungen bereit.</li>
+</ul>
+<p>Haben Sie schon einen Ausweis, schauen Sie auf das Ablaufdatum. Bis dahin können Sie ihn weiter verwenden.</p>"""),
         ],
         faq=[
             ("Wer kauft ein Mehrfamilienhaus mit Sanierungsstau?", "Immo Cousins kauft sanierungsbedürftige Mehrfamilienhäuser ab 3 Einheiten in Köln, Hürth, Frechen und bis 10 km rund um Köln. Käufer ist die Heimkauf CGN GmbH."),
