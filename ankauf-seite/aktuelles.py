@@ -8,6 +8,9 @@ Neueste Beiträge stehen oben. "stand" ändern, sobald ein Text überarbeitet wi
 SPEKKING = ('Foto: © <a href="https://commons.wikimedia.org/wiki/File:Ballonfahrt_%C3%BCber_K%C3%B6ln_-_Severinstra%C3%9Fe,_St_Severin-RS-4035.jpg" rel="noopener" target="_blank">Raimond Spekking</a> / '
             '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="noopener" target="_blank">CC BY-SA 4.0</a> (via Wikimedia Commons), zugeschnitten')
 
+FRANKENBEER = ('Foto: © <a href="https://commons.wikimedia.org/wiki/File:Radiator_with_thermostat_and_heat_cost_allocator.jpg" rel="noopener" target="_blank">FrankenBeer</a> / '
+               '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="noopener" target="_blank">CC BY-SA 4.0</a> (via Wikimedia Commons), zugeschnitten')
+
 
 def q(adresse, name):
     return f'<a href="{adresse}" rel="noopener" target="_blank">{name}</a>'
@@ -25,6 +28,65 @@ def saeulen(titel, zeilen, fuss, groesste):
 
 
 BEITRAEGE = [
+    dict(
+        slug="aktuelles/fernablesung-heizung-mehrfamilienhaus-2026",
+        kurz="Fernablesung im Mehrfamilienhaus: Was nach dem Stichtag gilt",
+        suchwort="fernablesung heizung mehrfamilienhaus",
+        title="Fernablesung der Heizung: Was ab 2027 gilt | Immo Cousins",
+        desc="Fernablesung der Heizung im Mehrfamilienhaus: Stichtag 31. Dezember 2026, Ausnahmen, 3 % Kürzung durch Mieter und was beim Verkauf zählt.",
+        teaser="Alte Zähler müssen ersetzt oder nachgerüstet sein. Wer das versäumt, bekommt weniger Heizkosten erstattet. So prüfen Sie Ihr Haus.",
+        rubrik="Vermieten", datum="2026-12-31", stand="2026-12-31", minuten=3,
+        h1="Fernablesung im Mehrfamilienhaus: Was nach dem 31. Dezember 2026 gilt",
+        lead="Zähler für Heizung und Warmwasser müssen sich ablesen lassen, ohne dass jemand die Wohnung betritt. Für ältere Geräte ist der 31. Dezember 2026 der Stichtag. Fehlt die Technik danach noch, dürfen Mieter ihren Anteil an den Heizkosten kürzen.",
+        bild=("/aktuelles/bilder/heizkostenverteiler", (1600, 900), "Weißer Heizkörper mit Thermostat und einem kleinen Heizkostenverteiler", "Symbolbild: Heizkörper mit Thermostat und Heizkostenverteiler. " + FRANKENBEER),
+        og="/aktuelles/bilder/fernablesung-og.jpg",
+        kern=[
+            "Stichtag für alte Geräte ist der 31. Dezember 2026.",
+            "Ohne fernablesbare Geräte darf der Mieter seinen Anteil um 3 % kürzen.",
+            "Mit fernablesbaren Geräten schulden Sie den Mietern jeden Monat eine Verbrauchsinformation.",
+            "Beim Verkauf zählt die Geräteliste des Messdienstes, nicht der Funkempfänger im Flur.",
+        ],
+        teile=[
+            ("Welche Geräte betroffen sind", """
+<p>Es geht um Heizkostenverteiler am Heizkörper, Wärmezähler und Warmwasserzähler. Waren sie bis zum 1. Dezember 2021 eingebaut und müssen noch in der Wohnung abgelesen werden, sind sie bis zum Stichtag nachzurüsten oder auszutauschen. Das gilt auch, wenn später nur ein einzelnes altes Gerät ersetzt wurde.</p>
+<p>Die Verordnung kennt Ausnahmen: Die Umrüstung ist im Einzelfall technisch nicht möglich, der Aufwand ist unangemessen oder sie wäre aus anderen Gründen eine unbillige Härte. Halten Sie die Begründung für Ihr Haus schriftlich fest. In einem Haus mit höchstens zwei Wohnungen, von denen Sie eine selbst bewohnen, können Sie mit dem Mieter etwas anderes vereinbaren.</p>"""),
+            ("Darf der Mieter die Heizkosten kürzen?", """
+<p>Ja, um 3 %, wenn die fernablesbaren Geräte entgegen der Pflicht fehlen. Dasselbe gilt, wenn die Verbrauchsinformation fehlt oder unvollständig ist. Gekürzt wird der Anteil des Mieters an den Kosten für Heizung und Warmwasser. Die Differenz bleibt bei Ihnen.</p>
+<div class="tab"><table>
+<thead><tr><th>Rechenbeispiel, Zahlen frei gewählt</th><th>Im&nbsp;Jahr</th></tr></thead>
+<tbody>
+<tr><td>Anteil einer Wohnung an den Heizkosten</td><td>1.200&nbsp;€</td></tr>
+<tr><td>Kürzung um 3 %</td><td>36&nbsp;€</td></tr>
+<tr><td><b>Haus mit acht solchen Wohnungen</b></td><td><b>288&nbsp;€</b></td></tr>
+</tbody></table></div>
+<p>Wird gar nicht nach Verbrauch abgerechnet, obwohl das Pflicht ist, sind es 15 %. Zwischen einem einzelnen Wohnungseigentümer und seiner Gemeinschaft gelten diese Kürzungen nicht.</p>"""),
+            ("Was Sie jeden Monat mitteilen", """
+<p>Sind die Geräte fernablesbar, bekommt jeder Mieter monatlich diese Angaben:</p>
+<ul class="haken">
+<li>seinen Verbrauch im letzten Monat in Kilowattstunden,</li>
+<li>den Vergleich mit dem Vormonat und dem gleichen Monat des Vorjahres, soweit es die Daten gibt,</li>
+<li>den Vergleich mit einem Durchschnittsnutzer.</li>
+</ul>
+<p>Oft übernimmt das der Messdienst. Fragen Sie nach, ob die Leistung im Vertrag steht und ob sie wirklich läuft.</p>"""),
+            ("So prüfen Sie Ihr Haus", """
+<ol class="schritte">
+<li><b>Geräteliste anfordern.</b> Je Wohnung sollten Geräteart, Einbaujahr und Fernablesung darinstehen. Mieternamen braucht die Liste nicht.</li>
+<li><b>Heizung und Warmwasser getrennt ansehen.</b> Die Heizkörper können umgerüstet sein, während im Bad noch ein alter Zähler hängt.</li>
+<li><b>Offene Wohnungen klären.</b> „Austausch beauftragt“ heißt nicht erledigt. Im Montagebericht steht, wo niemand geöffnet hat.</li>
+</ol>"""),
+            ("Was beim Verkauf zählt", """
+<p>Drei Unterlagen beantworten die meisten Fragen: die Geräteliste, der Vertrag mit dem Messdienst und die letzte Abrechnung. Klären Sie mit dem Käufer, wer ab der Übergabe die monatliche Information verschickt. Ein fehlendes Gerät verhindert keinen Verkauf. Es gehört aber offen auf den Tisch, damit beide mit denselben Kosten rechnen. Was sonst in die Mappe gehört, steht unter <a href="/mehrfamilienhaus-verkaufen-unterlagen/">Unterlagen für den Verkauf</a>.</p>"""),
+        ],
+        quellen=[
+            q("https://www.gesetze-im-internet.de/heizkostenv/__5.html", "Heizkostenverordnung, § 5") + " (Geräte, Stichtag, Ausnahmen)",
+            q("https://www.gesetze-im-internet.de/heizkostenv/__6a.html", "Heizkostenverordnung, § 6a") + " (monatliche Verbrauchsinformation)",
+            q("https://www.gesetze-im-internet.de/heizkostenv/__12.html", "Heizkostenverordnung, § 12") + " (Kürzung um 3 % und 15 %)",
+            q("https://www.gesetze-im-internet.de/heizkostenv/__2.html", "Heizkostenverordnung, § 2") + " (Haus mit zwei Wohnungen), alle abgerufen am 30. Dezember 2026",
+        ],
+        recht=True,
+        link_folgt=True,  # Link aus dem Unterlagen-Ratgeber kommt mit dem nächsten freigegebenen Stand
+        verwandt=["mehrfamilienhaus-verkaufen-unterlagen", "mehrfamilienhaus-verkaufen-vermietet", "mieterliste-vorlage"],
+    ),
     dict(
         slug="aktuelles/vorkaufsrecht-milieuschutz-2027",
         kurz="Vorkaufsrecht im Milieuschutz: Was sich 2027 ändert",

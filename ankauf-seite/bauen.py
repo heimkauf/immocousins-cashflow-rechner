@@ -366,7 +366,7 @@ def bild_html(b, groessen, eilig=False):
 
 
 def kachel(b, gross=False):
-    urheber = '<small>Foto: © Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)</small>' if "Spekking" in b["bild"][3] else "<small>Symbolbild</small>" if "Symbolbild" in b["bild"][3] else ""
+    urheber = '<small>Foto: © Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)</small>' if "Spekking" in b["bild"][3] else '<small>Symbolbild, Foto: © FrankenBeer / CC BY-SA 4.0 (via Wikimedia Commons)</small>' if "FrankenBeer" in b["bild"][3] else "<small>Symbolbild</small>" if "Symbolbild" in b["bild"][3] else ""
     return f"""<li{' class="gross"' if gross else ''}><a href="/{b['slug']}/">
         <span class="kachel-bild">{bild_html(b, "(max-width:760px) 100vw, 620px", gross)}{urheber}</span>
         <span class="kachel-text"><em>{b['rubrik']} · {datum(b['datum'])}</em><b>{b['kurz']}</b><span>{b['teaser']}</span></span></a></li>"""
@@ -653,7 +653,7 @@ def pruefe():
     if sorted(thema) != sorted(beschrieben):
         fehler.append(f"Seitenübersicht: {set(thema) ^ set(beschrieben)}")
     im_text = {x: 0 for x in NACH_SLUG}
-    fehler += [f"/{b['slug']}/ wird in keinem Ratgeber verlinkt" for b in BEITRAEGE[:2] if not any(f'href="/{b["slug"]}/"' in t for s in SEITEN for _, t in s["teile"])]
+    fehler += [f"/{b['slug']}/ wird in keinem Ratgeber verlinkt" for b in BEITRAEGE[:2] if not b.get("link_folgt") and not any(f'href="/{b["slug"]}/"' in t for s in SEITEN for _, t in s["teile"])]
     for s in SEITEN:
         for ziel in set(re.findall(r'href="/([\w-]+)/"', " ".join(t for _, t in s["teile"]))):
             if ziel in im_text and ziel != s["slug"]:
