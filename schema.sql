@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS leads (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   erstellt     TEXT    NOT NULL,
-  quelle       TEXT    NOT NULL,   -- 'rechner' oder 'kontakt'
+  quelle       TEXT    NOT NULL,   -- 'rechner', 'ankauf' oder 'kontakt'
   vorname      TEXT,
   nachname     TEXT,
   email        TEXT    NOT NULL,

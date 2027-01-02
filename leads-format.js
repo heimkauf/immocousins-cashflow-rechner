@@ -25,7 +25,9 @@ process.stdin.on('end', () => {
   if (modus === 'csv') {
     const spalten = Object.keys(zeilen[0]);
     const feld = (v) => {
-      const s = v === null || v === undefined ? '' : String(v);
+      let s = v === null || v === undefined ? '' : String(v);
+      /* Excel wuerde solche Eingaben als Formel ausfuehren */
+      if (/^\s*[=+\-@]/.test(s)) s = "'" + s;
       return /[";\n,]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     };
     const csv = [spalten.join(';')]

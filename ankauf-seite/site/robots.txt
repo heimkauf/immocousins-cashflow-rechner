@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Testseite gehoert nicht in den Index
+Disallow: /tests.html
+
+Sitemap: https://immocousins.de/sitemap.xml
+EntityMap: https://immocousins.de/entitymap.json

@@ -6,7 +6,7 @@
 set -eu
 cd "$(dirname "$0")"
 
-DB=immocousins-leads
+DB=immocousins-leads-eu
 MODUS="${1:-liste}"
 
 case "$MODUS" in
