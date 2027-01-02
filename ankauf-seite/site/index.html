@@ -104,21 +104,15 @@ p{margin:0}
 
 /* Wer kauft */
 .kaeufer .wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6vw,88px);align-items:start}
-.kaeufer .auszug{grid-column:2;grid-row:1/3}
-.kaeufer .wide{grid-template-rows:auto 1fr;row-gap:30px}
 .kaeufer ul{list-style:none;margin:0;padding:0}
 .kaeufer li{padding:16px 0;border-top:1px solid var(--strich)}
 .kaeufer li b,.wege b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--tinte)}
 .kaeufer li span{color:var(--tinte-2)}
-.auszug{background:#fff;border:1px solid var(--strich);border-top:5px solid var(--champ);padding:clamp(20px,3vw,34px) clamp(18px,3vw,36px) clamp(18px,2.4vw,28px)}
-.auszug h3{font-size:clamp(23px,2.4vw,29px)}
-.auszug dl{margin:18px 0 0}
-.auszug dl>div,.profil dl>div{display:grid;grid-template-columns:148px 1fr;gap:4px 18px;padding:13px 0;border-top:1px solid #E6DFD1}
-.auszug dt,.profil dt{color:var(--tinte-2)}
-.auszug dd,.profil dd{margin:0;font-weight:500}
-.auszug p{padding-top:16px;border-top:1px solid #E6DFD1;font-size:16px;color:var(--tinte-2)}
-@media (max-width:860px){.kaeufer .wide{grid-template-columns:minmax(0,1fr)}.kaeufer .auszug{grid-area:auto}}
-@media (max-width:480px){.auszug dl>div{grid-template-columns:minmax(0,1fr);gap:0;padding:10px 0}.auszug dt{font-size:15px}.auszug br{display:none}.profil dl>div{grid-template-columns:96px 1fr;gap:4px 12px}}
+.profil dl>div{display:grid;grid-template-columns:148px 1fr;gap:4px 18px;padding:13px 0;border-top:1px solid #E6DFD1}
+.profil dt{color:var(--tinte-2)}
+.profil dd{margin:0;font-weight:500}
+@media (max-width:860px){.kaeufer .wide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.profil dl>div{grid-template-columns:96px 1fr;gap:4px 12px}}
 
 /* Was wir kaufen, in welchem Zustand */
 .profil .wide{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,88px);align-items:start}
@@ -298,18 +292,6 @@ body.f-offen{overflow:hidden}
     <div>
       <h2 id="hKaeufer">Wer Ihr Haus kauft</h2>
       <p class="vorspann">Wir sind zwei Cousins aus Köln. Sie sprechen mit denen, die kaufen, rechnen und beim Notar unterschreiben.</p>
-    </div>
-    <div class="auszug">
-      <h3>Heimkauf CGN GmbH</h3>
-      <dl>
-        <div><dt>Marke</dt><dd>Immo Cousins</dd></div>
-        <div><dt>Geschäftsführer</dt><dd>Navid Chenari und <br>Mir Nikan Chenari</dd></div>
-        <div><dt>Handelsregister</dt><dd>HRB 122712, <br>Amtsgericht Köln</dd></div>
-        <div><dt>Büro</dt><dd>c/o WeWork, Pilgrimstr. 6, <br>50674 Köln</dd></div>
-        <div><dt>Telefon</dt><dd><a href="tel:+4922129294420">+49 221 29294420</a></dd></div>
-        <div><dt>E-Mail</dt><dd><a href="mailto:navid@immocousins.de">navid@immocousins.de</a></dd></div>
-      </dl>
-      <p>Prüfen Sie uns gern: Im <a href="https://www.handelsregister.de/" target="_blank" rel="noopener">Handelsregister</a> finden Sie die Firma kostenlos unter der Nummer oben. Alle Pflichtangaben stehen im <a href="/impressum/">Impressum</a>.</p>
     </div>
     <ul>
       <li><b>Wir kaufen direkt</b><span>Wir vermitteln nicht. Käufer im Vertrag ist unsere eigene Firma.</span></li>
